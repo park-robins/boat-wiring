@@ -39,11 +39,12 @@ const bx=(x,y,w,h,c,e='')=>`<rect class="bx" x="${x}" y="${y}" width="${w}" heig
 const G=(attrs,name,body,cls='')=>`<g class="hit ${cls}" tabindex="0" role="button" aria-label="${name}" ${attrs}>${body}</g>`;
 const W=(d,c,on,flow='',cls='')=>`<path d="${d}" stroke="#0a1c25" stroke-width="13" fill="none"/><path class="w ${cls}" d="${d}" style="--c:${c}" data-on="${on}" data-flow="${flow}"/>`;
 const busbar=(x,a,b,c,on)=>`<rect class="bus" x="${x-6}" y="${a-14}" width="12" height="${b-a+28}" rx="4" style="--c:${c}" data-on="${on}"/>`;
-const fuse=(col,y,id,label,c)=>{const x=X[col],w=WD[col];return G(`data-fuse="${id}"`,`Fuse, ${label}`,bx(x,y-21,w,42,c)+`<g class="el"><rect x="${x+8}" y="${y-6}" width="20" height="12" rx="6" fill="none" style="stroke:${c}" stroke-width="2"/><path d="M${x+8} ${y}h20" style="stroke:${c}" stroke-width="2"/></g>`+T(x+33,y+7,label,20,INK,'start',`data-fl="${label}"`))};
+const LOC=id=>id==='stereo'||id==='ham'?'T-top':'Helm';
+const fuse=(col,y,id,label,c)=>{const x=X[col],w=WD[col],two=col==='wf',h=two?50:42;return G(`data-fuse="${id}"`,`Fuse, ${label}`,bx(x,y-h/2,w,h,c)+`<g class="el"><rect x="${x+8}" y="${y-6}" width="20" height="12" rx="6" fill="none" style="stroke:${c}" stroke-width="2"/><path d="M${x+8} ${y}h20" style="stroke:${c}" stroke-width="2"/></g>`+T(x+33,y+(two?-2:7),label,20,INK,'start',`data-fl="${label}"`)+(two?T(x+33,y+17,LOC(id),Z2-1,MUT):''))};
 const load=(y,id,a,b,c,h=50)=>(/^(motor|pan)/.test(id)||RT.push([y,id]),0)||G(`data-info="${id}"`,a,bx(X.ld,y-h/2,WD.ld,h,c)+`<circle class="lamp" cx="${X.ld+14}" cy="${y-10}" r="6" style="--c:${c}" data-on="${id}"/>`+T(X.ld+25,y-2,a,Z1)+T(X.ld+10,y+18,b,Z2,MUT,'start',/^(motor|m\d)$/.test(id)?`data-st="${id}"`:''));
 /* a contact that visibly opens and closes */
 const sw=(col,y,key,where,c,h=50,inf)=>{const x=X[col],w=WD[col];return G(inf?`data-info="${inf}"`:`data-act="${key}"`,inf?where:`${where} switch, ${key}`,bx(x,y-h/2,w,h,c)+`<circle cx="${x+11}" cy="${y}" r="4.5" style="fill:${c}"/><circle cx="${x+41}" cy="${y}" r="4.5" style="fill:${c}"/><path class="arm" data-arm="${key}" d="M${x+11} ${y}H${x+41}" style="stroke:${c};transform-origin:${x+11}px ${y}px" stroke-width="4" stroke-linecap="round"/>`+T(x+49,y-2,'',Z1,INK,'start',`data-st="${key}"`)+T(x+49,y+18,where,Z2,MUT))};
-const seg3=(y,key,title,opts,c)=>bx(X.main,y-46,WD.main,92,c)+T(X.main+11,y-19,title,Z1)+opts.map(([l,v],i)=>G(`data-set="${key}:${v}"`,`${title} ${l}`,`<rect x="${X.main+7+i*52}" y="${y-8}" width="51" height="42" rx="7"/>`+T(X.main+32.5+i*52,y+21,l,21,INK,'middle'),'sg')).join('');
+const seg3=(y,key,title,opts,c)=>bx(X.main,y-54,WD.main,99,c)+T(X.main+11,y-29,title,Z1)+T(X.main+11,y-9,key==='sel'?'Under stern seat':'On dash',Z2,MUT)+opts.map(([l,v],i)=>G(`data-set="${key}:${v}"`,`${title} ${l}`,`<rect x="${X.main+7+i*52}" y="${y-1}" width="51" height="39" rx="7"/>`+T(X.main+32.5+i*52,y+26,l,21,INK,'middle'),'sg')).join('');
 const box=(col,y,id,a,b,c,h=50)=>G(`data-info="${id}"`,a,bx(X[col],y-h/2,WD[col],h,c)+T(X[col]+10,y-2,a,/^Victron/.test(a)?21:Z1)+T(X[col]+10,y+18,b,Z2,MUT));
 /* bolt on a battery: shown while a charger is feeding it, even if more is being used */
 const bolt=(x,y,k,n)=>`<path data-chg="${n}" display="none" transform="translate(${x} ${y}) scale(${k})" d="M9 0l-9 11h6l-3 9 11-13h-6l4-7z" fill="${CHG}"/>`;
@@ -57,7 +58,7 @@ const post=(d,k)=>`<path d="${d}" stroke="#0a1c25" stroke-width="${k+8}" fill="n
 const thin=(d,c,on,cl='')=>`<path class="w thin ${cl}" d="${d}" style="--c:${c}" data-on="${on}"/>`;
 const stubs=(from,to)=>{const o=RT.map(([y,id])=>stub(`M${from} ${y}H${to}`,id)).join('');RT=[];return o};
 /* HOUSE: one plain switch in the dash */
-const houseBox=(x,y,w,z,cap)=>{const q=(w-20)/2;return bx(x,y,w,z>18?92:86,B3)+T(x+12,y+(z>18?28:22),'HOUSE',z)+cap+[['ON',1],['OFF',0]].map(([l,v],i)=>G(`data-hs="${v}"`,`HOUSE switch ${l}`,`<rect x="${x+8+i*(q+4)}" y="${y+(z>18?38:32)}" width="${q}" height="${z>18?42:46}" rx="7"/>`+T(x+8+i*(q+4)+q/2,y+(z>18?67:61),l,z>18?22:17,INK,'middle'),'sg')).join('')};
+const houseBox=(x,y,w,z,cap)=>{const q=(w-20)/2;return bx(x,y,w,z>18?108:86,B3)+T(x+12,y+(z>18?25:22),'HOUSE',z)+(z>18?T(x+12,y+45,'On dash',Z2,MUT):'')+cap+[['ON',1],['OFF',0]].map(([l,v],i)=>G(`data-hs="${v}"`,`HOUSE switch ${l}`,`<rect x="${x+8+i*(q+4)}" y="${y+(z>18?56:32)}" width="${q}" height="${z>18?42:46}" rx="7"/>`+T(x+8+i*(q+4)+q/2,y+(z>18?85:61),l,z>18?22:17,INK,'middle'),'sg')).join('')};
 /* one circuit: fuse block, its fuse, its switch, its load */
 const way=(y,id,n,where,a,b,c,blk)=>W(`M${X.blk} ${y}H${X.wf}`,c,blk,id)+W(`M${X.wf+WD.wf} ${y}H${X.sw}`,c,'w_'+id,id)+W(`M${X.sw+WD.sw} ${y}H${X.ld}`,c,id,id)+fuse('wf',y,id,n,c)+sw('sw',y,id,where,c)+load(y,id,a,b,c);
 const empty=(y,n,a,b,c,blk)=>W(`M${X.blk} ${y}H${X.wf}`,c,'never')+`<g opacity=".6">`+bx(X.wf,y-21,WD.wf,42,MUT,'stroke-dasharray="6 5"')+T(X.wf+WD.wf/2,y+7,n,20,MUT,'middle')+bx(X.ld,y-25,WD.ld,50,MUT,'stroke-dasharray="6 5"')+T(X.ld+10,y-2,a,Z1,MUT)+T(X.ld+10,y+18,b,Z2,MUT)+`</g>`;
@@ -66,7 +67,7 @@ const pair=(y,id,fl,fk,fn,hk,hn,a,b,c,by,lock)=>{const e=X.sw,r=X.sw+WD.sw,L=loc
  return W(`M${X.bus} ${y}H${X.sf}`,c,by,id)+(lock?W(`M${X.sf+WD.sf} ${y}H${X.main}`,c,'w_'+id,id):'')+W(`M712 ${y}V${y-28}H${e}`,c,'k_'+id,id+'_f')+W(`M712 ${y}V${y+28}H${e}`,c,'k_'+id,id+'_h')+W(`M${L} ${y}H714`,c,'k_'+id,id)+W(`M${r} ${y-28}H902V${y}`,c,id+'_f',id+'_f')+W(`M${r} ${y+28}H902V${y}`,c,id+'_h',id+'_h')+W(`M900 ${y}H${X.ld}`,c,id,id)+fuse('sf',y,id,fl,c)+(lock?sw('main',y,lock,'Lockout',c):'')+sw('sw',y-28,fk,fn,c)+sw('sw',y+28,hk,hn,c)+load(y,id,a,b,c)};
 /* one spring button closes a separate contact on each meter wire, so the batteries never join */
 const contact=(x,y,c)=>`<circle cx="${x-15}" cy="${y}" r="4.5" style="fill:${c}"/><circle cx="${x+15}" cy="${y}" r="4.5" style="fill:${c}"/><path class="arm" data-arm="vm" d="M${x-15} ${y}H${x+15}" style="stroke:${c};transform-origin:${x-15}px ${y}px" stroke-width="4" stroke-linecap="round"/>`;
-const vmBtn=(x,y,w,h,f)=>G('data-act="vm"','Voltmeter button, press and hold to read all three batteries',`<rect class="bx" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="#12303c" style="stroke:${INK}" stroke-width="2"/>`+T(x,y-1,'',f,INK,'middle','data-st="vm"')+T(x,y+f*.82,'Voltmeters',f*.78,MUT,'middle'));
+const vmBtn=(x,y,w,h,f)=>G('data-act="vm"','Voltmeter button, press and hold to read all three batteries',`<rect class="bx" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${Math.min(h/2,28)}" fill="#12303c" style="stroke:${INK}" stroke-width="2"/>`+(f>18?T(x,y-10,'',f,INK,'middle','data-st="vm"')+T(x,y+9,'Voltmeters',17,INK,'middle')+T(x,y+27,'Stern seat',17,MUT,'middle'):T(x,y-1,'',f,INK,'middle','data-st="vm"')+T(x,y+f*.82,'Voltmeters',f*.78,MUT,'middle')));
 const CX=650,mech=d=>thin(d,INK,'vm','ctl mech');
 const meter=(y,n,c)=>W(`M${X.bus} ${y}H${X.sf}`,c,'b'+n+'m','m'+n)+W(`M${X.sf+WD.sf} ${y}H${CX-15}`,c,'w_m'+n,'m'+n)+W(`M${CX+15} ${y}H${X.ld}`,c,'m'+n,'m'+n)+fuse('sf',y,'m'+n,'Meter',c)+contact(CX,y,c)+load(y,'m'+n,'Voltmeter','',c);
 /* the dash screen we will code later: three pages, one PAGE button. Example numbers, but they follow the switches. */
@@ -102,7 +103,7 @@ let SEC={};
 const sunBox=(x,y,w,h,f)=>{const q=(w-24)/3;return bx(x,y,w,h,PV)+T(x+12,y+f*1.35,'Sun',f*1.05)+T(x+w-12,y+f*1.35,'',f*.85,'#fff','end','data-st="sunw"')+[['Full',3],['Some',2],['Little',1]].map(([l,v],i)=>G(`data-set="sunlvl:${v}"`,`Sun ${l}`,`<rect x="${x+8+i*(q+4)}" y="${y+f*1.9}" width="${q}" height="${h-f*1.9-8}" rx="8"/>`+T(x+8+i*(q+4)+q/2,y+f*1.9+(h-f*1.9-8)/2+f*.35,l,f,INK,'middle'),'sg')).join('')};
 function drawPhone(){let s='',wires='',y=0;const H=44;
  const L=(d,c,on,f='',cl='')=>{wires+=W(d,c,on,f,cl)};
- const fz=(x,y,id,l,c,w=84)=>{s+=G(`data-fuse="${id}"`,`Fuse, ${l}`,bx(x,y-22,w,H,c)+`<g class="el"><rect x="${x+7}" y="${y-5}" width="18" height="10" rx="5" fill="none" style="stroke:${c}" stroke-width="2"/><path d="M${x+7} ${y}h18" style="stroke:${c}" stroke-width="2"/></g>`+T(x+28,y+5,l,13.5,INK,'start',`data-fl="${l}"`))};
+ const fz=(x,y,id,l,c,w=84)=>{s+=G(`data-fuse="${id}"`,`Fuse, ${l}`,bx(x,y-22,w,H,c)+`<g class="el"><rect x="${x+7}" y="${y-5}" width="18" height="10" rx="5" fill="none" style="stroke:${c}" stroke-width="2"/><path d="M${x+7} ${y}h18" style="stroke:${c}" stroke-width="2"/></g>`+T(x+28,y+(x===24?-1:5),l,13.5,INK,'start',`data-fl="${l}"`)+(x===24?T(x+28,y+14,LOC(id),12,MUT):''))};
  const sx=(x,y,k,where,c,w,h=H,inf)=>{s+=G(inf?`data-info="${inf}"`:`data-act="${k}"`,inf?where:`${where} switch, ${k}`,bx(x,y-h/2,w,h,c)+`<circle cx="${x+10}" cy="${y}" r="4" style="fill:${c}"/><circle cx="${x+36}" cy="${y}" r="4" style="fill:${c}"/><path class="arm" data-arm="${k}" d="M${x+10} ${y}H${x+36}" style="stroke:${c};transform-origin:${x+10}px ${y}px" stroke-width="3.5" stroke-linecap="round"/>`+T(x+44,y-2,'',14.5,INK,'start',`data-st="${k}"`)+T(x+44,y+14,where,12.5,MUT))};
  const ld=(x,y,w,id,a,b,c)=>{if(x+w===374&&id!=='motor'&&id!=='solo')RT.push([y,id]);s+=G(`data-info="${id}"`,a,bx(x,y-22,w,H,c)+`<circle class="lamp" cx="${x+13}" cy="${y-7}" r="5" style="--c:${c}" data-on="${id}"/>`+T(x+24,y-2,a,15)+T(x+10,y+14,b,12.5,MUT,'start',/^(motor|m\d)$/.test(id)?`data-st="${id}"`:''))};
  const chip=(x,y,n)=>{const c=[B1,B2,B3][n-1];s+=G(`data-act="b${n}"`,`Battery ${n}`,bx(x,y-22,46,H,c)+`<circle class="lamp" cx="${x+12}" cy="${y}" r="5" style="--c:${c}" data-on="b${n}"/>`+T(x+21,y+5,'#'+n,15)+bolt(x+36,y-28,.8,n))};
@@ -126,7 +127,7 @@ function drawPhone(){let s='',wires='',y=0;const H=44;
  const rows=a=>a.forEach(q=>row(...q,B3,'house'));rows([['star','Fuse 1','Helm','Starlink Mini','T-top rails'],['usb','Fuse 2','Helm','USB and 12 V','Phones, fan']]);
  L(`M16 ${y}H24`,B3,'house','screen');L(`M102 ${y}H236`,B3,'screen','screen');fz(24,y,'screen','Fuse 3',B3,78);ld(236,y,138,'screen','Dash screen','And switch lights',B3);y+=66;
  rows([['deck','Fuse 4','Helm','Deck lights','Cockpit'],['ttop','Fuse 5','Helm','T-top light','Work light'],['bow','Fuse 6','Helm','Bow light bar','Under the lip']]);y+=14;rows([['live','Fuse 7','Helm','Livewell','Pump'],['wash','Fuse 8','Helm','Washdown','Pump']]);s+=vbus(t,y-52,B3,'house');
- y+=30;s+=T(24,y-30,'These fuses go in the T-top box',13.5,'#fff');const u=y;row('stereo','2 fuses','Own button','Fusion radio','Your speakers',B3,'house');no('Empty','Spare','2 open slots',B3);s+=vbus(u,y-52,B3,'house');y+=6;
+ y+=14;const u=y;row('stereo','2 fuses','Own button','Fusion radio','Your speakers',B3,'house');no('Empty','Spare','2 open slots',B3);s+=vbus(u,y-52,B3,'house');y+=6;
  L(`M5 ${u}H16`,B3,'house','stereo');L(`M16 ${o}H5V${y}H26`,B3,'house','upany');
  L(`M102 ${y}H110`,B3,'w_ham','ham');L(`M226 ${y}H236`,B3,'ham','ham');fz(24,y,'ham','Own',B3,78);sx(110,y,'ham','Own button',B3,116);ld(236,y,138,'ham','Ham radio','Later',B3)}
  sec('screen','Dash screen','Tap it or PAGE to change pages.');s+=scr(16,y-22,1.08);y+=294;
@@ -164,10 +165,10 @@ function draw(){RT=[];mode=layout();wide=mode==='wide';document.documentElement.
  s+=W('M185 156H206',B1,'b1','f1any')+bus(X.bus,80,200,B1,'b1')+meter(80,1,B1);
  s+=W(`M374 200H206`,B1,'b1','alt1')+W(`M374 262H206`,B2,'b2','alt2')+W(`M${X.ld} 231H543`,INK,'start','alt')+W('M890 176H912',INK,'eng','','ctl');
  s+='';
- s+=T(X.main,176,'Under stern seat',Z3,'#fff')+seg3(231,'sel','Motor battery',[['1',1],['OFF',0],['2',2]],INK)+start(X.sw,172,WD.sw,62,25)+load(205,'motor','Yamaha 90','',INK,106);
+ s+=seg3(231,'sel','Motor battery',[['1',1],['OFF',0],['2',2]],INK)+start(X.sw,172,WD.sw,62,25)+load(205,'motor','Yamaha 90','',INK,106);
  s+=W('M374 334H342',PV,'cs2','cs2')+W('M230 334H206',PV,'cs2','cs2')+fuse('sf',334,'s2','Solar',B2)+W('M912 326H890',PV,'sun','cs2')+W('M728 326H543',PV,'pvB','cs2')+box('main',324,'c12','Victron 75/10','Near battery 2',PV,54)+sw('sw',326,'pvBs','Disconnect',PV)+load(326,'panB','50 W solar','For battery 2',PV)+thin('M935 351V361H540V353',RET,'ret');
  /* battery 2 */
- s+=W('M185 476H206',B2,'b2','f2any')+bus(X.bus,262,694,B2,'b2')+meter(390,2,B2)+mech(`M${CX} 112V78M${CX} 166V388`)+mech(wide?`M${CX} 78V46H${CX+1150}V84`:`M580 139H554V1008H${CX}V1034`)+vmBtn(CX,139,140,54,Z1)+T(CX-9,106,'Stern seat',Z3,'#fff','end');
+ s+=W('M185 476H206',B2,'b2','f2any')+bus(X.bus,262,694,B2,'b2')+meter(390,2,B2)+mech(`M${CX} 105V78M${CX} 179V388`)+mech(wide?`M${CX} 78V46H${CX+1150}V84`:`M580 139H554V1008H${CX}V1034`)+vmBtn(CX,142,140,74,Z1);
  s+=pair(478,'alarm','Alarm','fa','High float','test','Test','Alarm','High water',B2,'b2');
  s+=pair(602,'pump2','Pump 2','f2','Float','p2','By hand','Pump 2','Higher pump',B2,'b2','lock2');
  s+=box('bat',602,'solo','Backup alarm','Own battery',MUT)+`<circle class="lamp" cx="172" cy="611" r="6" style="--c:#ff8d78" data-on="solo"/>`+sunBox(X.bat,768,330,92,20);
@@ -175,7 +176,7 @@ function draw(){RT=[];mode=layout();wide=mode==='wide';document.documentElement.
  s+=W('M206 694H230',B2,'b2','e2')+W('M342 694H458V768',B2,'fe2','e2')+fuse('sf',694,'ess2','Helm',B2);
  if(!wide)s+=W('M206 934H230',B3,'b3m','e3')+W('M342 934H458V860',B3,'fe3','e3')+fuse('sf',934,'ess3','Helm',B3);
  else s+=W('M1190 1036H458V860',B3,'fe3','e3');
- s+=W('M543 814H566',ESS,'ess','essany')+bus(X.blk,694,974,ESS,'ess')+T(X.main,760,'On dash',Z3,'#fff')+T(X.wf,664,'Fuses at helm',Z3,'#fff')+seg3(814,'ess','Essentials',[['#2',2],['OFF',0],['#3',3]],ESS);
+ s+=W('M543 814H566',ESS,'ess','essany')+bus(X.blk,694,974,ESS,'ess')+seg3(814,'ess','Essentials',[['#2',2],['OFF',0],['#3',3]],ESS);
  s+=W(`M566 694H596`,ESS,'ess','white')+W('M704 694H728',ESS,'w_nav','white')+W('M890 694H912',ESS,'navrg','navrg')+W('M890 694H902V750H912',ESS,'white','white')+fuse('wf',694,'nav','Fuse 1',ESS)+sw('sw',694,'nav','Helm',ESS)+load(694,'navrg','Red + green','Underway',ESS)+load(750,'white','White light','Both settings',ESS);
  s+=way(806,'horn','Fuse 2','Helm','Horn','Hold to sound',ESS,'ess')+way(862,'vhf','Fuse 3','Own button','VHF radio','T-top box',ESS,'ess')+way(918,'gps','Fuse 4','Helm','Garmin','Chart and sonar',ESS,'ess')+empty(974,'Empty','Spare','4 open slots',ESS,'ess');
  /* battery 3: beside the others on a wide screen, below them on a narrow one */
@@ -183,17 +184,17 @@ function draw(){RT=[];mode=layout();wide=mode==='wide';document.documentElement.
  s+=W('M102 1100V1129',B3,'b3','f3any')+W('M185 1150H206',B3,'b3m','f3any')+bus(X.bus,wide?1036:934,wide?1986:1400,B3,'b3m')+bat(1052,'b3','#3 House','Lithium, 200 Ah',B3);
  s+=G('data-fuse="classt"','Class T main fuse',bx(X.bat+48,1129,129,42,B3)+`<g class="el"><rect x="65" y="1144" width="22" height="12" rx="6" fill="none" stroke="${B3}" stroke-width="2"/><path d="M65 1150h22" stroke="${B3}" stroke-width="2"/></g>`+T(93,1157,'Class T',21,INK,'start','data-fl="Class T"'));
  s+=pair(1118,'pump1','Pump 1','f1','Float','p1','By hand','Pump 1','Lowest pump',B3,'b3m','lock1')+meter(1036,3,B3);
- s+=W('M374 1210H342',PV,'cs3','cs3')+W('M230 1210H206',PV,'cs3','cs3')+fuse('sf',1210,'s3','Solar',B3)+W('M912 1210H890',PV,'sun','cs3')+W('M728 1210H543',PV,'pvA','cs3')+box('main',1210,'c05','Victron 100/30','Near battery 3',PV)+T(X.wf,1260,'Fuses at helm',Z3,'#fff')+sw('sw',1210,'pvAs','Disconnect',PV)+load(1210,'panA','200 W solar','For battery 3',PV)+thin('M935 1235V1242H540V1235',RET,'ret')+stub('M458 1186V1178H1104','ret');
+ s+=W('M374 1210H342',PV,'cs3','cs3')+W('M230 1210H206',PV,'cs3','cs3')+fuse('sf',1210,'s3','Solar',B3)+W('M912 1210H890',PV,'sun','cs3')+W('M728 1210H543',PV,'pvA','cs3')+box('main',1210,'c05','Victron 100/30','Near battery 3',PV)+sw('sw',1210,'pvAs','Disconnect',PV)+load(1210,'panA','200 W solar','For battery 3',PV)+thin('M935 1235V1242H540V1235',RET,'ret')+stub('M458 1186V1178H1104','ret');
  /* house */
  s+=W('M206 1310H230',B3,'b3m','houseany')+W('M342 1310H374',B3,'hin','houseany')+fuse('sf',1310,'house','HOUSE',B3);
- s+=W('M556 1822H566',B3,'house','stereo')+W('M543 1310H556V1934H596',B3,'house','upany')+W('M543 1310H566',B3,'house','blkany')+T(X.main,1277,'On dash',Z3,'#fff')+houseBox(X.main,1286,WD.main,Z1,'')+bus(X.blk,1286,1740,B3,'house')+bus(X.blk,1822,1878,B3,'house')+T(X.wf,1791,'Fuses in T-top',Z3,'#fff');
+ s+=W('M556 1822H566',B3,'house','stereo')+W('M543 1310H556V1934H596',B3,'house','upany')+W('M543 1310H566',B3,'house','blkany')+houseBox(X.main,1266,WD.main,Z1,'')+bus(X.blk,1286,1740,B3,'house')+bus(X.blk,1822,1878,B3,'house');
  /* grouped: electronics, lights, pumps */
  [[1286,'star','Fuse 1','Helm','Starlink Mini','T-top rails'],[1342,'usb','Fuse 2','Helm','USB and 12 V','Phones, fan'],[1485,'deck','Fuse 4','Helm','Deck lights','Cockpit'],[1541,'ttop','Fuse 5','Helm','T-top light','Work light'],[1597,'bow','Fuse 6','Helm','Bow light bar','Under the lip'],[1684,'live','Fuse 7','Helm','Livewell','Pump'],[1740,'wash','Fuse 8','Helm','Washdown','Pump']].forEach(r=>s+=way(...r,B3,'house'));
  s+=W('M566 1398H596',B3,'house','screen')+W('M704 1398H912',B3,'screen','screen')+fuse('wf',1398,'screen','Fuse 3',B3)+load(1398,'screen','Dash screen','And switch lights',B3);
  s+=way(1822,'stereo','2 fuses','Own button','Fusion radio','Your speakers',B3,'house')+empty(1878,'Empty','Spare','2 open slots',B3);
  s+=W('M704 1934H728',B3,'w_ham','ham')+W('M890 1934H912',B3,'ham','ham')+fuse('wf',1934,'ham','Own',B3)+sw('sw',1934,'ham','Own button',B3)+load(1934,'ham','Ham radio','Later',B3);
  /* plug-in charger for battery 3 */
- {const x=X.sf;s+=T(X.bat,1366,'Charge at home',Z3,'#fff')+W('M96 1535V1505',B3,'plug','cchg')+W('M96 1455V1421',B3,'cchg','cchg')+W('M152 1400H206',B3,'cchg','cchg')+stub(`M8 1480H${wide?-44:-14}`,'ret');X.sf=40;s+=fuse('sf',1400,'chg','Charger',B3);X.sf=x;s+=box('bat',1480,'chg','Charger','Lithium only',B3)+sw('bat',1560,'plug','House outlet',B3)}
+ {const x=X.sf;s+=W('M96 1535V1505',B3,'plug','cchg')+W('M96 1455V1421',B3,'cchg','cchg')+W('M152 1400H206',B3,'cchg','cchg')+stub(`M8 1480H${wide?-44:-14}`,'ret');X.sf=40;s+=fuse('sf',1400,'chg','Charger',B3);X.sf=x;s+=box('bat',1480,'chg','Charger','Lithium only',B3)+sw('bat',1560,'plug','House outlet',B3)}
  /* shunt sits between the bar and battery 3 */
  s+=stubs(1090,1104)+stub('M44 1212V1100','ret')+thin('M201 1236H186',B3,'b3m')+box('bat',1236,'shunt','Shunt','Counts battery 3',RET)+T(X.bat,1279,'Small fused red wire too',15.5,B3);
  $('#v').innerHTML=wide?left+`<g transform="translate(1150 -950)">${s+bars}</g>`+T(1376,452,'Dash screen',Z3,'#fff')+scr(1376,462,.99)+loop('M1106 56V1076M2254 82V1076H-14V156H6M-14 476H6M1106 286H1156',8,'M1106 1026V1046')+T(1700,1056,'Black return bar: every load back to the batteries',19,RET)+KEY
