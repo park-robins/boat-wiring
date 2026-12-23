@@ -5,7 +5,7 @@ body{margin:0;color:var(--foreground,#e6f0f4);font:16px/1.45 "Avenir Next",Aveni
 button{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;min-height:38px;padding:6px 14px;color:var(--secondary-foreground,#e6f0f4);background:var(--secondary,#12303c);border:1px solid var(--border,#294755)}
 button:hover{border-color:currentColor}button[aria-pressed=true]{background:#73e5d0;color:#06231f;border-color:#73e5d0}
 #sc{display:flex;flex-wrap:wrap;gap:7px}#msg{margin:12px 0;min-height:3em}#msg span{color:var(--muted-foreground,#a3bac5)}
-#wrap{position:relative}#v{border-radius:14px;background:#0a1c25}.w.rt{stroke-width:4;opacity:.28}.w.rt.on{opacity:.95}#in{position:relative}svg{display:block;width:100%}
+#wrap{position:relative}#v{border-radius:14px;background:#0a1c25}.w.thin{stroke-width:3}.w.rt{stroke-width:4;opacity:.28}.w.rt.on{opacity:.95}#in{position:relative}svg{display:block;width:100%}
 svg text{font-weight:600;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
 .w{fill:none;stroke:var(--c);stroke-width:5;opacity:.2;stroke-linejoin:round}.w.on{opacity:.95}.w.ctl{stroke-width:3;stroke-dasharray:3 7;stroke-linecap:round}
 .w.flow{stroke-dasharray:14 8;animation:f .7s linear infinite}@keyframes f{to{stroke-dashoffset:-22}}
@@ -22,7 +22,7 @@ svg text{font-weight:600;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
 </style></head><body>
 <h1 class="hd">Boat wiring plan</h1><div id="top"><div id="sc"></div><p id="msg" role="status"></p></div>
 <div id="wrap"><div id="in"><svg id="v" viewBox="0 0 1100 1890" role="group" aria-label="Full boat wiring"></svg><div id="tip" hidden></div><div id="toast" role="status" hidden></div></div></div>
-<p class="foot">Planning diagram. Wire sizes and most fuse sizes wait on measurements. The gray lines are the black return wires. Motor and solar have their own, not drawn. The fuse blocks go in the T-top box if they fit.</p>
+<p class="foot">Planning diagram. Wire sizes and most fuse sizes wait on measurements. Colored lines are positive (red) wires. Gray lines and gray labels are negative (black) wires. The fuse blocks go in the T-top box if they fit.</p>
 <script>
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const B1='#8bd1ff',B2='#ffc575',B3='#80efd4',PV='#ffe08a',INK='#deebf3',MUT='#9db7c4',ESS='var(--ess)';
@@ -39,7 +39,7 @@ const busbar=(x,a,b,c,on)=>`<rect class="bus" x="${x-6}" y="${a-14}" width="12" 
 const fuse=(col,y,id,label,c)=>{const x=X[col],w=WD[col];return G(`data-fuse="${id}"`,`Fuse, ${label}`,bx(x,y-21,w,42,c)+`<g class="el"><rect x="${x+9}" y="${y-6}" width="22" height="12" rx="6" fill="none" style="stroke:${c}" stroke-width="2"/><path d="M${x+9} ${y}h22" style="stroke:${c}" stroke-width="2"/></g>`+T(x+36,y+6,label,17,INK,'start',`data-fl="${label}"`))};
 const load=(y,id,a,b,c,h=48)=>(/^(motor|pan)/.test(id)||RT.push([y,id]),0)||G(`data-info="${id}"`,a,bx(X.ld,y-h/2,WD.ld,h,c)+`<circle class="lamp" cx="${X.ld+15}" cy="${y-9}" r="6" style="--c:${c}" data-on="${id}"/>`+T(X.ld+29,y-3,a)+T(X.ld+15,y+17,b,17,MUT));
 /* a contact that visibly opens and closes */
-const sw=(col,y,key,where,c)=>{const x=X[col],w=WD[col];return G(`data-act="${key}"`,`${where} switch, ${key}`,bx(x,y-24,w,48,c)+`<circle cx="${x+13}" cy="${y}" r="4.5" style="fill:${c}"/><circle cx="${x+49}" cy="${y}" r="4.5" style="fill:${c}"/><path class="arm" data-arm="${key}" d="M${x+13} ${y}H${x+49}" style="stroke:${c};transform-origin:${x+13}px ${y}px" stroke-width="4" stroke-linecap="round"/>`+T(x+62,y-3,'',20,INK,'start',`data-st="${key}"`)+T(x+62,y+17,where,17,MUT))};
+const sw=(col,y,key,where,c,h=48,inf)=>{const x=X[col],w=WD[col];return G(inf?`data-info="${inf}"`:`data-act="${key}"`,inf?where:`${where} switch, ${key}`,bx(x,y-h/2,w,h,c)+`<circle cx="${x+13}" cy="${y}" r="4.5" style="fill:${c}"/><circle cx="${x+49}" cy="${y}" r="4.5" style="fill:${c}"/><path class="arm" data-arm="${key}" d="M${x+13} ${y}H${x+49}" style="stroke:${c};transform-origin:${x+13}px ${y}px" stroke-width="4" stroke-linecap="round"/>`+T(x+62,y-3,'',20,INK,'start',`data-st="${key}"`)+T(x+62,y+17,where,17,MUT))};
 const seg3=(y,key,title,opts,c)=>bx(X.main,y-46,WD.main,92,c)+T(X.main+12,y-20,title)+opts.map(([l,v],i)=>G(`data-set="${key}:${v}"`,`${title} ${l}`,`<rect x="${X.main+8+i*47}" y="${y-8}" width="45" height="42" rx="7"/>`+T(X.main+30.5+i*47,y+19,l,18,INK,'middle'),'sg')).join('');
 const box=(col,y,id,a,b,c,h=48)=>G(`data-info="${id}"`,a,bx(X[col],y-h/2,WD[col],h,c)+T(X[col]+12,y-3,a)+T(X[col]+12,y+17,b,17,MUT));
 const bat=(y,id,a,b,c)=>G(`data-act="${id}"`,a,bx(X.bat,y-48,WD.bat,96,c)+`<circle class="lamp" cx="${X.bat+17}" cy="${y-24}" r="7" style="--c:${c}" data-on="${id}"/>`+T(X.bat+30,y-17,a,20)+T(X.bat+12,y+9,b,17,MUT)+T(X.bat+12,y+34,'',18,INK,'start',`data-st="${id}"`));
@@ -47,6 +47,9 @@ const bat=(y,id,a,b,c)=>G(`data-act="${id}"`,a,bx(X.bat,y-48,WD.bat,96,c)+`<circ
 const RET='#b9c6cd';let RT=[];
 const stub=(d,id)=>`<path class="w rt" d="${d}" style="--c:${RET}" data-on="${id}"/>`;
 const loop=(d,k=8,gap='')=>G('data-info="retbar"','Black return bar',`<path d="${gap}" stroke="#0a1c25" stroke-width="${k+10}" fill="none"/><path d="${d}" stroke="transparent" stroke-width="22" fill="none"/><path d="${d}" stroke="${RET}" stroke-width="${k}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`);
+/* gray label: where a black wire goes when it skips the bar */
+const tag=(x,y,w,t,id)=>G(`data-info="${id}"`,t,`<rect class="bx" x="${x}" y="${y}" width="${w}" height="20" rx="10" fill="${RET}"/>`+T(x+w/2,y+15,t,13.5,'#0a1c25','middle'));
+const thin=(d,c,on,cl='')=>`<path class="w thin ${cl}" d="${d}" style="--c:${c}" data-on="${on}"/>`;
 const stubs=(from,to)=>{const o=RT.map(([y,id])=>stub(`M${from} ${y}H${to}`,id)).join('');RT=[];return o};
 /* HOUSE: one plain switch in the dash */
 const houseBox=(x,y,w,z,cap)=>{const q=(w-20)/2;return bx(x,y,w,z>18?92:86,B3)+T(x+12,y+(z>18?26:22),'HOUSE',z)+cap+[['ON',1],['OFF',0]].map(([l,v],i)=>G(`data-hs="${v}"`,`HOUSE switch ${l}`,`<rect x="${x+8+i*(q+4)}" y="${y+(z>18?38:32)}" width="${q}" height="${z>18?42:46}" rx="7"/>`+T(x+8+i*(q+4)+q/2,y+(z>18?65:61),l,z>18?18:17,INK,'middle'),'sg')).join('')};
@@ -62,7 +65,7 @@ let SEC={};
 function drawPhone(){let s='',wires='',y=0;const H=44;
  const L=(d,c,on,f='',cl='')=>{wires+=W(d,c,on,f,cl)};
  const fz=(x,y,id,l,c,w=84)=>{s+=G(`data-fuse="${id}"`,`Fuse, ${l}`,bx(x,y-22,w,H,c)+`<g class="el"><rect x="${x+7}" y="${y-5}" width="18" height="10" rx="5" fill="none" style="stroke:${c}" stroke-width="2"/><path d="M${x+7} ${y}h18" style="stroke:${c}" stroke-width="2"/></g>`+T(x+28,y+5,l,13.5,INK,'start',`data-fl="${l}"`))};
- const sx=(x,y,k,where,c,w)=>{s+=G(`data-act="${k}"`,`${where} switch, ${k}`,bx(x,y-22,w,H,c)+`<circle cx="${x+10}" cy="${y}" r="4" style="fill:${c}"/><circle cx="${x+36}" cy="${y}" r="4" style="fill:${c}"/><path class="arm" data-arm="${k}" d="M${x+10} ${y}H${x+36}" style="stroke:${c};transform-origin:${x+10}px ${y}px" stroke-width="3.5" stroke-linecap="round"/>`+T(x+44,y-2,'',14.5,INK,'start',`data-st="${k}"`)+T(x+44,y+14,where,12.5,MUT))};
+ const sx=(x,y,k,where,c,w,h=H,inf)=>{s+=G(inf?`data-info="${inf}"`:`data-act="${k}"`,inf?where:`${where} switch, ${k}`,bx(x,y-h/2,w,h,c)+`<circle cx="${x+10}" cy="${y}" r="4" style="fill:${c}"/><circle cx="${x+36}" cy="${y}" r="4" style="fill:${c}"/><path class="arm" data-arm="${k}" d="M${x+10} ${y}H${x+36}" style="stroke:${c};transform-origin:${x+10}px ${y}px" stroke-width="3.5" stroke-linecap="round"/>`+T(x+44,y-2,'',14.5,INK,'start',`data-st="${k}"`)+T(x+44,y+14,where,12.5,MUT))};
  const ld=(x,y,w,id,a,b,c)=>{if(x+w===374&&id!=='motor'&&id!=='solo')RT.push([y,id]);s+=G(`data-info="${id}"`,a,bx(x,y-22,w,H,c)+`<circle class="lamp" cx="${x+13}" cy="${y-7}" r="5" style="--c:${c}" data-on="${id}"/>`+T(x+24,y-2,a,15)+T(x+10,y+14,b,12.5,MUT))};
  const chip=(x,y,n)=>{const c=[B1,B2,B3][n-1];s+=G(`data-act="b${n}"`,`Battery ${n}`,bx(x,y-22,46,H,c)+`<circle class="lamp" cx="${x+12}" cy="${y}" r="5" style="--c:${c}" data-on="b${n}"/>`+T(x+21,y+5,'#'+n,15))};
  const knob=(x,y,w,k,t,o,c)=>{s+=bx(x,y,w,86,c)+T(x+12,y+22,t,16)+(k==='sel'?T(x+w-10,y+22,'Under stern seat',13.5,'#fff','end'):T(x+w-10,y+22,'On the dash',13.5,'#fff','end'));const q=(w-24)/3;o.forEach(([l,v],i)=>s+=G(`data-set="${k}:${v}"`,`${t} ${l}`,`<rect x="${x+8+i*(q+4)}" y="${y+32}" width="${q}" height="46" rx="8"/>`+T(x+8+i*(q+4)+q/2,y+61,l,17,INK,'middle'),'sg'))};
@@ -72,7 +75,7 @@ function drawPhone(){let s='',wires='',y=0;const H=44;
  const no=(n,a,b,c)=>{L(`M16 ${y}H26`,c,'never');s+=`<g opacity=".6">`+bx(24,y-22,78,H,MUT,'stroke-dasharray="6 5"')+T(63,y+5,n,14,MUT,'middle')+bx(236,y-22,138,H,MUT,'stroke-dasharray="6 5"')+T(246,y-2,a,15,MUT)+T(246,y+14,b,12.5,MUT)+'</g>';y+=52};
  const vbus=(a,b,c,on)=>busbar(16,a,b,c,on).replace('width="12"','width="8"');
  sec('motor','Motor','One battery at a time.');
- {const a=y,b=y+48;L(`M90 ${a}H54`,B1,'b1','alt1');L(`M90 ${b}H54`,B2,'b2','alt2');chip(8,a,1);chip(8,b,2);L(`M304 ${b+54}V${b+20}`,INK,'start','alt');knob(90,a-20,284,'sel','Motor battery',[['#1',1],['OFF',0],['#2',2]],INK);y=b+76;L(`M222 ${y}H234`,INK,'eng','','ctl');sx(90,y,'eng','Start key',INK,132);ld(234,y,140,'motor','Yamaha 90','Start and charge',INK)}
+ {const a=y,b=y+48;L(`M90 ${a}H54`,B1,'b1','alt1');L(`M90 ${b}H54`,B2,'b2','alt2');chip(8,a,1);chip(8,b,2);L(`M304 ${b+54}V${b+20}`,INK,'start','alt');knob(90,a-20,284,'sel','Motor battery',[['#1',1],['OFF',0],['#2',2]],INK);y=b+76;L(`M222 ${y}H234`,INK,'eng','','ctl');sx(90,y,'eng','Start key',INK,132);ld(234,y,140,'motor','Yamaha 90','Start and charge',INK);s+=tag(234,y+26,140,'Thick black to #1, #2','motor');y+=14}
  sec('ess','Essentials','Fed by either battery. Fuses go in the T-top box.');
  {const a=y;src(2,'ess2','Helm','b2','e2');L(`M240 ${a}H316V${a+82}`,B2,'fe2','e2');y+=52;src(3,'ess3','Helm','b3','e3');L(`M240 ${y}H264V${y+30}`,B3,'fe3','e3');y+=30;L(`M90 ${y+43}H16V${y+120}`,ESS,'ess','essany');knob(90,y,284,'ess','Essentials knob',[['#2',2],['OFF',0],['#3',3]],ESS);y+=120;const t=y;
  L(`M16 ${y}H26`,ESS,'ess','white');L(`M102 ${y}H110`,ESS,'w_nav','white');L(`M226 ${y}H236`,ESS,'navrg','navrg');L(`M226 ${y}H231V${y+52}H236`,ESS,'white','white');fz(24,y,'nav','Fuse 1',ESS,78);sx(110,y,'nav','Helm',ESS,116);ld(236,y,138,'navrg','Red and green','Underway',ESS);y+=52;ld(236,y,138,'white','White light','Both settings',ESS);y+=52;
@@ -82,7 +85,7 @@ function drawPhone(){let s='',wires='',y=0;const H=44;
  s+=houseBox(90,bt,284,16,T(364,bt+22,'On the dash',13.5,'#fff','end'));L(`M90 ${o}H16V${a+154}`,B3,'house','blkany');y+=154;const t=y,m=y+520;
  L(`M16 ${o}H5V${m+8}H26`,B3,'house','ham');
  [['star','Fuse 1','Helm','Starlink Mini','T-top rails'],['stereo','2 fuses','Own button','Stereo','T-top box'],['usb','Fuse 4','Helm','USB and 12 V','Phones, fan'],['deck','Fuse 5','Helm','Deck lights','Cockpit'],['court','Fuse 6','Helm','Courtesy','Low lights'],['ttop','Fuse 7','Helm','T-top light','Work light']].forEach(q=>row(...q,B3,'house'));
- no('Fuse 8','Dash screen','Later, capped',B3);row('lab','Fuse 9','Dimmer','Switch lights','Glow at night',B3,'house');row('bow','Fuse 10','Helm','Bow light bar','Under the lip',B3,'house');no('Empty','Spare','2 open slots',B3);s+=vbus(t,y-52,B3,'house');y+=8;
+ no('Fuse 8','Dash screen','Later, capped',B3);row('lab','Fuse 9','Dimmer','Switch lights','Glow at night',B3,'house');L(`M16 ${y}H24`,B3,'house','bow');L(`M102 ${y}H110`,B3,'w_bow','bow');L(`M226 ${y}H236`,B3,'bow','bow');wires+=thin(`M106 ${y+2}V${y+55}H110`,B3,'w_bow')+thin(`M168 ${y+35}V${y+23}`,B3,'bow','ctl');fz(24,y,'bow','Fuse 10',B3,78);sx(110,y,'bow','Relay',B3,116,H,'relay');sx(110,y+55,'bow','Helm',B3,116,38);ld(236,y,138,'bow','Bow light bar','Under the lip',B3);y+=52;no('Empty','Spare','2 open slots',B3);s+=vbus(t,y-52,B3,'house');y+=8;
  L(`M102 ${y}H110`,B3,'w_ham','ham');L(`M226 ${y}H236`,B3,'ham','ham');fz(24,y,'ham','Own',B3,78);sx(110,y,'ham','Own button',B3,116);ld(236,y,138,'ham','Ham radio','Later',B3)}
  sec('pumps','Pumps and alarm','Always live. HOUSE does not affect them.');
  const pr=(n,id,fl,fk,fn,hk,a,b,lock)=>{const c=n===3?B3:B2,h=y,m=n===3?'b3m':'b2';src(n,id,fl,m,id);if(lock){L(`M240 ${h}H254`,c,'w_'+id,id)}
@@ -91,14 +94,14 @@ function drawPhone(){let s='',wires='',y=0;const H=44;
  pr(3,'pump1','Pump 1','f1','Float','p1','Pump 1','Lowest pump','lock1');pr(2,'pump2','Pump 2','f2','Float','p2','Pump 2','Higher pump','lock2');pr(2,'alarm','Alarm','fa','High float','test','Alarm','High water');
  ld(234,y-4,140,'solo','Backup alarm','Its own battery',MUT);y-=4;
  sec('solar','Solar','Always charging. Controllers go near the batteries.');
- const pan=(id,a,b,k,pv,ci,ca,cb,h)=>{L(`M148 ${y}H162`,PV,'sun',pv);L(`M224 ${y+22}V${y+35}H78V${y+50}`,PV,pv,pv);ld(8,y,140,id,a,b,PV);sx(162,y,k,'Disconnect',PV,128);y+=72;s+=G(`data-info="${ci}"`,ca,bx(8,y-22,140,h,PV)+T(18,y-2,ca,15)+T(18,y+14,cb,12.5,MUT))};
+ const pan=(id,a,b,k,pv,ci,ca,cb,h)=>{L(`M148 ${y}H162`,PV,'sun',pv);L(`M224 ${y+22}V${y+35}H78V${y+50}`,PV,pv,pv);ld(8,y,140,id,a,b,PV);sx(162,y,k,'Disconnect',PV,128);wires+=thin(`M30 ${y+22}V${y+50}`,RET,'ret');y+=72;s+=G(`data-info="${ci}"`,ca,bx(8,y-22,140,h,PV)+T(18,y-2,ca,15)+T(18,y+14,cb,12.5,MUT))+(h>50?tag(16,y+44,124,'Black to #1, #2',ci):tag(8,y+26,140,'Black to return bar',ci))};
  const into=(f,cs,n)=>{const c=[B1,B2,B3][n-1];L(`M148 ${y}H158`,PV,cs,cs);if(n===3){L(`M234 ${y}H242`,PV,cs,cs);L(`M318 ${y}H328`,PV,cs,cs);fz(242,y,'classt','Class T',B3,78)}else L(`M234 ${y}H328`,PV,cs,cs);fz(158,y,f,'Solar',c,76);chip(328,y,n)};
  pan('panB','50 W solar','For 1 and 2','pvBs','pvB','c12','SunSaver Duo','Mostly to #2',96);into('s2','cs2',2);y+=52;into('s1','cs1',1);y+=66;
- pan('panA','200 W solar','For battery 3','pvAs','pvA','c05','Victron 100/20','Controller',44);into('s3','cs3',3);
+ pan('panA','200 W solar','For battery 3','pvAs','pvA','c05','Victron 100/20','Controller',44);into('s3','cs3',3);y+=14;
  sec('meters','Voltmeters','One meter at the helm reads all three.');
  for(const n of [1,2,3]){const c=[B1,B2,B3][n-1];src(n,'m'+n,'Meter','',`m${n}`);L(`M240 ${y}H254`,c,'m'+n,'m'+n);ld(254,y,120,'m'+n,'Voltmeter','Battery '+n,c);y+=52}
  y-=52;const top=RT[0][0],rt=stubs(374,387);sec('ret','Black return bar','The gray line. Every load goes back to the batteries.');
- const e=y;chip(150,y,3);s+=G('data-info="shunt"','Shunt',bx(234,y-22,140,H,RET)+T(246,y-2,'Shunt',15)+T(246,y+14,'Counts battery 3',12.5,MUT))+stub(`M234 ${y}H196`,'ret');chip(150,y+52,2);chip(150,y+104,1);y+=104;
+ const e=y;chip(150,y,3);s+=G('data-info="shunt"','Shunt',bx(234,y-22,140,H,RET)+T(246,y-2,'Shunt',15)+T(246,y+14,'Counts battery 3',12.5,MUT))+stub(`M234 ${y+8}H196`,'ret')+thin(`M196 ${y-8}H234`,B3,'b3')+T(234,y+37,'Small fused red wire too',12,B3);chip(150,y+52,2);chip(150,y+104,1);y+=104;
  $('#v').setAttribute('viewBox',`0 0 396 ${y+36}`);$('#v').innerHTML=wires+s+rt+loop(`M387 ${top}V${y}H200M387 ${e}H378M387 ${e+52}H200`,6)}
 const layout=()=>innerWidth<700?'phone':innerWidth>=1100?'wide':'tall';let mode='';
 let wide=false;
@@ -108,8 +111,8 @@ function draw(){RT=[];mode=layout();wide=mode==='wide';document.documentElement.
  s+=W('M185 156H206',B1,'b1','f1any')+bus(X.bus,80,200,B1,'b1')+meter(80,1,B1);
  s+=W(`M388 200H206`,B1,'b1','alt1')+W(`M388 262H206`,B2,'b2','alt2')+W(`M${X.ld} 231H543`,INK,'start','alt')+W('M890 176H915',INK,'eng','','ctl');
  s+=W('M388 314H368V136H348',PV,'cs1','cs1')+W('M238 136H206',PV,'cs1','cs1')+fuse('sf',136,'s1','Solar',B1);
- s+=T(X.main,176,'Under stern seat',17,'#fff')+seg3(231,'sel','Motor battery',[['1',1],['OFF',0],['2',2]],INK)+sw('sw',176,'eng','Start key',INK)+load(205,'motor','Yamaha 90','Start and charge',INK,106);
- s+=W('M388 334H348',PV,'cs2','cs2')+W('M238 334H206',PV,'cs2','cs2')+fuse('sf',334,'s2','Solar',B2)+W('M915 326H890',PV,'sun','pvB')+W('M730 326H543',PV,'pvB','pvB')+box('main',324,'c12','SunSaver Duo','Near batteries',PV,56)+sw('sw',326,'pvBs','Disconnect',PV)+load(326,'panB','50 W solar','For 1 and 2',PV);
+ s+=T(X.main,176,'Under stern seat',17,'#fff')+seg3(231,'sel','Motor battery',[['1',1],['OFF',0],['2',2]],INK)+sw('sw',176,'eng','Start key',INK)+load(205,'motor','Yamaha 90','Start and charge',INK,106)+tag(X.ld,264,WD.ld,'Thick black to #1, #2','motor');
+ s+=W('M388 334H348',PV,'cs2','cs2')+W('M238 334H206',PV,'cs2','cs2')+fuse('sf',334,'s2','Solar',B2)+W('M915 326H890',PV,'sun','pvB')+W('M730 326H543',PV,'pvB','pvB')+box('main',324,'c12','SunSaver Duo','Near batteries',PV,56)+sw('sw',326,'pvBs','Disconnect',PV)+load(326,'panB','50 W solar','For 1 and 2',PV)+thin('M935 351V361H530V353',RET,'ret')+tag(X.main,357,130,'Black to #1, #2','c12');
  /* battery 2 */
  s+=W('M185 476H206',B2,'b2','f2any')+bus(X.bus,262,694,B2,'b2')+meter(390,2,B2);
  s+=pair(478,'alarm','Alarm','fa','High float','test','Test','Alarm','High water',B2,'b2');
@@ -127,15 +130,15 @@ function draw(){RT=[];mode=layout();wide=mode==='wide';document.documentElement.
  s+=W('M102 1100V1129',B3,'b3','f3any')+W('M185 1150H206',B3,'b3m','f3any')+bus(X.bus,wide?1058:934,wide?1986:1310,B3,'b3m')+bat(1052,'b3','#3 House','Lithium, 200 Ah',B3);
  s+=G('data-fuse="classt"','Class T main fuse',bx(X.bat+44,1129,121,42,B3)+`<g class="el"><rect x="73" y="1144" width="22" height="12" rx="6" fill="none" stroke="${B3}" stroke-width="2"/><path d="M73 1150h22" stroke="${B3}" stroke-width="2"/></g>`+T(101,1156,'Class T',18,INK,'start','data-fl="Class T"'));
  s+=pair(1058,'pump1','Pump 1','f1','Float','p1','By hand','Pump 1','Lowest pump',B3,'b3m','lock1')+meter(1146,3,B3);
- s+=W('M388 1210H348',PV,'cs3','cs3')+W('M238 1210H206',PV,'cs3','cs3')+fuse('sf',1210,'s3','Solar',B3)+W('M915 1210H890',PV,'sun','pvA')+W('M730 1210H543',PV,'pvA','pvA')+box('main',1210,'c05','Victron 100/20','Near battery 3',PV)+T(X.wf,1256,'In T-top box',17,'#fff')+sw('sw',1210,'pvAs','Disconnect',PV)+load(1210,'panA','200 W solar','For battery 3',PV);
+ s+=W('M388 1210H348',PV,'cs3','cs3')+W('M238 1210H206',PV,'cs3','cs3')+fuse('sf',1210,'s3','Solar',B3)+W('M915 1210H890',PV,'sun','pvA')+W('M730 1210H543',PV,'pvA','pvA')+box('main',1210,'c05','Victron 100/20','Near battery 3',PV)+T(X.wf,1260,'In T-top box',17,'#fff')+sw('sw',1210,'pvAs','Disconnect',PV)+load(1210,'panA','200 W solar','For battery 3',PV)+thin('M935 1235V1242H530V1235',RET,'ret')+tag(X.main,1239,130,'Black to bar','c05');
  /* house */
  s+=W('M206 1310H238',B3,'b3m','houseany')+W('M348 1310H388',B3,'hin','houseany')+fuse('sf',1310,'house','HOUSE',B3);
  s+=W('M543 1310H556V1858H598',B3,'house','ham')+W('M543 1310H566',B3,'house','blkany')+T(X.main,1277,'On dash',17,'#fff')+houseBox(X.main,1286,WD.main,20,'')+bus(X.blk,1286,1790,B3,'house');
  [['star','Fuse 1','Helm','Starlink Mini','T-top rails'],['stereo','2 fuses','Own button','Stereo','T-top box'],['usb','Fuse 4','Helm','USB and 12 V','Phones, fan'],['deck','Fuse 5','Helm','Deck lights','Cockpit'],['court','Fuse 6','Helm','Courtesy','Low lights'],['ttop','Fuse 7','Helm','T-top light','Work light']].forEach((r,i)=>s+=way(1286+i*56,...r,B3,'house'));
- s+=empty(1622,'Fuse 8','Dash screen','Later, capped',B3)+way(1734,'bow','Fuse 10','Helm','Bow light bar','Under the lip',B3,'house')+way(1678,'lab','Fuse 9','Dimmer','Switch lights','Glow at night',B3,'house')+empty(1790,'Empty','Spare','2 open slots',B3);
+ s+=empty(1622,'Fuse 8','Dash screen','Later, capped',B3)+W('M566 1734H598',B3,'house','bow')+W('M698 1734H730',B3,'w_bow','bow')+W('M890 1734H915',B3,'bow','bow')+thin('M714 1737V1796H730',B3,'w_bow')+thin('M810 1773V1759',B3,'bow','ctl')+fuse('wf',1734,'bow','Fuse 10',B3)+sw('sw',1734,'bow','Relay',B3,48,'relay')+sw('sw',1796,'bow','Helm',B3,44)+load(1734,'bow','Bow light bar','Under the lip',B3)+way(1678,'lab','Fuse 9','Dimmer','Switch lights','Glow at night',B3,'house')+empty(1790,'Empty','Spare','2 open slots',B3);
  s+=W('M698 1858H730',B3,'w_ham','ham')+W('M890 1858H915',B3,'ham','ham')+fuse('wf',1858,'ham','Own',B3)+sw('sw',1858,'ham','Own button',B3)+load(1858,'ham','Ham radio','Later',B3);
  /* shunt sits between the bar and battery 3 */
- s+=stubs(1090,1104)+stub('M44 1212V1100','ret')+box('bat',1236,'shunt','Shunt','Counts battery 3',RET);
+ s+=stubs(1090,1104)+stub('M44 1212V1100','ret')+thin('M201 1236H186',B3,'b3m')+box('bat',1236,'shunt','Shunt','Counts battery 3',RET)+T(X.bat,1279,'Small fused red wire too',14,B3);
  $('#v').innerHTML=wide?left+`<g transform="translate(1150 -950)">${s+bars}</g>`+loop('M1106 56V1076M2254 82V1076H-14V156H16M-14 476H16M1106 286H1166',8,'M1106 1026V1046')+T(1700,1056,'Black return bar: every load back to the batteries',19,RET)
   :s+bars+loop('M1104 80V1906H-14V156H16M-14 476H16M-14 1236H16')+T(230,1886,'Black return bar',19,RET)}
 /* ---------- electrical logic ---------- */
@@ -162,13 +165,14 @@ function paint(){derive();$('#in').style.setProperty('--ess',S.ess===3?B3:B2);
 /* ---------- what each part is, and why it is off ---------- */
 const I={motor:['Yamaha 90','Starts from the battery you select, and charges only that one. The key and kill switch stay on the Yamaha harness. Its thick black cable goes straight to batteries 1 and 2, not to the return bar.'],
  c12:['SunSaver Duo','Goes near the batteries, somewhere dry. Keeps both lead batteries full from one small panel. Wire battery 2 to its terminal marked 1, because that one gets 90%. Its black wire goes straight to batteries 1 and 2.'],c05:['Victron 100/20','Goes near battery 3, but never right above it. Charges battery 3 only, even with HOUSE off. Its black wire goes to the return bar.'],
- panA:['200 W solar','Two rigid panels on rails clamped to the T-top tubes. Charges battery 3.'],panB:['50 W solar','Keeps batteries 1 and 2 full while the boat sits.'],
+ panA:['200 W solar','Two rigid panels on rails clamped to the T-top tubes. Both wires go to the Victron only. Solar cable is often all black, so label both ends.'],panB:['50 W solar','Keeps batteries 1 and 2 full while the boat sits. Both wires go to the SunSaver only. Keep them separate from the big panels.'],
  m1:['Voltmeter, battery 1','One meter at the helm shows all three. Each reading has its own fused wire.'],m2:['Voltmeter, battery 2','Watch this one. It shows a weak battery 2 before you need it.'],m3:['Voltmeter, battery 3','Voltage is a rough guide for lithium. Use the shunt for its charge.'],
  alarm:['High-water alarm','Lamp and buzzer. Its float sits above both pump floats, and it has no lockout.'],solo:['Backup alarm','A separate alarm with its own battery and sensor. It still sounds if battery 2 is dead.'],
  pump1:['Pump 1','Runs when its float lifts or you turn it on by hand. HOUSE does not affect it.'],pump2:['Pump 2','Backs up pump 1 from a different battery.'],
  navrg:['Red and green lights','On only at the Underway setting.'],white:['White all-round light','On underway and at anchor.'],horn:['Horn','A relay carries the current if the button is not rated for it.'],vhf:['VHF radio','Turn it on at the radio itself. It has its own GPS for distress calls.'],gps:['Garmin','Turn it on with its own button. It still works if the lithium dies. Turn it off at anchor to save battery 2.'],
  star:['Starlink Mini','Needs at least 12 V at the dish. A long thin cable can drop it too low, so measure it there with everything running.'],stereo:['Stereo','It gets two fuses because it has two power wires: a main one and a small turn-on one. You turn it on with the button on the stereo.'],usb:['USB and 12 V','Phones, fan and small chargers.'],deck:['Deck lights','Keep off underway.'],court:['Courtesy lights','Low lights for walking around at night.'],ttop:['T-top work light','Keep off underway.'],lab:['Switch lights','The small lights that make the names on your dash switches glow at night. The dimmer turns them down. Optional, and only if you buy lighted switches.'],
- bow:['Bow light bar','The small helm switch works a relay, and the relay carries the light current. Use it for docking only.'],ham:['Ham radio','Taps off right after HOUSE with its own fuse, ahead of the fuse block.'],shunt:['Shunt','Counts everything in and out of battery 3, so you get a real charge percentage. It goes on battery 3’s black cable. Motor current never crosses it.'],
+ bow:['Bow light bar','The small helm switch works a relay, and the relay carries the light current. Use it for docking only.'],ham:['Ham radio','Taps off right after HOUSE with its own fuse, ahead of the fuse block.'],shunt:['Shunt','Counts everything in and out of battery 3, so you get a real charge percentage. It also needs a small red wire from battery 3, with its own small fuse, to run. It goes on battery 3’s black cable. Motor current never crosses it.'],
+ relay:['Relay','A heavy switch worked by a small one. The dash switch sends a little power down a thin wire, and the relay turns on the light through the thicker wire.'],
  retbar:['Return bar','One covered metal bar where all the black wires meet. Make each black wire as thick as its red one. On the boat this may be two bars joined by a thick cable, one near the batteries and one by the fuse blocks. It ties the batteries’ black sides together, so the helm works from battery 2 or battery 3.']};
 function why(id){const s=S,p=f=>F[f]&&'Its fuse is pulled.',b3=()=>!s.b3?'Battery 3 is shut off.':F.classt?'The Class T main fuse is pulled.':'';
  if(D[id])return'';const es=()=>s.ess===0?'The essentials knob is OFF.':s.ess===2?(!s.b2?'Battery 2 is dead. Turn the essentials knob to #3.':F.ess2?'The helm fuse at battery 2 is pulled. Turn the essentials knob to #3.':''):b3()||(F.ess3?'The helm fuse at battery 3 is pulled.':'');
