@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"><meta name="theme-color" content="#071820"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Boat Wiring"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Boat wiring: 3 batteries</title><meta name="robots" content="noindex"><meta property="og:title" content="Boat wiring: 3 batteries"><meta name="description" content="Tap the switches, fuses and batteries to see what works."><meta property="og:description" content="Tap the switches, fuses and batteries to see what works."><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"><meta name="theme-color" content="#071820"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Boat Wiring"><title>Boat wiring: 3 batteries</title><meta name="robots" content="noindex"><meta property="og:title" content="Boat wiring: 3 batteries"><meta name="description" content="Tap the switches, fuses and batteries to see what works."><meta property="og:description" content="Tap the switches, fuses and batteries to see what works."><style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 body{margin:0;color:var(--foreground,#e6f0f4);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",sans-serif}
 .solo{background:#071820}.hd{display:none}.solo .hd{display:block;margin:0 0 10px;font-size:24px}.solo body{max-width:1240px;margin:auto;padding:14px}
@@ -28,17 +28,26 @@ svg text{font-weight:600;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
 .map #top{flex:none;padding:0 8px}.map #sc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.map #sc button{flex:none;min-height:36px;padding:4px 13px;font-size:14px}.map #sc .grp:not(.back){order:-1}html.map.solo #msg{font-size:13px;line-height:1.3;margin:6px 0;min-height:3.9em;padding:0}.map #vd{margin:0 0 5px;font-size:12px;gap:4px}.map #vd i{display:none}.map #vd span{padding:1px 5px}.map #vd button{min-height:26px;padding:0 9px}
 .map #wrap{flex:1;min-height:0}.map #in{height:100%}html.map.solo #v{width:100%;height:100%;max-height:none;border-radius:0;touch-action:none}.map #bar{flex:none;padding:5px 8px 0}.map .hit{-webkit-tap-highlight-color:transparent}
 @media(max-height:500px){html.map.solo #msg{min-height:1.3em;margin:4px 0}.map #sc button{min-height:32px}.map #bar button,.map #bar a{min-height:30px;line-height:20px}}
-</style></head><body>
+/* iPhone app: a solid full-width strip at the very top keeps iOS from blurring what is under the status bar */
+#lid{display:none}.map #lid,.phone #lid{display:block;position:fixed;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top));background:#071820;z-index:6;pointer-events:none}
+html{background:#071820}.map.solo body{position:relative;height:100dvh;padding:calc(12px + env(safe-area-inset-top)) env(safe-area-inset-right) max(5px,calc(env(safe-area-inset-bottom) - 16px)) env(safe-area-inset-left)}
+/* iOS starts an installed app one status bar too short; asking for the full height makes it grow */
+.map.app.solo body{height:min(100vh,calc(100dvh + env(safe-area-inset-top)))}
+.phone.solo #top{padding-top:calc(12px + env(safe-area-inset-top))}.phone.solo body{padding-top:0}
+html.map.solo #msg{margin:5px 0 4px}.map #bar{position:absolute;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0;z-index:2}.map #bar .sp{display:none}.map #bar #other,.map #bar [data-big]{grid-column:1/3;padding:2px 0;text-align:center;font-size:12.5px}.map #bar #other{order:-1}.map #bar button,.map #bar a{min-height:33px;line-height:27px}.map #bar [data-mz]{width:auto}
+html.map.fail.solo #msg{min-height:2.6em}
+.phone.solo .hd{display:none}
+</style></head><body><div id="lid"></div>
 <h1 class="hd">Boat wiring: 3 batteries</h1><div id="top"><div id="sc"></div><p id="msg" role="status"></p><div id="vd" hidden></div><div id="zm"><button data-z="-1" aria-label="Make the diagram smaller">−</button><button data-z="1" aria-label="Make the diagram bigger">+</button></div></div>
 <div id="wrap"><div id="in"><svg id="v" viewBox="0 0 1100 1890" role="group" aria-label="Full boat wiring"></svg><div id="tip" hidden></div><div id="toast" role="status" hidden></div></div></div>
-<div id="bar"><a id="other" href="two/">See 2 batteries</a><span class="sp"></span><button data-mz="-1" aria-label="Zoom out">−</button><button data-mz="1" aria-label="Zoom in">+</button><button data-big>Big view</button></div>
+<div id="bar"><a id="other" href="two/">2 batteries ›</a><span class="sp"></span><button data-mz="-1" aria-label="Zoom out">−</button><button data-mz="1" aria-label="Zoom in">+</button><button data-big>Big view</button></div>
 <p class="foot">Planning diagram. This is the 3-battery version. Colored lines are positive (red) wires. Gray is negative (black). Fuse blocks at the helm must be ignition-protected.</p>
 <script>
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 /* one source builds both pages: N is how many batteries. The lithium is always the last one. */
 const N=3,TWO=N===2,LB='b'+N;
 const B1='#8bd1ff',B3='#80efd4',B2=TWO?B3:'#ffc575',PV='#d6a2ff',CHG='#ffe08a',INK='#deebf3',MUT='#9db7c4',AC='#ff9fb0',ESS='var(--ess)',HC='var(--hs)',BC=[B1,B2,B3];
-const base={sunlvl:3,sel:1,ess:2,house:3,eng:false,go:'',k1:true,k2:true,kL:true,inv:false,nav:0,horn:false,vhf:true,gps:true,p1:false,p2:false,jam:false,f1:false,f2:false,fa:false,test:false,stk:false,star:true,stereo:false,usb:true,deck:false,ttop:false,live:false,wash:false,plug:false,bow:false,ham:false,screen:true,page:'engine',wake:0,pvA:true,pvB:true,sun:true,vm:false,b1:true,b2:true,b3:true,q1:96,q2:88,qL:82,sh1:false,t1:'',t2:'',tL:'',mt:false,brk:false,gN:false,gH:false,rated:true};
+const base={sunlvl:3,sel:1,ess:2,house:3,eng:false,go:'',k1:true,k2:true,inv:false,nav:0,horn:false,vhf:true,gps:true,p1:false,p2:false,jam:false,f1:false,f2:false,fa:false,test:false,stk:false,star:true,stereo:false,usb:true,deck:false,ttop:false,live:false,wash:false,plug:false,bow:false,ham:false,screen:true,page:'engine',wake:0,pvA:true,pvB:true,sun:true,vm:false,b1:true,b2:true,b3:true,q1:96,q2:88,qL:82,sh1:false,t1:'',t2:'',tL:'',mt:false,brk:false,gN:false,gH:false,rated:true};
 let S={...base},F={},D={};
 /* columns */
 const X={bat:8,bus:206,sf:230,main:374,blk:566,wf:596,sw:728,ld:912},WD={bat:177,sf:112,main:169,wf:108,sw:162,ld:182};
@@ -150,7 +159,7 @@ function drawPhone(){let s='',wires='',y=0;const H=44,MB=389;
   L(`M156 ${a}H4V${k}`,HC,'house','houseany');navEnd=k;L(`M270 ${b}H255V${k}`,HC,'nin','e2');L(`M54 ${c}H64`,B1,'b1','e3');L(`M148 ${c}H200V${k}`,B1,'bin','e3');chip(8,c,1);fz(64,c,'fb','Backup',B1,84);
   knob(90,k,284,'ess','NAV/Safety','Helm',[['MAIN',2],['OFF',0],['BACKUP',3]],ESS);y=k+124;L(`M90 ${k+43}H16V${y}`,ESS,'ess','essany')}
  else{sec('ess','NAV/Safety','Battery 2, or #3 if battery 2 dies.');const a=y,b=y+52,k=b+34;
-  L(`M54 ${a}H62`,B3,'b3','feed3');L(`M140 ${a}H148`,B3,'fz','feed3');L(`M258 ${a}H266`,B3,'bm','feed3');chip(8,a,3);fz(62,a,'classt','Class T',B3,78);sx(148,a,'kL','Lithium',B3,110);fz(266,a,'fh','House',B3,84);
+  L(`M54 ${a}H62`,B3,'b3','feed3');L(`M140 ${a}H266`,B3,'fz','feed3');chip(8,a,3);fz(62,a,'classt','Class T',B3,78);fz(266,a,'fh','House',B3,84);
   L(`M350 ${a}H381V${a+26}`,B3,'hin','feed3');L(`M381 ${a+26}V${k+43}H374`,B3,'hin','e3');L(`M381 ${a+26}H4V${k}`,B3,'hin','h3');navEnd=k;
   L(`M54 ${b}H156`,B2,'b2','e2');chip(8,b,2);fz(156,b,'fn','NAV',B2,84);L(`M240 ${b}H305V${k}`,B2,'nin','e2');
   knob(90,k,284,'ess','NAV/Safety','Helm',[['#2',2],['OFF',0],['#3',3]],ESS);y=k+124;L(`M90 ${k+43}H16V${y}`,ESS,'ess','essany')}
@@ -203,7 +212,7 @@ const classT=y=>G('data-fuse="classt"','Class T main fuse',bx(56,y-21,129,42,B3)
 const shunt=y=>thin(`M192 ${y+13}H186`,B3,TWO?'fz':'b3')+box('bat',y,'shunt','Shunt','Counts lithium',RET)+T(X.bat,y+45,'Small fused red wire too',15.5,B3);
 const solo=y=>box('bat',y,'solo','Backup alarm','Own battery',MUT)+`<circle class="lamp" cx="172" cy="${y+9}" r="6" style="--c:#ff8d78" data-on="solo"/>`;
 function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';document.documentElement.classList.toggle('map',/^map/.test(mode));document.documentElement.classList.toggle('phone',mode==='phone');if(mode==='phone'){document.documentElement.classList.remove('wide');return drawPhone()}
- const dy=wide?0:1110,bot=dy+1052,rx=wide?1106:1104;$('#v').setAttribute('viewBox',wide?'-26 -24 2292 1126':`-34 0 1156 ${bot+26}`);document.documentElement.classList.toggle('wide',mode==='wide');let s='',bars='';const bus=(...a)=>{bars+=busbar(...a);return''};
+ const dy=wide?0:TWO?1048:1000,bot=dy+(wide?1052:1042),rx=wide?1106:1104;$('#v').setAttribute('viewBox',wide?'-26 -24 2292 1126':`-24 12 1138 ${bot+2}`);document.documentElement.classList.toggle('wide',mode==='wide');let s='',bars='';const bus=(...a)=>{bars+=busbar(...a);return''};
  const PB=TWO?B1:B2,HEAD=[['bat','Battery'],['sf','Battery fuse'],['main',TWO?'Main switch':'Stern switch'],['sw','Switch'],['ld','What it runs']];for(const [k,t] of HEAD)s+=T(X[k],30,t,Z3,MUT);
  /* motor. Black: the motor goes to battery 1's minus post, the small controller to the battery it charges */
  s+=post('M1000 256V287H22V204',8)+(TWO?post('M440 350V360H38V204',4)+post('M54 320H38',4):post('M440 350V360H30V428',4)+post('M54 320H38V204',4));
@@ -224,18 +233,18 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
   s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 Lithium','12 V, 200 Ah',B3);
   {const x=X.sf;s+=W('M96 975V955',B3,'plug','cchg')+W('M96 905V881',B3,'cchg','cchg')+W('M152 860H206',B3,'cchg','cchg')+stub('M8 930H-14','ret');X.sf=40;s+=fuse('sf',860,'chg','Charger',B3);X.sf=x;s+=box('bat',930,'chg','Charger','Lithium only',B3)+sw('bat',1000,'plug','House outlet',B3)}
   /* two feeds leave the main switch, each with its own fuse: one for NAV/Safety, one for house */
-  s+=W('M543 262H554V966H596',HC,'hl','any')+W('M554 966V1022H596',HC,'hl','houseany')
-   +W(wide?'M704 966H1512V280H1608V241':`M704 966H734V${dy+30}H440V${dy+142}`,HC,'nin','e2')+W(wide?'M704 1022H1706V994':`M704 1022H720V1118H350V${dy+398}H566`,HC,'house','houseany')+fuse('wf',966,'fn','NAV',HC)+fuse('wf',1022,'fh','House',HC);
+  const n1=wide?966:904,n2=wide?1022:960;s+=W(`M543 262H554V${n1}H596`,HC,'hl','any')+W(`M554 ${n1}V${n2}H596`,HC,'hl','houseany')
+   +W(wide?'M704 966H1512V280H1608V241':`M704 ${n1}H734V${dy+30}H440V${dy+142}`,HC,'nin','e2')+W(wide?'M704 1022H1706V994':`M704 ${n2}H720V${dy+8}H350V${dy+398}H566`,HC,'house','houseany')+fuse('wf',n1,'fn','NAV',HC)+fuse('wf',n2,'fh','House',HC);
   /* backup: battery 1 straight to the NAV/Safety switch, on its own fuse */
   s+=W('M206 390H230',B1,'b1','e3')+W(wide?'M342 390H1500V226H1524':`M342 390H576V${dy+66}H480V${dy+142}`,B1,'bin','e3')+fuse('sf',390,'fb','Backup',B1);
  }else{
   /* auto link: joins the two lead batteries only while one is being charged */
   s+=W('M118 204V230',B1,'b1','link')+W('M118 270V297',B1,'lk1','link')+W('M118 343V367',B2,'lk2','link')+W('M118 407V428',B2,'b2','link')+small(250,'r1','Fuse',B1)+small(387,'r2','Fuse',B2)+mid(320,'link','Auto link');
-  s+=bus(X.bus,80,200,B1,'b1')+bus(X.bus,262,680,B2,'b2')+bus(X.bus,742,892,B3,'fz')+bus(X.bus,950,950,B3,'bm')+W('M185 476H206',B2,'b2','f2any')+W('M206 200H374',B1,'b1','mf1')+W('M206 262H374',B2,'b2','mf2');
+  s+=bus(X.bus,80,200,B1,'b1')+bus(X.bus,262,680,B2,'b2')+bus(X.bus,742,950,B3,'fz')+W('M185 476H206',B2,'b2','f2any')+W('M206 200H374',B1,'b1','mf1')+W('M206 262H374',B2,'b2','mf2');
   s+=seg3(231,'sel','Motor','Under stern seat',[['1',1,6,48,20],['OFF',0,58,52,18],['2',2,114,48,20]],INK)+meter(390,2,B2);
-  s+=W('M185 632H192V760H185',B3,'b3','main')+W('M118 781V787',B3,'fz','main')+W('M118 787V793',B3,'fz','mk')+W('M118 787H206',B3,'fz','ma')+W('M206 742H230',B3,'fz','pump1')+W('M185 818H192V950H206',B3,'bm','mk')+stub('M32 662V648','ret')+shunt(687)+classT(760)+sw('bat',818,'kL','Lithium on/off',B3)+solo(874);
+  s+=W('M185 632H192V760H185',B3,'b3','main')+W('M118 781V812H206',B3,'fz','main')+stub('M32 662V648','ret')+shunt(687)+classT(760)+solo(860);
   /* DC-DC charger: battery 1 fills the lithium while the motor runs */
-  s+=W('M206 140H230',B1,'b1','dc')+W('M342 140H356V1056H118V1009',B1,'dk1','dc')+W('M118 961V951',B3,'dk3','dc')+W('M170 930H192',B3,'bm','dc')+fuse('sf',140,'d1','DC-DC',B1)+small(930,'d3','Out',B3)+mid(985,'dc','DC-DC')+stub('M52 985H-14','ret');
+  s+=W('M206 140H230',B1,'b1','dc')+W(`M342 140H356V${wide?1056:1021}H118V1009`,B1,'dk1','dc')+W('M118 961V951',B3,'dk3','dc')+W('M170 930H206',B3,'bm','dc')+fuse('sf',140,'d1','DC-DC',B1)+small(930,'d3','Out',B3)+mid(985,'dc','DC-DC')+stub('M52 985H-14','ret');
   s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 NAV/Safety','Lead, 12 V',B2)+bat(600,'b3','#3 House','Lithium, 200 Ah',B3);
   s+=W('M206 892H230',B3,'cchg','cchg')+W('M374 892H342',B3,'cchg','cchg')+W('M728 892H543',B3,'plug','cchg')+stub(`M458 917V925H${rx}`,'ret')+fuse('sf',892,'chg','Charger',B3)+box('main',892,'chg','Charger','Lithium only',B3)+(WD.sw=186,sw('sw',892,'plug','House outlet',B3));WD.sw=162;
   /* two feeds run to the helm: battery 2 to NAV/Safety, the lithium to HOUSE. A short jumper at the helm gives NAV/Safety its #3 choice. */
@@ -265,13 +274,14 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
  $('#v').innerHTML=left+`<g transform="translate(${wide?1150:0} ${dy})">${s+bars}</g>`+(wide?sunBox(c.x,TWO?790:40,c.w,108,20)+T(c.x,sy2,'Dash screen',Z3,'#fff')+scr(c.x,sy2+12,c.k)+`<g transform="translate(${c.x-1376} ${TWO?-762:-106})">${KEY}</g>`
    /* three black runs: the stern bar, house along the bottom, NAV/Safety on its own along the top */
    +loop('M2254 308V-4H1106V56',6)+loop(`M1106 56V1076M2254 384V1076H-14V156H6${m}`,8,TWO?'M1106 380V400M1106 956V976M1106 1012V1032':'M1106 670V690M1106 940V960')+wireChip(1400,-4,'gN')+wireChip(1580,1076,'gH')+T(1720,1056,'Black wires: every load back to the batteries',19,RET)
-  :sunBox(30,1190,300,108,19)+T(30,1350,'Dash screen',Z3,'#fff')+scr(30,1362,.93)
-   +loop(`M1104 ${dy+308}V1136H980V1084`,6)+loop(`M1104 80V1084H-14V156H6${m}M1104 ${dy+384}V${bot}H-14V1084`,8,TWO?'M710 1084H744M566 1084H586':'M566 1084H586M552 1084H572')+wireChip(930,1136,'gN')+wireChip(700,bot,'gH')+T(20,bot-14,'Black wires: every load back to the batteries',19,RET))}
+  :sunBox(30,dy+72,300,108,19)+T(30,dy+226,'Dash screen',Z3,'#fff')+scr(30,dy+238,.93)
+   +(TWO?loop(`M1104 ${dy+308}V${dy+26}H980V1040`,6)+loop(`M1104 80V1040H-14V156H6${m}M1104 ${dy+384}V${bot}H-14V1040`,8,'M710 1040H744M566 1040H586')+wireChip(930,dy+26,'gN')
+    :loop(`M1104 ${dy+308}V1006H980V962`,6)+loop(`M1104 80V962H606V1037H-14V156H6${m}M1104 ${dy+384}V${bot}H-14V1037`,8,'M566 1037H586M552 1037H572')+wireChip(930,1006,'gN'))+wireChip(700,bot,'gH')+T(20,bot-14,'Black wires: every load back to the batteries',19,RET))}
 /* ---------- electrical logic ---------- */
 const HW=['stereo','star','usb','deck','ttop','live','wash','bow','screen'],EW=['horn','vhf','gps'];
 function derive(){const d={},s=S,ok=f=>!F[f];
  d.b1=s.b1;d.b2=s.b2;d.b3=s.b3;const li=d.li=s[LB],pb=TWO?s.b1:s.b2;d.pb=pb;
- d.fz=li&&ok('classt');d.bm=d.fz&&(TWO||s.kL);
+ d.fz=li&&ok('classt');d.bm=d.fz;
  d.w_m1=d.b1&&ok('m1');d.m1=d.w_m1&&s.vm;if(!TWO){d.w_m2=d.b2&&ok('m2');d.m2=d.w_m2&&s.vm}
  d.eng=d.motor=s.eng;d.alt=s.eng||s.go==='crank';
  if(TWO){d.p1=d.b1&&s.k1;d.p2=d.bm&&s.k2;d.drag=s.sel===2&&s.sh1&&s.k1;d.joined=s.sel===2&&d.p1&&d.p2;
@@ -328,19 +338,19 @@ const MB_=TWO?'main switch':'motor switch';
 const I={motor:['Yamaha 90',TWO?'With the main switch ON it starts from battery 1 only. On COMBINE both batteries start it. If battery 1 is dead, switch it off and the lithium starts the motor alone, but only if that lithium is rated to start one. Its main fuse and cables have to be big enough too.':'It starts from whichever lead battery the motor switch is on. Normally that is 1. If battery 1 is dead, turn it to 2. The lithium never starts the motor.'],
  link:['Auto link','Joins batteries 1 and 2 by itself while the motor or the small panel is charging them, and splits them when charging stops. So one lead battery cannot drain the other overnight.'],
  dc:['DC-DC charger','While the motor runs, it takes a set amount from battery 1 and charges the lithium the way lithium needs.'+(TWO?' On COMBINE the motor feeds both batteries directly, so this has nothing to do and should be off.':'')],
- c12:['Victron 75/10',`A small solar controller that keeps battery ${TWO?1:2} full. Goes near the batteries, somewhere dry. Set it for your lead battery type in the Victron app. Its black wire goes to the minus (−) post on battery ${TWO?1:2}.`],c05:['Victron 100/30','Big enough for 400 W of panels if you add more later. Goes near the lithium, but never right above it. It connects ahead of the '+(TWO?'main switch':'lithium on/off switch')+', so it keeps charging on the trailer. Its black wire goes to the return bar. The panels’ own black wire goes only to the Victron.'],
+ c12:['Victron 75/10',`A small solar controller that keeps battery ${TWO?1:2} full. Goes near the batteries, somewhere dry. Set it for your lead battery type in the Victron app. Its black wire goes to the minus (−) post on battery ${TWO?1:2}.`],c05:['Victron 100/30','Big enough for 400 W of panels if you add more later. Goes near the lithium, but never right above it. It connects ahead of the '+(TWO?'main switch':'HOUSE switch')+', so it keeps charging on the trailer. Its black wire goes to the return bar. The panels’ own black wire goes only to the Victron.'],
  panA:['200 W solar','Two rigid panels on rails clamped to the T-top tubes. Both wires go to the Victron only. There is room on the controller for another 200 W. Solar cable is often all black, so label both ends.'],panB:['50 W solar',`Keeps battery ${TWO?1:2} full. Both wires go to the small Victron only. Keep them separate from the big panels.`],
  m1:['Voltmeter, battery 1','Under the stern seat. Hold the button to read it. Let go and it is fully off, so it uses nothing in storage.'+(TWO?'':' One button works both meters, but the batteries stay separate.')],m2:['Voltmeter, battery 2','Hold the button to read it. The lithium has no voltmeter, because voltage says little about how full a lithium is. The shunt shows that on your phone.'],
  alarm:['High-water alarm',`Lamp and buzzer, wired straight to battery ${TWO?1:2}. Its float sits above both pump floats. Hold the test button to check the lamp and buzzer. It stops when you let go.`],solo:['Backup alarm',`A separate alarm with its own battery and sensor. It still sounds if battery ${TWO?1:2} is dead.`],
  pump1:['Pump 1','The everyday pump, wired straight to the lithium through its own fuse. It runs by itself when its float lifts. The helm switch has AUTO and RUN, so you can start it yourself if the float sticks. Neither one turns it off. To kill it, pull its fuse.'],pump2:['Pump 2',`Wired straight to battery ${TWO?1:2}, so it still pumps by itself if the lithium quits. It sits higher than pump 1, so it only runs when pump 1 cannot keep up. Its helm switch has AUTO and RUN. Neither one turns it off. To kill it, pull its fuse.`],
  navrg:['Red and green lights','On only at the Underway setting.'],white:['White all-round light','On underway and at anchor.'],horn:['Horn','A spring button at the helm. It sounds while you hold it and stops when you let go.'],vhf:['VHF radio','Turn it on at the radio itself. It has its own GPS for distress calls.'],gps:['Garmin','It has its own power switch at the helm. Turn it off when you anchor to save the battery. If its battery quits, '+(TWO?'turn NAV/Safety to BACKUP to get it back.':'turn NAV/Safety to #3 to get it back.')],
  star:['Starlink Mini','Needs at least 12 V at the dish. A long thin cable can drop it too low, so measure it there with everything running.'],stereo:['Fusion radio','It has two red-side wires. The yellow one is main power, on a 15 A fuse. The red one turns it on, on a 1 A fuse. Your speakers wire straight to the radio, two wires each, and need no fuse. Check their backs for 4 ohms or more. '+(TWO?'The main switch at OFF':'HOUSE at OFF')+' stops its standby drain.'],usb:['USB and 12 V','Phones, fan and small chargers.'],deck:['Deck lights','Keep off underway.'],ttop:['T-top work light','Keep off underway.'],screen:['Dash screen','Our own screen. PAGE goes from Engine to Batteries to Night. Night stays dark until you press PAGE. Hours left means until the lithium is down to 20%. The lead batteries need their own monitor for a true percentage. It shares this fuse with the switch lights.'],live:['Livewell pump','Keeps bait and fish in fresh water. Your existing pump gets its own fuse and helm switch. Its label tells us the fuse and wire size.'],wash:['Washdown pump','The hose for rinsing the deck. Your existing pump gets its own fuse and helm switch. Turn it off when you are done, because most of these come back on by themselves when a hose leaks.'],
- chg:['Lithium charger','Plug it into a house outlet to fill the lithium when the sun has not kept up. It works with the '+(TWO?'main switch':'lithium switch')+' off. It must have a lithium setting your battery maker approves. Its black wire goes to the return bar, so the shunt counts it.'],
+ chg:['Lithium charger','Plug it into a house outlet to fill the lithium when the sun has not kept up. It works with the '+(TWO?'main switch':'HOUSE switch')+' off. It must have a lithium setting your battery maker approves. Its black wire goes to the return bar, so the shunt counts it.'],
  bow:['Bow light bar','Use it for docking and beaching only, never while running at night.'],ham:['Ham radio','Taps off the house wire with its own fuse, ahead of the fuse block.'],shunt:['Shunt','Counts everything in and out of the lithium and shows a real charge percentage on your phone. It goes on the lithium’s black cable and needs a small fused red wire.'+(TWO?' If the lithium starts the motor, that current goes through it, so its cables have to be as thick as the motor cables.':'')],
  inv:['Inverter','Turns 12 V into household 120 V for a laptop or a small charger. It is house gear, so '+(TWO?'the main switch at OFF kills it.':'HOUSE at OFF kills it. Leave it off while HOUSE is on #2.')+' It also has its own fuse and switch, because it uses some power just sitting there. Mount it dry in the T-top box with some air around it, not in the console with the fuel tank. Keep it small, around 300 W. Not for heaters, a coffee maker or a hair dryer. Use a GFCI outlet and never plug it into shore power.'],
  retbar:['Black wires','Every black wire goes back to a covered metal bar at the stern. NAV/Safety and house each get their own black wire from the helm, so one bad connection cannot take out both. Tap a label on a wire to break it and see. The stern bar joins the black sides of all the batteries'+(TWO?', which lets the motor start on either one and lets BACKUP work. That part has to be motor-cable thick.':'. The part between batteries 1 and 2 has to be motor-cable thick.')]};
 const dead=n=>n===N?(S.tL==='Empty'?'The lithium is empty.':'The lithium is shut off.'):`Battery ${n} is ${S['t'+n]?S['t'+n].toLowerCase():'dead'}.`;
-function why(id){const s=S,p=f=>F[f]&&'Its fuse is pulled.',li=()=>!s[LB]?dead(N):F.classt?'The Class T main fuse is pulled.':!TWO&&!s.kL?'The lithium’s on/off switch is off.':'',pb=TWO?1:2;
+function why(id){const s=S,p=f=>F[f]&&'Its fuse is pulled.',li=()=>!s[LB]?dead(N):F.classt?'The Class T main fuse is pulled.':'',pb=TWO?1:2;
  if(D[id])return'';
  const feed=()=>s.brk?'The main switch is broken.':D.drag?'Battery 1 is shorted and dragging everything down. Turn its switch off.':s.sel===0?'The main switch is OFF.':!D.hl?(s.sel===1?(li()||'The lithium’s on/off switch is off.')+' Turn the main switch to COMBINE.':'Neither battery is connected.'):'';
  const es=()=>s.gN?'Its black wire is broken.':s.ess===0?'NAV/Safety is OFF.':D.ess?'':TWO?s.ess===3?(!s.b1?dead(1):'The Backup fuse by battery 1 is pulled.')+' Turn NAV/Safety to MAIN.':feed()||'The NAV fuse by the main switch is pulled. Turn NAV/Safety to BACKUP.':s.ess===2?(!s.b2?dead(2):'The NAV fuse by battery 2 is pulled.')+' Turn NAV/Safety to #3.':li()||(F.fh?'The House fuse by the lithium is pulled.':'');
@@ -417,8 +427,7 @@ const story3=s=>{const w1=s.sh1?'shorted':(s.t1||'dead').toLowerCase(),wL=s.tL==
   :!s.b3&&s.house===2&&s.ess!==3?[`The lithium is ${wL}. Battery 2 is running the house gear too.`,s.eng?'Head home, and keep it to a couple of things.':'Next: press START so the motor keeps battery 2 charged. Don’t leave it like this overnight.']
   :!s.b3&&s.ess===3?['NAV/Safety is on the lithium, which is out.','Next: turn NAV/Safety back to #2.']
   :!s.b3?[`The lithium is ${wL}, so the house gear is off. Motor, radio and GPS are fine.`,s.eng?'Head home. Pump 2 still covers you.':'Press START and head home. Really need something? Turn HOUSE to #2.']
-  :s.house===2&&s.sel?['HOUSE is on battery 2, which your radio and GPS need.',s.kL?'Next: turn HOUSE back to #3.':'Next: turn the lithium on, then turn HOUSE back to #3.']
-  :!s.kL&&s.sel?['The lithium’s on/off switch is off, so the house gear is dead.','Next: turn it on. It stays on while you use the boat.']:0};
+  :s.house===2&&s.sel?['HOUSE is on battery 2, which your radio and GPS need.','Next: turn HOUSE back to #3.']:0};
 function guide(){if(!guided)return;const s=S,anchor=!s.eng&&s.nav===2,swn=TWO?'main switch':'motor switch';
  const m=s.go==='crank'?['Starting the motor from '+(!TWO?`battery ${s.sel}.`:s.sel===1?'battery 1.':D.joined?'both batteries.':D.p1?'battery 1.':'the lithium.'),'']
   :s.stk&&s.f2?[D.pump2?'Pump 2’s float is stuck up, so the pump never stops.':'Pump 2 is off. Nothing is draining the battery now.',D.pump2?'Next: tap the Pump 2 fuse to pull it.':'Charge the battery, replace the float, then put the fuse back.']
@@ -432,7 +441,6 @@ function guide(){if(!guided)return;const s=S,anchor=!s.eng&&s.nav===2,swn=TWO?'m
   :(TWO?story2:story3)(s)
   ||(s.plug?[D.cchg?'Plugged in. The charger is filling the lithium.':'Plugged in, but the lithium is not charging.','Unplug before you launch.']
   :s.eng?[TWO?(D.dc?'The motor is charging battery 1, and the DC-DC charger is filling the lithium.':'The motor is charging battery 1.'):D.link?`The motor charges both lead batteries${D.dc?', and the DC-DC charger fills the lithium.':'.'}`:`The motor is charging battery ${s.sel}.`,!s.gps?'Next: turn the Garmin on.':'When you anchor: press STOP, then tap the light switch until it says Anchor.']
-  :!TWO&&!s.sel&&s.kL?['The lithium is on.','Next: turn the motor switch to 1. Storing it? Turn the lithium off.']
   :!s.sel?[SC[0][2],SC[0][3]]
   :!s.ess?[`The ${swn} is on, but NAV/Safety is off.`,`Next: turn NAV/Safety to ${TWO?'MAIN':'#2'}.`]
   :TWO&&s.ess===3?['NAV/Safety is on BACKUP, so the radio and GPS are using battery 1.','Next: turn it back to MAIN.']
@@ -445,14 +453,14 @@ function trip(){if(TWO||S.house!==2||!D.house)return;let w=D.inv?LAP:0;for(const
 const press=i=>$$('#sc [data-sc]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.sc===i));
 /* what works right now, and the best you can do by turning switches. It tries every switch position. */
 function best(){const keep=S,t=(o)=>{S={...keep,eng:false,go:'',...o};derive();return[D.start,D.w_vhf&&!S.gN&&D.w_gps]};let b=[0,0,0,0];
- for(const sel of [1,2])for(const a of [true,false])for(const c of TWO?[true,false]:[2,3])for(const e of TWO?[2,3]:[true]){const [m,r]=t(TWO?{sel,k1:a,k2:c,ess:e}:{sel,ess:c,kL:e});b=[b[0]||m,b[1]||r,b[2]||m&&r]}
+ for(const sel of [1,2])for(const a of [true,false])for(const c of TWO?[true,false]:[2,3])for(const e of TWO?[2,3]:[0]){const [m,r]=t(TWO?{sel,k1:a,k2:c,ess:e}:{sel,ess:c});b=[b[0]||m,b[1]||r,b[2]||m&&r]}
  S=keep;derive();return b}
 function verdict(){const v=$('#vd');v.hidden=!grp;if(!grp)return;const [m,r,both]=best(),now=[['Motor',S.eng||D.start],['Radio',D.w_vhf&&!S.gN],['GPS',D.w_gps&&!S.gN],['Pump 1',S.jam?D.pump1:D.k_pump1],['Pump 2',S.jam?D.pump2:D.k_pump2]],ok=now[0][1]&&now[1][1]&&now[2][1];
  const [c,t]=S.jam?D.pump1||D.pump2?['g','Pumping']:['r','The boat is filling']:S.stk&&S.f2?D.pump2?['a',`Battery ${TWO?1:2} is draining`]:['g','Drain stopped']:both?['g',ok?'You can get home':'You can get home. Follow the steps']:m?['a','Motor works, but no radio or GPS']:r?['r','Stranded, but you can radio for help']:['r','Stranded, with no radio'];
  v.innerHTML=`<b class="${c}">${t}</b><i>Working now:</i>`+now.map(([n,x])=>`<span class="${x?'':'n'}">${n} ${x?'✓':'✗'}</span>`).join('')+(TWO?`<button data-rated>Lithium can start a motor: ${S.rated?'Yes':'No'}</button>`:'')}
 /* name, what is set, message, what to do, 1 = something has failed, phone section */
 const quit={[LB]:false},empty0={[LB]:false,tL:'Empty',qL:0},short={b1:false,sh1:true,t1:'Shorted'},cloudy={sunlvl:1,nav:2,gps:false,page:'batteries'};
-const SC=[['On the trailer',{sel:0,ess:TWO?2:0,house:0,kL:TWO,vhf:false,gps:false,star:false,usb:false},'Everything is off. Only the pumps, the alarm and solar are live.',TWO?'Low lithium? Tap the charger cord. Heading out? Turn the main switch to ON.':'All three batteries still charge. Heading out? Turn on the lithium, then the motor switch to 1.'],
+const SC=[['On the trailer',{sel:0,ess:TWO?2:0,house:0,vhf:false,gps:false,star:false,usb:false},'Everything is off. Only the pumps, the alarm and solar are live.',TWO?'Low lithium? Tap the charger cord. Heading out? Turn the main switch to ON.':'All three batteries still charge. Heading out? Turn the motor switch to 1.'],
  ['Underway',{eng:true,nav:1,stereo:true},TWO?'The motor charges battery 1, and the DC-DC charger passes some on to the lithium.':'The motor charges both lead batteries, and the DC-DC charger passes some on to the lithium.','Tap a switch to flip it, a fuse to pull it, or a battery to kill it.',0,'motor'],
  ['At anchor',{nav:2,gps:false,stereo:true,page:'batteries'},TWO?'The lithium runs the helm. Battery 1 is saved for the motor.':'Battery 2 runs the anchor light and VHF. The lithium runs the house. Battery 1 is saved for the motor.','Low lithium? Press START and the motor will fill it.',0,'ess'],
  ['Sleeping',{nav:2,gps:false,star:false,sun:false,page:'night'},'The anchor light and VHF are on, both from '+(TWO?'the lithium.':'battery 2.')+' Solar is off because it is dark.','Tap the dash screen to check the batteries.',0,'ess'],
@@ -471,7 +479,7 @@ const SC=[['On the trailer',{sel:0,ess:TWO?2:0,house:0,kL:TWO,vhf:false,gps:fals
  ['Black wire breaks',{nav:1,gN:true},'The NAV/Safety black wire broke, so the radio and GPS are out.','This kind of break is common on boats. The motor and house gear still work. Tap the red label to fix it.',1,'ess'],
  [TWO?'Main switch breaks':'Motor switch breaks',{brk:true},TWO?'The main switch has failed, so the motor and the whole helm are dead.':'The motor switch has failed, so the motor won’t start. The helm still works.',TWO?'Turn NAV/Safety to BACKUP to get the radio and GPS back. Then a wrench can fix the motor.':'A wrench can get you home: take the cable off battery 1, bolt it to the motor cable, then put it back.',1,'motor'],
  ['Motor breaks down',{mt:true},'The motor itself has broken down. The batteries are all fine.','Anchor, turn off what you don’t need, and call for a tow on the VHF.',1,'motor'],
- ['Pump sticks on',{stk:true,f2:true,sel:0,ess:TWO?2:0,house:0,kL:TWO,vhf:false,gps:false,star:false,usb:false},`On the trailer, pump 2’s float stuck up. The pump uses about 48 W nonstop, more than the small panel can make.`,`Battery ${TWO?'1, your starting battery,':'2'} will go flat. Tap the Pump 2 fuse to pull it.`,1,'pumps'],
+ ['Pump sticks on',{stk:true,f2:true,sel:0,ess:TWO?2:0,house:0,vhf:false,gps:false,star:false,usb:false},`On the trailer, pump 2’s float stuck up. The pump uses about 48 W nonstop, more than the small panel can make.`,`Battery ${TWO?'1, your starting battery,':'2'} will go flat. Tap the Pump 2 fuse to pull it.`,1,'pumps'],
  ['Floats stick down',{jam:true,fa:true},'Water is rising, but both pump floats are jammed, so neither pump started. The alarm went off.','Turn both pump helm switches to Run.',1,'pumps'],
  ['Taking on water',{water:1},'Pump 1’s float lifts first, then pump 2’s, then the alarm.','Tap the lithium to kill it. Pump 2 and the alarm keep going.',1,'pumps']];
 function scenario(i,user){const [,{f,...st},a,b,,go]=SC[i];cur=i;timers.forEach(clearTimeout);timers=[];S={...base,...st};F={};(f||[]).forEach(k=>F[k]=true);guided=!st.water;$('#tip').hidden=$('#toast').hidden=true;press(i);
@@ -493,9 +501,13 @@ document.addEventListener('click',tap);document.addEventListener('keydown',e=>{i
 /* whole-boat view: pinch or use the buttons to zoom, drag to move. The window onto the drawing changes, so text stays sharp. */
 let VB=null,vz=1,vx=0,vy=0,moved=false;const fingers=new Map();
 function view(){if(!/^map/.test(mode))return;const e=$('#v'),cw=e.clientWidth,ch=e.clientHeight;if(!VB||!cw||!ch)return;const k=Math.min(cw/VB[2],ch/VB[3])*vz,w=cw/k,h=ch/k,fit=(v,a,len,win)=>len<=win?a+(len-win)/2:Math.max(a,Math.min(a+len-win,v));
- vx=fit(vx,VB[0],VB[2],w);vy=fit(vy,VB[1],VB[3],h);e.setAttribute('viewBox',[vx,vy,w,h].map(n=>n.toFixed(2)).join(' '));$('#bar [data-mz="1"]').disabled=vz>=6;$('#bar [data-mz="-1"]').disabled=vz<=1}
+ vx=fit(vx,VB[0],VB[2],w);vy=fit(vy,VB[1],VB[3],h);e.setAttribute('viewBox',[vx,vy,w,h].map(n=>n.toFixed(2)).join(' '));dock();$('#bar [data-mz="1"]').disabled=vz>=6;$('#bar [data-mz="-1"]').disabled=vz<=1}
 addEventListener('pointerdown',e=>{if(e.isPrimary)moved=false},true);
-const redraw=()=>{draw();VB=$('#v').getAttribute('viewBox').split(' ').map(Number);vz=1;vx=VB[0];vy=VB[1];$('#bar [data-big]').textContent=bigV?'Whole boat':'Big view';view()};
+/* the buttons sit in the empty corner of the drawing upright, and beside it sideways */
+function dock(){const b=$('#bar'),r=$('#v').getBoundingClientRect(),k=Math.min(r.width/VB[2],r.height/VB[3]),x=r.left+(r.width-VB[2]*k)/2,y=r.top+(r.height-VB[3]*k)/2;
+ if(mode==='mapwide'){b.style.cssText='left:max(8px,calc(env(safe-area-inset-left) - 34px));width:86px;top:'+(r.bottom-b.offsetHeight-6)+'px';return}
+ const w=Math.min(116,318*k);b.style.cssText=`left:${x+(180-VB[0])*k-w/2}px;width:${w}px;top:${y+(VB[3]-252)*k-b.offsetHeight/2}px`}
+const redraw=()=>{draw();VB=$('#v').getAttribute('viewBox').split(' ').map(Number);vz=1;vx=VB[0];vy=VB[1];$('#bar').style.cssText='';$('#bar [data-big]').textContent=bigV?'Whole boat':'Big view';view()};
 const zoomAt=(f,x,y)=>{const r=$('#v').getBoundingClientRect(),k=()=>Math.min(r.width/VB[2],r.height/VB[3])*vz,a=k(),px=vx+(x-r.left)/a,py=vy+(y-r.top)/a;vz=Math.min(6,Math.max(1,vz*f));const b=k();vx=px-(x-r.left)/b;vy=py-(y-r.top)/b;view()};
 const mid2=()=>{const p=[...fingers.values()];return p.length<2?[...p[0],0]:[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2,Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])]};
 $('#v').addEventListener('pointerdown',e=>{if(!/^map/.test(mode))return;if(e.isPrimary)fingers.clear();fingers.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);if(fingers.size>1){moved=true;letGo()}});
@@ -508,7 +520,7 @@ $('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#tip').
 if(location.protocol==='file:')$('#other').href=TWO?'boat-wiring.html':'boat-wiring-2-battery.html';
 new ResizeObserver(view).observe($('#v'));
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-if(top===self)document.documentElement.classList.add('solo');redraw();pills();scenario(0);
+if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('app');if(top===self)document.documentElement.classList.add('solo');redraw();pills();scenario(0);
 /* size: the diagram fills the window, so browser zoom-out has to be passed on to it. The buttons do the same by hand. */
 let zoom=1;try{zoom=+localStorage.boatZoom||1}catch{}
 function size(){fitTop();const b=bz();document.documentElement.style.setProperty('--z',(zoom*b).toFixed(3));$('#zm [data-z="1"]').disabled=zoom>=1;$('#zm [data-z="-1"]').disabled=zoom<=.4}
