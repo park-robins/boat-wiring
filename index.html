@@ -203,7 +203,18 @@ function derive(){const d={},s=S,ok=f=>!F[f];
 const on=(k)=>({eng:S.eng,nav:S.nav>0,lock1:!S.lock1,lock2:!S.lock2,pvAs:S.pvA,pvBs:S.pvB})[k]??S[k];
 const mv=n=>D['m'+n]?stats().b[n-1].v.toFixed(1)+' volts':'Battery '+n;
 const word=k=>({b1:S.b1?'Good':'Dead',b2:S.b2?'Good':'Dead',b3:S.b3?'Good':'Shut off',nav:['Off','Underway','Anchor'][S.nav],motor:S.eng?'Running, charging':S.go==='crank'?'Cranking':S.go==='bad'?'Won’t start':'Stopped',link:D.link?'Joined':'Apart',vm:S.vm?'Held':'Hold',horn:S.horn?'Held':'Hold',m1:mv(1),m2:mv(2),m3:mv(3),plug:S.plug?'Plugged in':'Unplugged',lock1:S.lock1?'Locked':'Armed',lock2:S.lock2?'Locked':'Armed',f1:S.f1?'Up':'Down',f2:S.f2?'Up':'Down',fa:S.fa?'Up':'Down',p1:S.p1?'Run':'Auto',p2:S.p2?'Run':'Auto'})[k]??(on(k)?'On':'Off');
-function paint(){derive();$('#in').classList.toggle('crank',S.go==='crank');
+/* sound: a deep boat horn while held, and a beeping high-water alarm that quits after 10 seconds */
+let ac,hornG,beepG,beepO,beepT,beeping='';
+function audio(){if(ac)return ac.state!=='running'&&ac.resume().catch(()=>{});const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
+ const g=v=>{const n=ac.createGain();n.gain.value=v;return n},o=(type,f,to)=>{const n=ac.createOscillator();n.type=type;n.frequency.value=f;n.connect(to);n.start();return n};
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1000;lp.Q.value=1.5;hornG=g(0);lp.connect(hornG);hornG.connect(ac.destination);for(const f of [147,148.1,185,186.3,220])o('sawtooth',f,lp);
+ beepG=g(0);beepG.connect(ac.destination);const gate=g(.5);gate.connect(beepG);beepO=o('square',2600,gate);const lfo=g(.5);lfo.connect(gate.gain);o('square',2.5,lfo);ac.resume().catch(()=>{});sound()}
+function sound(){const kind=D.alarm?'main':D.solo?'backup':'';if(kind!==beeping){beeping=kind;clearTimeout(beepT);if(kind)beepT=setTimeout(()=>{beepT=0;level(beepG,0)},10000)}
+ if(!ac)return;level(hornG,D.horn?.11:0,D.horn?.05:.09);beepO.frequency.value=kind==='backup'?1900:2600;level(beepG,kind&&beepT?.05:0)}
+const level=(n,v,t=.012)=>{if(n){n.gain.cancelScheduledValues(ac.currentTime);n.gain.setTargetAtTime(v,ac.currentTime,t)}};
+for(const t of ['pointerdown','pointerup','click','keydown'])addEventListener(t,audio,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();ac?.suspend()}else ac?.resume().catch(()=>{})});
+function paint(){derive();sound();$('#in').classList.toggle('crank',S.go==='crank');
  $$('.go').forEach(e=>{const t=S.eng?'STOP':S.go==='crank'?'STARTING':S.go==='bad'?'NO START':'START';e.classList.toggle('run',S.eng);e.classList.toggle('crank',S.go==='crank');e.classList.toggle('bad',S.go==='bad');e.querySelector('[data-go]').textContent=t;e.setAttribute('aria-label',S.eng?'Stop the motor':'Start the motor')});$('#in').style.setProperty('--ess',S.ess===3?B3:B2);
  $$('[data-on]').forEach(e=>e.classList.toggle('on',!!D[e.dataset.on]));$$('[data-flow]').forEach(e=>e.classList.toggle('flow',!!D[e.dataset.flow]&&!!D[e.dataset.on]));
  $$('[data-arm]').forEach(e=>e.style.transform=on(e.dataset.arm)?'':'rotate(-28deg)');$$('[data-st]').forEach(e=>{e.textContent=word(e.dataset.st);e.setAttribute('fill',/Dead|Shut|Locked|Won/.test(e.textContent)?'#ff8d78':INK)});
