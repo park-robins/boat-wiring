@@ -167,7 +167,7 @@ function draw(){RT=[];mode=layout();wide=mode==='wide';document.documentElement.
  s+=seg3(231,'sel','Motor battery',[['1',1],['OFF',0],['2',2]],INK)+start(X.sw,172,WD.sw,62,25)+load(205,'motor','Yamaha 90','',INK,106);
  s+=W('M374 334H342',PV,'cs2','cs2')+W('M230 334H206',PV,'cs2','cs2')+fuse('sf',334,'s2','Solar',B1)+W('M912 326H890',PV,'sun','cs2')+W('M728 326H543',PV,'pvB','cs2')+box('main',324,'c12','Victron 75/10','Near battery 1',PV,54)+sw('sw',326,'pvBs','Disconnect',PV)+load(326,'panB','50 W solar','For battery 1',PV)+thin('M935 351V361H540V353',RET,'ret');
  /* battery 2, the lithium: its voltmeter and the motor cable tap in before the Class T fuse, everything else after it */
- s+=W('M218 444V390H230',B2,'b2','m2')+W(`M342 390H${CX-15}`,B2,'w_m2','m2')+W(`M${CX+15} 390H${X.ld}`,B2,'m2','m2')+fuse('sf',390,'m2','Meter',B2)+contact(CX,390,B2)+load(390,'m2','Voltmeter','',B2);
+ s+=W('M222 446V390H230',B2,'b2','m2').replace('d="M222 446','d="M222 434')+W(`M342 390H${CX-15}`,B2,'w_m2','m2')+W(`M${CX+15} 390H${X.ld}`,B2,'m2','m2')+fuse('sf',390,'m2','Meter',B2)+contact(CX,390,B2)+load(390,'m2','Voltmeter','',B2);
  s+=W('M102 524V553',B2,'b2','main')+W('M185 574H192V694H206',B2,'b2m','main')+bus(X.bus,694,985,B2,'b2m');
  s+=G('data-fuse="classt"','Class T main fuse',bx(56,553,129,42,B2)+`<g class="el"><rect x="65" y="568" width="22" height="12" rx="6" fill="none" stroke="${B2}" stroke-width="2"/><path d="M65 574h22" stroke="${B2}" stroke-width="2"/></g>`+T(93,581,'Class T',21,INK,'start','data-fl="Class T"'));
  s+=stub('M32 634V524','ret')+thin('M192 672H186',B2,'b2m')+box('bat',659,'shunt','Shunt','Counts lithium',RET)+T(X.bat,704,'Small fused red wire too',15.5,B2);
