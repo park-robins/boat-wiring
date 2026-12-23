@@ -217,7 +217,7 @@ const I={motor:['Yamaha 90','Starts from the battery you select, and charges onl
  retbar:['Return bar','One covered metal bar where all the black wires meet. Make each black wire as thick as its red one. On the boat this may be two bars joined by a thick cable, one near the batteries and one by the fuse blocks. It ties the batteries’ black sides together, so the helm works from battery 2 or battery 3.']};
 function why(id){const s=S,p=f=>F[f]&&'Its fuse is pulled.',b3=()=>!s.b3?'Battery 3 is shut off.':F.classt?'The Class T main fuse is pulled.':'';
  if(D[id])return'';const es=()=>s.ess===0?'The essentials knob is OFF.':s.ess===2?(!s.b2?'Battery 2 is dead. Turn the essentials knob to #3.':F.ess2?'The helm fuse at battery 2 is pulled. Turn the essentials knob to #3.':''):b3()||(F.ess3?'The helm fuse at battery 3 is pulled.':'');
- if(id==='chg')return !s.plug?'It is not plugged in.':b3()||p('chg');if(id==='navrg'||id==='white')return es()||p('nav')||'The light switch is '+(s.nav?'at Anchor.':'off.');if(EW.includes(id))return es()||p(id)||'Its switch is off.';
+ if((id==='panA'||id==='panB')&&!s.sun)return 'It is night, so there is no sun.';if(id==='chg')return !s.plug?'It is not plugged in.':b3()||p('chg');if(id==='navrg'||id==='white')return es()||p('nav')||'The light switch is '+(s.nav?'at Anchor.':'off.');if(EW.includes(id))return es()||p(id)||'Its switch is off.';
  if(HW.includes(id)||id==='ham')return b3()||(F.house?'The HOUSE fuse is pulled.':!s.house?'HOUSE is off.':'')||p(id)||'Its switch is off.';
  if(id==='pump1'||id==='pump2'||id==='alarm')return(id==='pump1'?b3():s.b2?'':'Battery 2 is dead.')||p(id)||(id!=='alarm'&&s['lock'+id[4]]?'It is locked out.':'')||'';
  if(id==='m1')return s.b1?p(id):'Battery 1 is dead.';if(id==='m2')return s.b2?p(id):'Battery 2 is dead.';if(id==='m3')return b3()||p(id);
@@ -250,8 +250,8 @@ function guide(){if(!guided)return;const s=S,any=s.ess||s.house,anchor=!s.eng&&s
  $('#msg').innerHTML=`${a} <span>${b}</span>`;const i=s.eng?1:anchor?2:!s.sel&&!any?0:-1;$$('#sc button').forEach((e,j)=>e.setAttribute('aria-pressed',i===j))}
 const SC=[['Put away',{sel:0,ess:0,house:false,vhf:false,gps:false,star:false,usb:false},'The boat is put away. Only solar, the pumps, the alarm and the meters are live.','Low lithium? Tap the charger cord. Heading out? Turn Motor battery to 1.'],
  ['Underway',{eng:true,nav:1,stereo:true},'The motor charges battery 1. Solar charges the rest.','Tap a switch to flip it, a fuse to pull it, or a battery to kill it.'],
- ['At anchor',{nav:2,gps:false,stereo:true,sun:false,page:'batteries'},'Battery 2 runs the white light and VHF. Battery 3 runs the fun stuff.','The Garmin is switched off to save battery 2.'],
- ['Sleeping aboard',{nav:2,gps:false,star:false,sun:false,page:'night'},'All set for the night. The anchor light and VHF are on.','The Garmin and Starlink are off. Tap the dash screen to check the batteries.'],
+ ['At anchor',{nav:2,gps:false,stereo:true,page:'batteries'},'Battery 2 runs the white light and VHF. Battery 3 runs the fun stuff.','The Garmin is switched off to save battery 2.'],
+ ['Sleeping aboard',{nav:2,gps:false,star:false,sun:false,page:'night'},'All set for the night. The anchor light and VHF are on. Solar is off because it is dark.','The Garmin and Starlink are off. Tap the dash screen to check the batteries.'],
  ['#1 dies',{b1:false},'Battery 1 is dead, so the motor won’t start on it.','Press START to see. Then turn Motor battery to 2 and try again.'],
  ['#2 dies',{b2:false,nav:1},'VHF, Garmin, required lights and horn are out. So are pump 2 and the main alarm.','Set the essentials knob to #3 to get the helm back.'],
  ['Lithium shuts off',{b3:false,nav:1},'Everything on HOUSE is dark, and pump 1 is out.','VHF, Garmin, required lights, horn and pump 2 still work from battery 2.'],
