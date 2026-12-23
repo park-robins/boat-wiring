@@ -50,7 +50,7 @@ const pair=(y,id,fl,fk,fn,hk,hn,a,b,c,by,lock)=>{const e=X.sw,r=X.sw+WD.sw,L=loc
  return W(`M${X.bus} ${y}H${X.sf}`,c,by,id)+(lock?W(`M${X.sf+WD.sf} ${y}H${X.main}`,c,'w_'+id,id):'')+W(`M${L} ${y}H712V${y-28}H${e}`,c,'k_'+id,id+'_f')+W(`M${L} ${y}H712V${y+28}H${e}`,c,'k_'+id,id+'_h')+W(`M${r} ${y-28}H902V${y}H${X.ld}`,c,id+'_f',id+'_f')+W(`M${r} ${y+28}H902V${y}H${X.ld}`,c,id+'_h',id+'_h')+fuse('sf',y,id,fl,c)+(lock?sw('main',y,lock,'Lockout',c):'')+sw('sw',y-28,fk,fn,c)+sw('sw',y+28,hk,hn,c)+load(y,id,a,b,c)};
 const meter=(y,n,c)=>W(`M${X.bus} ${y}H${X.sf}`,c,'b'+n+'m','m'+n)+W(`M${X.sf+WD.sf} ${y}H${X.ld}`,c,'m'+n,'m'+n)+fuse('sf',y,'m'+n,'Meter',c)+load(y,'m'+n,'Voltmeter','Reads battery '+n,c);
 let wide=false;
-function draw(){wide=innerWidth>=1100;$('#v').setAttribute('viewBox',wide?'0 0 2190 1066':'0 0 1100 1890');document.documentElement.classList.toggle('wide',wide);let s='',bars='',left='';const bus=(...a)=>{bars+=busbar(...a);return''};
+function draw(){wide=innerWidth>=1100;$('#v').setAttribute('viewBox',wide?'0 0 2206 1066':'0 0 1100 1890');document.documentElement.classList.toggle('wide',wide);let s='',bars='',left='';const bus=(...a)=>{bars+=busbar(...a);return''};
  const HEAD=[['bat','Battery'],['sf','Battery fuse'],['main','Main switch'],['wf','Fuse block'],['sw','Switch'],['ld','What it runs']];for(const [k,t] of HEAD)s+=T(X[k],30,t,18,MUT);
  /* battery 1, selector, motor */
  s+=W('M185 156H206',B1,'b1','f1any')+bus(X.bus,80,200,B1,'b1')+meter(80,1,B1);
