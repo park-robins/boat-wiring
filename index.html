@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boat wiring plan</title><meta name="robots" content="noindex"><meta property="og:title" content="Boat wiring plan"><meta name="description" content="Tap the switches, fuses and batteries to see what works."><meta property="og:description" content="Tap the switches, fuses and batteries to see what works."><style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 body{margin:0;color:var(--foreground,#e6f0f4);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",sans-serif}
-.solo{background:#071820}.hd{display:none}.solo .hd{display:block;margin:0 0 10px;font-size:24px}.solo body{max-width:1500px;margin:auto;padding:14px}
+.solo{background:#071820}.hd{display:none}.solo .hd{display:block;margin:0 0 10px;font-size:24px}.solo body{max-width:1240px;margin:auto;padding:14px}
 button{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;min-height:38px;padding:6px 14px;color:var(--secondary-foreground,#e6f0f4);background:var(--secondary,#12303c);border:1px solid var(--border,#294755)}
 button:hover{border-color:currentColor}button[aria-pressed=true]{background:#73e5d0;color:#06231f;border-color:#73e5d0}
 #sc{display:flex;flex-wrap:wrap;gap:7px}#sw{display:none;margin:12px 0 0;color:var(--muted-foreground,#a3bac5)}@media(max-width:690px){#sw{display:block}}#msg{margin:12px 0;min-height:3em}#msg span{color:var(--muted-foreground,#a3bac5)}
@@ -17,6 +17,7 @@ svg text{font-weight:600;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
 #toast{padding:9px 14px;font-weight:600;width:max-content;max-width:290px;pointer-events:none}[hidden]{display:none!important}
 .foot{color:var(--muted-foreground,#a3bac5);font-size:14px;margin:10px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wide.solo body{max-width:none;padding:10px 14px}.wide.solo .hd{float:left;font-size:21px;line-height:38px;margin:0 18px 0 0}.wide #msg{min-height:0;margin:8px 0}.wide #v{max-height:max(560px,calc(100vh - 132px))}.wide .foot{margin-top:6px}
 </style></head><body>
 <h1 class="hd">Boat wiring plan</h1><div id="sc"></div><p id="sw">Swipe the diagram sideways to follow a wire.</p><p id="msg" role="status"></p>
 <div id="wrap"><div id="in"><svg id="v" viewBox="0 0 1100 1890" role="group" aria-label="Full boat wiring"></svg><div id="tip" hidden></div><div id="toast" role="status" hidden></div></div></div>
@@ -48,8 +49,9 @@ const empty=(y,n,a,b,c,blk)=>W(`M${X.blk} ${y}H${X.wf}`,c,'never')+`<g opacity="
 const pair=(y,id,fl,fk,fn,hk,hn,a,b,c,by,lock)=>{const e=X.sw,r=X.sw+WD.sw,L=lock?X.main+WD.main:X.sf+WD.sf;
  return W(`M${X.bus} ${y}H${X.sf}`,c,by,id)+(lock?W(`M${X.sf+WD.sf} ${y}H${X.main}`,c,'w_'+id,id):'')+W(`M${L} ${y}H712V${y-28}H${e}`,c,'k_'+id,id+'_f')+W(`M${L} ${y}H712V${y+28}H${e}`,c,'k_'+id,id+'_h')+W(`M${r} ${y-28}H902V${y}H${X.ld}`,c,id+'_f',id+'_f')+W(`M${r} ${y+28}H902V${y}H${X.ld}`,c,id+'_h',id+'_h')+fuse('sf',y,id,fl,c)+(lock?sw('main',y,lock,'Lockout',c):'')+sw('sw',y-28,fk,fn,c)+sw('sw',y+28,hk,hn,c)+load(y,id,a,b,c)};
 const meter=(y,n,c)=>W(`M${X.bus} ${y}H${X.sf}`,c,'b'+n+'m','m'+n)+W(`M${X.sf+WD.sf} ${y}H${X.ld}`,c,'m'+n,'m'+n)+fuse('sf',y,'m'+n,'Meter',c)+load(y,'m'+n,'Voltmeter','Reads battery '+n,c);
-function draw(){let s='',bars='';const bus=(...a)=>{bars+=busbar(...a);return''};
- for(const [k,t] of [['bat','Battery'],['sf','Battery fuse'],['main','Main switch'],['wf','Fuse block'],['sw','Switch'],['ld','What it runs']])s+=T(X[k],30,t,18,MUT);
+let wide=false;
+function draw(){wide=innerWidth>=1100;$('#v').setAttribute('viewBox',wide?'0 0 2190 1066':'0 0 1100 1890');document.documentElement.classList.toggle('wide',wide);let s='',bars='',left='';const bus=(...a)=>{bars+=busbar(...a);return''};
+ const HEAD=[['bat','Battery'],['sf','Battery fuse'],['main','Main switch'],['wf','Fuse block'],['sw','Switch'],['ld','What it runs']];for(const [k,t] of HEAD)s+=T(X[k],30,t,18,MUT);
  /* battery 1, selector, motor */
  s+=W('M185 156H206',B1,'b1','f1any')+bus(X.bus,80,200,B1,'b1')+meter(80,1,B1);
  s+=W(`M388 200H206`,B1,'b1','alt1')+W(`M388 262H206`,B2,'b2','alt2')+W(`M${X.ld} 231H543`,INK,'start','alt')+W('M890 176H915',INK,'eng','','ctl');
@@ -62,12 +64,15 @@ function draw(){let s='',bars='';const bus=(...a)=>{bars+=busbar(...a);return''}
  s+=pair(602,'pump2','Pump 2','f2','Float','p2','By hand','Pump 2','Higher pump',B2,'b2','lock2');
  s+=box('bat',602,'solo','Backup alarm','Its own battery',MUT)+`<circle class="lamp" cx="170" cy="592" r="6" style="--c:#ff8d78" data-on="solo"/>`;
  /* essentials */
- s+=W('M206 694H238',B2,'b2','e2')+W('M348 694H465V768',B2,'fe2','e2')+fuse('sf',694,'ess2','Helm',B2)+W('M206 934H238',B3,'b3m','e3')+W('M348 934H465V860',B3,'fe3','e3')+fuse('sf',934,'ess3','Helm',B3);
+ s+=W('M206 694H238',B2,'b2','e2')+W('M348 694H465V768',B2,'fe2','e2')+fuse('sf',694,'ess2','Helm',B2);
+ if(!wide)s+=W('M206 934H238',B3,'b3m','e3')+W('M348 934H465V860',B3,'fe3','e3')+fuse('sf',934,'ess3','Helm',B3);
+ else s+=W('M1140 1036H465V860',B3,'fe3','e3');
  s+=W('M543 814H566',ESS,'ess','essany')+bus(X.blk,694,974,ESS,'ess')+seg3(814,'ess','Essentials',[['#2',2],['OFF',0],['#3',3]],ESS);
  s+=W(`M566 694H598`,ESS,'ess','white')+W('M698 694H730',ESS,'w_nav','white')+W('M890 694H915',ESS,'navrg','navrg')+W('M890 694H902V750H915',ESS,'white','white')+fuse('wf',694,'nav','Way 1',ESS)+sw('sw',694,'nav','Helm',ESS)+load(694,'navrg','Red and green','Underway',ESS)+load(750,'white','White light','Both settings',ESS);
  s+=way(806,'horn','Way 2','Button','Horn','Relay if needed',ESS,'ess')+way(862,'vhf','Way 3','Radio key','VHF radio','T-top box',ESS,'ess')+way(918,'gps','Way 4','Power key','Garmin','Chart and sonar',ESS,'ess')+empty(974,'5 and 6','Spare','Two open ways',ESS,'ess');
- /* battery 3 */
- s+=W('M102 1100V1129',B3,'b3','f3any')+W('M185 1150H206',B3,'b3m','f3any')+W('M44 1100V1212',MUT,'b3','f3any')+bus(X.bus,934,1420,B3,'b3m')+bat(1052,'b3','#3 House','Lithium, 200 Ah',B3);
+ /* battery 3: beside the others on a wide screen, below them on a narrow one */
+ s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 Essentials','Lead, 12 V',B2);if(wide){left=s+bars;s=bars='';for(const [k,t] of HEAD)s+=T(X[k],980,t,18,MUT);const x=X.sf;X.sf=40;s+=W('M206 1986H150',B3,'b3m','e3')+fuse('sf',1986,'ess3','Helm',B3);X.sf=x}
+ s+=W('M102 1100V1129',B3,'b3','f3any')+W('M185 1150H206',B3,'b3m','f3any')+W('M44 1100V1212',MUT,'b3','f3any')+bus(X.bus,wide?1058:934,wide?1986:1420,B3,'b3m')+bat(1052,'b3','#3 House','Lithium, 200 Ah',B3);
  s+=G('data-fuse="classt"','Class T main fuse',bx(X.bat+44,1129,121,42,B3)+`<g class="el"><rect x="73" y="1144" width="22" height="12" rx="6" fill="none" stroke="${B3}" stroke-width="2"/><path d="M73 1150h22" stroke="${B3}" stroke-width="2"/></g>`+T(101,1156,'Class T',18,INK,'start','data-fl="Class T"'));
  s+=box('bat',1236,'shunt','Shunt','On the black side',MUT);
  s+=pair(1058,'pump1','Pump 1','f1','Float','p1','By hand','Pump 1','Lowest pump',B3,'b3m','lock1')+meter(1146,3,B3);
@@ -78,8 +83,7 @@ function draw(){let s='',bars='';const bus=(...a)=>{bars+=busbar(...a);return''}
  [['star','Way 1','Helm','Starlink Mini','T-top rails'],['stereo','3 and 4','Power key','Stereo','T-top box'],['usb','Way 5','Helm','USB and 12 V','Phones, fan'],['deck','Way 6','Helm','Deck lights','Cockpit'],['court','Way 7','Helm','Courtesy','Low lights'],['ttop','Way 8','Helm','T-top light','Work light']].forEach((r,i)=>s+=way(1286+i*56,...r,B3,'house'));
  s+=empty(1622,'Way 9','Dash screen','Later, capped',B3)+way(1734,'bow','Way 11','Helm, relay','Bow light bar','Under the lip',B3,'house')+way(1678,'lab','Way 10','Dimmer','Switch labels','If fitted',B3,'house')+empty(1790,'2 and 12','Spare','Two open ways',B3);
  s+=W('M698 1858H730',B3,'w_ham','ham')+W('M890 1858H915',B3,'ham','ham')+fuse('wf',1858,'ham','Own',B3)+sw('sw',1858,'ham','Radio key',B3)+load(1858,'ham','Ham radio','Later',B3);
- s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 Essentials','Lead, 12 V',B2);
- $('#v').innerHTML=s+bars}
+ $('#v').innerHTML=wide?left+`<g transform="translate(1100 -950)">${s+bars}</g>`:s+bars}
 /* ---------- electrical logic ---------- */
 const HW=['star','stereo','usb','deck','court','ttop','bow','lab'],EW=['horn','vhf','gps'];
 function derive(){const d={},s=S,ok=f=>!F[f];
@@ -141,7 +145,8 @@ function scenario(i){const [,st,a,b]=SC[i];timers.forEach(clearTimeout);timers=[
  if(st.water)[['f1',900],['f2',2400],['fa',3900]].forEach(([k,t])=>timers.push(setTimeout(()=>set(k,true),t)));paint()}
 function tap(e){const g=e.target.closest?.('.hit');if(e.target.closest?.('#tip button')||!g&&!e.target.closest?.('#tip'))return void($('#tip').hidden=true);if(!g)return;last=g;const d=g.dataset;$('#toast').hidden=true;
  if(d.info)return info(d.info,g);$('#tip').hidden=true;if(d.fuse){F[d.fuse]=!F[d.fuse];return paint()}if(d.set){const [k,v]=d.set.split(':');return set(k,+v)}if(d.act)act(d.act)}
-draw();$('#sc').innerHTML=SC.map((s,i)=>`<button data-sc="${i}">${s[0]}</button>`).join('');$('#sc').onclick=e=>{const b=e.target.closest('button');if(b)scenario(+b.dataset.sc)};
+$('#sc').innerHTML=SC.map((s,i)=>`<button data-sc="${i}">${s[0]}</button>`).join('');$('#sc').onclick=e=>{const b=e.target.closest('button');if(b)scenario(+b.dataset.sc)};
 document.addEventListener('click',tap);document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('g.hit')){e.preventDefault();tap(e)}if(e.key==='Escape')$('#tip').hidden=true});
-if(top===self)document.documentElement.classList.add('solo');scenario(0);
+if(top===self)document.documentElement.classList.add('solo');draw();scenario(0);
+addEventListener('resize',()=>{if(wide!==innerWidth>=1100){$('#tip').hidden=$('#toast').hidden=true;draw();paint()}});
 </script></body></html>
