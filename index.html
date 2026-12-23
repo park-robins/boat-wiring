@@ -4,8 +4,8 @@ body{margin:0;color:var(--foreground,#e6f0f4);font:16px/1.45 "Avenir Next",Aveni
 .solo{background:#071820}.hd{display:none}.solo .hd{display:block;margin:0 0 10px;font-size:24px}.solo body{max-width:1240px;margin:auto;padding:14px}
 button{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;min-height:38px;padding:6px 14px;color:var(--secondary-foreground,#e6f0f4);background:var(--secondary,#12303c);border:1px solid var(--border,#294755)}
 button:hover{border-color:currentColor}button[aria-pressed=true]{background:#73e5d0;color:#06231f;border-color:#73e5d0}
-#sc{display:flex;flex-wrap:wrap;gap:7px}#sw{display:none;margin:12px 0 0;color:var(--muted-foreground,#a3bac5)}@media(max-width:690px){#sw{display:block}}#msg{margin:12px 0;min-height:3em}#msg span{color:var(--muted-foreground,#a3bac5)}
-#wrap{position:relative;overflow-x:auto;border-radius:14px;background:#0a1c25}#in{position:relative;min-width:700px}svg{display:block;width:100%}
+#sc{display:flex;flex-wrap:wrap;gap:7px}#msg{margin:12px 0;min-height:3em}#msg span{color:var(--muted-foreground,#a3bac5)}
+#wrap{position:relative;overflow-x:auto;border-radius:14px;background:#0a1c25}#in{position:relative}svg{display:block;width:100%}
 svg text{font-weight:600;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
 .w{fill:none;stroke:var(--c);stroke-width:5;opacity:.2;stroke-linejoin:round}.w.on{opacity:.95}.w.ctl{stroke-width:3;stroke-dasharray:3 7;stroke-linecap:round}
 .w.flow{stroke-dasharray:14 8;animation:f .7s linear infinite}@keyframes f{to{stroke-dashoffset:-22}}
@@ -18,8 +18,9 @@ svg text{font-weight:600;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
 .foot{color:var(--muted-foreground,#a3bac5);font-size:14px;margin:10px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .wide.solo body{max-width:none;padding:10px 14px}.wide.solo .hd{float:left;font-size:21px;line-height:38px;margin:0 18px 0 0}.wide #msg{min-height:0;margin:8px 0}.wide #v{max-height:max(560px,calc(100vh - 132px))}.wide .foot{margin-top:6px}
+.phone.solo body{padding:10px 8px 24px}.phone.solo .hd{font-size:21px;margin:0 4px 4px}.phone #top{background:var(--background,#071820)}.phone.solo #top{position:sticky;top:0;z-index:5;background:#071820;margin:0 -8px;padding:8px 10px 1px;border-bottom:1px solid #294755}.phone #sc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.phone #sc button{flex:none;min-height:44px}.phone #msg{font-size:14px;line-height:1.35;margin:8px 0;min-height:4.05em}.phone #wrap{overflow:visible;margin-top:10px}.phone .hit{-webkit-tap-highlight-color:transparent}.phone #v{touch-action:manipulation}.phone .w{stroke-width:4}.phone .w.flow{stroke-dasharray:7 4}
 </style></head><body>
-<h1 class="hd">Boat wiring plan</h1><div id="sc"></div><p id="sw">Swipe the diagram sideways to follow a wire.</p><p id="msg" role="status"></p>
+<h1 class="hd">Boat wiring plan</h1><div id="top"><div id="sc"></div><p id="msg" role="status"></p></div>
 <div id="wrap"><div id="in"><svg id="v" viewBox="0 0 1100 1890" role="group" aria-label="Full boat wiring"></svg><div id="tip" hidden></div><div id="toast" role="status" hidden></div></div></div>
 <p class="foot">Planning diagram. Fuse and wire sizes wait on measurements. Black return wires are not drawn. Each load gets its own.</p>
 <script>
@@ -47,10 +48,52 @@ const way=(y,id,n,where,a,b,c,blk)=>W(`M${X.blk} ${y}H${X.wf}`,c,blk,id)+W(`M${X
 const empty=(y,n,a,b,c,blk)=>W(`M${X.blk} ${y}H${X.wf}`,c,'never')+`<g opacity=".6">`+bx(X.wf,y-21,WD.wf,42,MUT,'stroke-dasharray="6 5"')+T(X.wf+WD.wf/2,y+6,n,18,MUT,'middle')+bx(X.ld,y-24,WD.ld,48,MUT,'stroke-dasharray="6 5"')+T(X.ld+15,y-3,a,20,MUT)+T(X.ld+15,y+17,b,17,MUT)+`</g>`;
 /* fuse, optional lockout, then float and hand switch side by side */
 const pair=(y,id,fl,fk,fn,hk,hn,a,b,c,by,lock)=>{const e=X.sw,r=X.sw+WD.sw,L=lock?X.main+WD.main:X.sf+WD.sf;
- return W(`M${X.bus} ${y}H${X.sf}`,c,by,id)+(lock?W(`M${X.sf+WD.sf} ${y}H${X.main}`,c,'w_'+id,id):'')+W(`M${L} ${y}H712V${y-28}H${e}`,c,'k_'+id,id+'_f')+W(`M${L} ${y}H712V${y+28}H${e}`,c,'k_'+id,id+'_h')+W(`M${r} ${y-28}H902V${y}H${X.ld}`,c,id+'_f',id+'_f')+W(`M${r} ${y+28}H902V${y}H${X.ld}`,c,id+'_h',id+'_h')+fuse('sf',y,id,fl,c)+(lock?sw('main',y,lock,'Lockout',c):'')+sw('sw',y-28,fk,fn,c)+sw('sw',y+28,hk,hn,c)+load(y,id,a,b,c)};
+ return W(`M${X.bus} ${y}H${X.sf}`,c,by,id)+(lock?W(`M${X.sf+WD.sf} ${y}H${X.main}`,c,'w_'+id,id):'')+W(`M712 ${y}V${y-28}H${e}`,c,'k_'+id,id+'_f')+W(`M712 ${y}V${y+28}H${e}`,c,'k_'+id,id+'_h')+W(`M${L} ${y}H714`,c,'k_'+id,id)+W(`M${r} ${y-28}H902V${y}`,c,id+'_f',id+'_f')+W(`M${r} ${y+28}H902V${y}`,c,id+'_h',id+'_h')+W(`M900 ${y}H${X.ld}`,c,id,id)+fuse('sf',y,id,fl,c)+(lock?sw('main',y,lock,'Lockout',c):'')+sw('sw',y-28,fk,fn,c)+sw('sw',y+28,hk,hn,c)+load(y,id,a,b,c)};
 const meter=(y,n,c)=>W(`M${X.bus} ${y}H${X.sf}`,c,'b'+n+'m','m'+n)+W(`M${X.sf+WD.sf} ${y}H${X.ld}`,c,'m'+n,'m'+n)+fuse('sf',y,'m'+n,'Meter',c)+load(y,'m'+n,'Voltmeter','Reads battery '+n,c);
+/* ---------- phone: the same circuits, grouped by job, one short row each ---------- */
+let SEC={};
+function drawPhone(){let s='',wires='',y=0;const H=44;
+ const L=(d,c,on,f='',cl='')=>{wires+=W(d,c,on,f,cl)};
+ const fz=(x,y,id,l,c,w=84)=>{s+=G(`data-fuse="${id}"`,`Fuse, ${l}`,bx(x,y-22,w,H,c)+`<g class="el"><rect x="${x+7}" y="${y-5}" width="18" height="10" rx="5" fill="none" style="stroke:${c}" stroke-width="2"/><path d="M${x+7} ${y}h18" style="stroke:${c}" stroke-width="2"/></g>`+T(x+28,y+5,l,13.5,INK,'start',`data-fl="${l}"`))};
+ const sx=(x,y,k,where,c,w)=>{s+=G(`data-act="${k}"`,`${where} switch, ${k}`,bx(x,y-22,w,H,c)+`<circle cx="${x+10}" cy="${y}" r="4" style="fill:${c}"/><circle cx="${x+36}" cy="${y}" r="4" style="fill:${c}"/><path class="arm" data-arm="${k}" d="M${x+10} ${y}H${x+36}" style="stroke:${c};transform-origin:${x+10}px ${y}px" stroke-width="3.5" stroke-linecap="round"/>`+T(x+44,y-2,'',14.5,INK,'start',`data-st="${k}"`)+T(x+44,y+14,where,12.5,MUT))};
+ const ld=(x,y,w,id,a,b,c)=>{s+=G(`data-info="${id}"`,a,bx(x,y-22,w,H,c)+`<circle class="lamp" cx="${x+13}" cy="${y-7}" r="5" style="--c:${c}" data-on="${id}"/>`+T(x+24,y-2,a,15)+T(x+10,y+14,b,12.5,MUT))};
+ const chip=(x,y,n)=>{const c=[B1,B2,B3][n-1];s+=G(`data-act="b${n}"`,`Battery ${n}`,bx(x,y-22,46,H,c)+`<circle class="lamp" cx="${x+12}" cy="${y}" r="5" style="--c:${c}" data-on="b${n}"/>`+T(x+21,y+5,'#'+n,15))};
+ const knob=(x,y,w,k,t,o,c)=>{s+=bx(x,y,w,86,c)+T(x+12,y+22,t,16);const q=(w-24)/3;o.forEach(([l,v],i)=>s+=G(`data-set="${k}:${v}"`,`${t} ${l}`,`<rect x="${x+8+i*(q+4)}" y="${y+32}" width="${q}" height="46" rx="8"/>`+T(x+8+i*(q+4)+q/2,y+61,l,17,INK,'middle'),'sg'))};
+ const sec=(id,t,d)=>{y+=y?74:24;SEC[id]=y-24;s+=T(8,y,t,20)+T(8,y+20,d,13.5,MUT);y+=54};
+ const src=(n,f,l,on,fl)=>{const c=[B1,B2,B3][n-1];if(n===3){L(`M54 ${y}H64`,B3,'b3',fl);L(`M146 ${y}H156`,B3,'b3m',fl)}else L(`M54 ${y}H156`,c,'b'+n,fl);chip(8,y,n);if(n===3)fz(64,y,'classt','Class T',B3,82);fz(156,y,f,l,c)};
+ const row=(id,n,where,a,b,c,blk)=>{L(`M16 ${y}H24`,c,blk,id);L(`M102 ${y}H110`,c,'w_'+id,id);L(`M226 ${y}H236`,c,id,id);fz(24,y,id,n,c,78);sx(110,y,id,where,c,116);ld(236,y,138,id,a,b,c);y+=52};
+ const no=(n,a,b,c)=>{L(`M16 ${y}H26`,c,'never');s+=`<g opacity=".6">`+bx(24,y-22,78,H,MUT,'stroke-dasharray="6 5"')+T(63,y+5,n,14,MUT,'middle')+bx(236,y-22,138,H,MUT,'stroke-dasharray="6 5"')+T(246,y-2,a,15,MUT)+T(246,y+14,b,12.5,MUT)+'</g>';y+=52};
+ const vbus=(a,b,c,on)=>busbar(16,a,b,c,on).replace('width="12"','width="8"');
+ sec('motor','Motor','One battery at a time.');
+ {const a=y,b=y+48;L(`M90 ${a}H54`,B1,'b1','alt1');L(`M90 ${b}H54`,B2,'b2','alt2');chip(8,a,1);chip(8,b,2);L(`M304 ${b+54}V${b+20}`,INK,'start','alt');knob(90,a-20,284,'sel','Motor battery',[['#1',1],['OFF',0],['#2',2]],INK);y=b+76;L(`M222 ${y}H234`,INK,'eng','','ctl');sx(90,y,'eng','Start key',INK,132);ld(234,y,140,'motor','Yamaha 90','Start and charge',INK)}
+ sec('ess','Essentials','Work with HOUSE off. Either battery can feed them.');
+ {const a=y;src(2,'ess2','Helm','b2','e2');L(`M240 ${a}H316V${a+82}`,B2,'fe2','e2');y+=52;src(3,'ess3','Helm','b3','e3');L(`M240 ${y}H264V${y+30}`,B3,'fe3','e3');y+=30;L(`M90 ${y+43}H16V${y+120}`,ESS,'ess','essany');knob(90,y,284,'ess','Essentials knob',[['#2',2],['OFF',0],['#3',3]],ESS);y+=120;const t=y;
+ L(`M16 ${y}H26`,ESS,'ess','white');L(`M102 ${y}H110`,ESS,'w_nav','white');L(`M226 ${y}H236`,ESS,'navrg','navrg');L(`M226 ${y}H231V${y+52}H236`,ESS,'white','white');fz(24,y,'nav','Way 1',ESS,78);sx(110,y,'nav','Helm',ESS,116);ld(236,y,138,'navrg','Red and green','Underway',ESS);y+=52;ld(236,y,138,'white','White light','Both settings',ESS);y+=52;
+ row('horn','Way 2','Button','Horn','Relay if needed',ESS,'ess');row('vhf','Way 3','Radio key','VHF radio','T-top box',ESS,'ess');row('gps','Way 4','Power key','Garmin','Chart and sonar',ESS,'ess');no('5 and 6','Spare','Two open ways',ESS);y-=52;s+=vbus(t,y,ESS,'ess')}
+ sec('house','House','The fun stuff, all on the HOUSE switch.');
+ {const a=y;L(`M151 ${a}V${a+56}H156`,B3,'b3m');src(3,'house','HOUSE','b3','houseany');L(`M240 ${a}H254`,B3,'hin','houseany');L(`M240 ${a+56}H254`,B3,'hctl');L(`M314 ${a+34}V${a+22}`,B3,'hctl','','ctl');L(`M372 ${a}H379V${a+92}H16V${a+126}`,B3,'house','blkany');sx(254,a,'house','HOUSE, aft',B3,120);fz(156,a+56,'hctl','Control',B3);sx(254,a+56,'househ','At helm',B3,120);y+=126;const t=y,m=y+520;
+ L(`M16 ${a+92}H5V${m+8}H26`,B3,'house','ham');
+ [['star','Way 1','Helm','Starlink Mini','T-top rails'],['stereo','3 and 4','Power key','Stereo','T-top box'],['usb','Way 5','Helm','USB and 12 V','Phones, fan'],['deck','Way 6','Helm','Deck lights','Cockpit'],['court','Way 7','Helm','Courtesy','Low lights'],['ttop','Way 8','Helm','T-top light','Work light']].forEach(q=>row(...q,B3,'house'));
+ no('Way 9','Dash screen','Later, capped',B3);row('lab','Way 10','Dimmer','Switch labels','If fitted',B3,'house');row('bow','Way 11','Helm, relay','Bow light bar','Under the lip',B3,'house');no('2 and 12','Spare','Two open ways',B3);s+=vbus(t,y-52,B3,'house');y+=8;
+ L(`M102 ${y}H110`,B3,'w_ham','ham');L(`M226 ${y}H236`,B3,'ham','ham');fz(24,y,'ham','Own',B3,78);sx(110,y,'ham','Radio key',B3,116);ld(236,y,138,'ham','Ham radio','Later',B3)}
+ sec('pumps','Pumps and alarm','Always live. HOUSE does not affect them.');
+ const pr=(n,id,fl,fk,fn,hk,a,b,lock)=>{const c=n===3?B3:B2,h=y,m=n===3?'b3m':'b2';src(n,id,fl,m,id);if(lock){L(`M240 ${h}H254`,c,'w_'+id,id)}
+  const o=lock?314:198,f=y+72,g=y+122;L(`M12 ${f}V${g}H22`,c,'k_'+id,id+'_h');L(`M${o} ${h+22}V${h+36}H12V${f+2}`,c,'k_'+id,id);L(`M12 ${f}H22`,c,'k_'+id,id+'_f');L(`M150 ${f}H190V${f+25}`,c,id+'_f',id+'_f');L(`M150 ${g}H190V${f+25}`,c,id+'_h',id+'_h');L(`M188 ${f+25}H234`,c,id,id);
+  if(lock)sx(254,h,lock,'Lockout',c,120);sx(22,f,fk,fn,c,128);sx(22,g,hk,lock?'By hand':'Test',c,128);ld(234,f+25,140,id,a,b,c);y=g+66};
+ pr(3,'pump1','Pump 1','f1','Float','p1','Pump 1','Lowest pump','lock1');pr(2,'pump2','Pump 2','f2','Float','p2','Pump 2','Higher pump','lock2');pr(2,'alarm','Alarm','fa','High float','test','Alarm','High water');
+ ld(234,y-4,140,'solo','Backup alarm','Its own battery',MUT);y-=4;
+ sec('solar','Solar','Charges with everything switched off.');
+ const pan=(id,a,b,k,pv,ci,ca,cb,h)=>{L(`M148 ${y}H162`,PV,'sun',pv);L(`M224 ${y+22}V${y+35}H78V${y+50}`,PV,pv,pv);ld(8,y,140,id,a,b,PV);sx(162,y,k,'Disconnect',PV,128);y+=72;s+=G(`data-info="${ci}"`,ca,bx(8,y-22,140,h,PV)+T(18,y-2,ca,15)+T(18,y+14,cb,12.5,MUT))};
+ const into=(f,cs,n)=>{const c=[B1,B2,B3][n-1];L(`M148 ${y}H158`,PV,cs,cs);if(n===3){L(`M234 ${y}H242`,PV,cs,cs);L(`M318 ${y}H328`,PV,cs,cs);fz(242,y,'classt','Class T',B3,78)}else L(`M234 ${y}H328`,PV,cs,cs);fz(158,y,f,'Solar',c,76);chip(328,y,n)};
+ pan('panB','50 W solar','For 1 and 2','pvBs','pvB','c12','SunSaver Duo','Mostly to #2',96);into('s2','cs2',2);y+=52;into('s1','cs1',1);y+=66;
+ pan('panA','200 W solar','For battery 3','pvAs','pvA','c05','Victron 100/20','Controller',44);into('s3','cs3',3);
+ sec('meters','Voltmeters','One meter at the helm reads all three.');
+ for(const n of [1,2,3]){const c=[B1,B2,B3][n-1];src(n,'m'+n,'Meter','',`m${n}`);L(`M240 ${y}H254`,c,'m'+n,'m'+n);ld(254,y,120,'m'+n,'Voltmeter','Battery '+n,c);y+=52}
+ L(`M31 ${y-30}V${y-22}H31`,MUT,'b3','f3any');s+=G('data-info="shunt"','Shunt',bx(8,y-22,232,H,MUT)+T(18,y-2,'Shunt',15)+T(18,y+14,'On battery 3’s black cable',12.5,MUT));
+ $('#v').setAttribute('viewBox',`0 0 384 ${y+36}`);$('#v').innerHTML=wires+s}
+const layout=()=>innerWidth<700?'phone':innerWidth>=1100?'wide':'tall';let mode='';
 let wide=false;
-function draw(){wide=innerWidth>=1100;$('#v').setAttribute('viewBox',wide?'0 0 2206 1066':'0 0 1100 1890');document.documentElement.classList.toggle('wide',wide);let s='',bars='',left='';const bus=(...a)=>{bars+=busbar(...a);return''};
+function draw(){mode=layout();wide=mode==='wide';document.documentElement.classList.toggle('phone',mode==='phone');if(mode==='phone'){document.documentElement.classList.remove('wide');return drawPhone()}$('#v').setAttribute('viewBox',wide?'0 0 2206 1066':'0 0 1100 1890');document.documentElement.classList.toggle('wide',wide);let s='',bars='',left='';const bus=(...a)=>{bars+=busbar(...a);return''};
  const HEAD=[['bat','Battery'],['sf','Battery fuse'],['main','Main switch'],['wf','Fuse block'],['sw','Switch'],['ld','What it runs']];for(const [k,t] of HEAD)s+=T(X[k],30,t,18,MUT);
  /* battery 1, selector, motor */
  s+=W('M185 156H206',B1,'b1','f1any')+bus(X.bus,80,200,B1,'b1')+meter(80,1,B1);
@@ -141,12 +184,12 @@ const SC=[['Underway',{eng:true,nav:1,stereo:true},'The motor charges battery 1.
  ['Lithium shuts off',{b3:false,nav:1},'Everything on HOUSE is dark, and pump 1 is out.','VHF, Garmin, required lights, horn and pump 2 still work from battery 2.'],
  ['Taking on water',{water:1},'Pump 1’s float lifts first, then pump 2’s, then the alarm.','Pull a pump fuse and see what still runs.'],
  ['All off',{house:false,ess:0,vhf:false,gps:false,star:false,usb:false},'HOUSE and essentials are off.','Pumps, the alarm and all solar charging stay live.']];
-function scenario(i){const [,st,a,b]=SC[i];timers.forEach(clearTimeout);timers=[];S={...base,...st};F={};$('#tip').hidden=$('#toast').hidden=true;$('#msg').innerHTML=`${a} <span>${b}</span>`;$$('#sc button').forEach((e,j)=>e.setAttribute('aria-pressed',i===j));
- if(st.water)[['f1',900],['f2',2400],['fa',3900]].forEach(([k,t])=>timers.push(setTimeout(()=>set(k,true),t)));paint()}
+function scenario(i,user){const [,st,a,b]=SC[i];timers.forEach(clearTimeout);timers=[];S={...base,...st};F={};$('#tip').hidden=$('#toast').hidden=true;$('#msg').innerHTML=`${a} <span>${b}</span>`;$$('#sc button').forEach((e,j)=>e.setAttribute('aria-pressed',i===j));
+ if(st.water)[['f1',900],['f2',2400],['fa',3900]].forEach(([k,t])=>timers.push(setTimeout(()=>set(k,true),t)));paint();const go=['ess','ess','motor','ess','house','pumps','house'][i];if(user&&mode==='phone'&&top===self)scrollTo({top:i?$('#wrap').offsetTop+SEC[go]*$('#v').clientWidth/384-$('#top').offsetHeight+4:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function tap(e){const g=e.target.closest?.('.hit');if(e.target.closest?.('#tip button')||!g&&!e.target.closest?.('#tip'))return void($('#tip').hidden=true);if(!g)return;last=g;const d=g.dataset;$('#toast').hidden=true;
  if(d.info)return info(d.info,g);$('#tip').hidden=true;if(d.fuse){F[d.fuse]=!F[d.fuse];return paint()}if(d.set){const [k,v]=d.set.split(':');return set(k,+v)}if(d.act)act(d.act)}
-$('#sc').innerHTML=SC.map((s,i)=>`<button data-sc="${i}">${s[0]}</button>`).join('');$('#sc').onclick=e=>{const b=e.target.closest('button');if(b)scenario(+b.dataset.sc)};
+$('#sc').innerHTML=SC.map((s,i)=>`<button data-sc="${i}">${s[0]}</button>`).join('');$('#sc').onclick=e=>{const b=e.target.closest('button');if(b){scenario(+b.dataset.sc,true);const c=$('#sc');c.scrollLeft=b.offsetLeft-c.offsetLeft-c.clientWidth/2+b.offsetWidth/2}};
 document.addEventListener('click',tap);document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('g.hit')){e.preventDefault();tap(e)}if(e.key==='Escape')$('#tip').hidden=true});
 if(top===self)document.documentElement.classList.add('solo');draw();scenario(0);
-addEventListener('resize',()=>{if(wide!==innerWidth>=1100){$('#tip').hidden=$('#toast').hidden=true;draw();paint()}});
+addEventListener('resize',()=>{if(mode!==layout()){$('#tip').hidden=$('#toast').hidden=true;draw();paint()}});
 </script></body></html>
