@@ -58,7 +58,7 @@ function drawPhone(){let s='',wires='',y=0;const H=44;
  const sx=(x,y,k,where,c,w)=>{s+=G(`data-act="${k}"`,`${where} switch, ${k}`,bx(x,y-22,w,H,c)+`<circle cx="${x+10}" cy="${y}" r="4" style="fill:${c}"/><circle cx="${x+36}" cy="${y}" r="4" style="fill:${c}"/><path class="arm" data-arm="${k}" d="M${x+10} ${y}H${x+36}" style="stroke:${c};transform-origin:${x+10}px ${y}px" stroke-width="3.5" stroke-linecap="round"/>`+T(x+44,y-2,'',14.5,INK,'start',`data-st="${k}"`)+T(x+44,y+14,where,12.5,MUT))};
  const ld=(x,y,w,id,a,b,c)=>{s+=G(`data-info="${id}"`,a,bx(x,y-22,w,H,c)+`<circle class="lamp" cx="${x+13}" cy="${y-7}" r="5" style="--c:${c}" data-on="${id}"/>`+T(x+24,y-2,a,15)+T(x+10,y+14,b,12.5,MUT))};
  const chip=(x,y,n)=>{const c=[B1,B2,B3][n-1];s+=G(`data-act="b${n}"`,`Battery ${n}`,bx(x,y-22,46,H,c)+`<circle class="lamp" cx="${x+12}" cy="${y}" r="5" style="--c:${c}" data-on="b${n}"/>`+T(x+21,y+5,'#'+n,15))};
- const knob=(x,y,w,k,t,o,c)=>{s+=bx(x,y,w,86,c)+T(x+12,y+22,t,16);const q=(w-24)/3;o.forEach(([l,v],i)=>s+=G(`data-set="${k}:${v}"`,`${t} ${l}`,`<rect x="${x+8+i*(q+4)}" y="${y+32}" width="${q}" height="46" rx="8"/>`+T(x+8+i*(q+4)+q/2,y+61,l,17,INK,'middle'),'sg'))};
+ const knob=(x,y,w,k,t,o,c)=>{s+=bx(x,y,w,86,c)+T(x+12,y+22,t,16)+(k==='sel'?T(x+w-10,y+22,'Under stern seat',13.5,'#fff','end'):'');const q=(w-24)/3;o.forEach(([l,v],i)=>s+=G(`data-set="${k}:${v}"`,`${t} ${l}`,`<rect x="${x+8+i*(q+4)}" y="${y+32}" width="${q}" height="46" rx="8"/>`+T(x+8+i*(q+4)+q/2,y+61,l,17,INK,'middle'),'sg'))};
  const sec=(id,t,d)=>{y+=y?74:24;SEC[id]=y-24;s+=T(8,y,t,20)+T(8,y+20,d,13.5,MUT);y+=54};
  const src=(n,f,l,on,fl)=>{const c=[B1,B2,B3][n-1];if(n===3){L(`M54 ${y}H64`,B3,'b3',fl);L(`M146 ${y}H156`,B3,'b3m',fl)}else L(`M54 ${y}H156`,c,'b'+n,fl);chip(8,y,n);if(n===3)fz(64,y,'classt','Class T',B3,82);fz(156,y,f,l,c)};
  const row=(id,n,where,a,b,c,blk)=>{L(`M16 ${y}H24`,c,blk,id);L(`M102 ${y}H110`,c,'w_'+id,id);L(`M226 ${y}H236`,c,id,id);fz(24,y,id,n,c,78);sx(110,y,id,where,c,116);ld(236,y,138,id,a,b,c);y+=52};
@@ -70,8 +70,8 @@ function drawPhone(){let s='',wires='',y=0;const H=44;
  {const a=y;src(2,'ess2','Helm','b2','e2');L(`M240 ${a}H316V${a+82}`,B2,'fe2','e2');y+=52;src(3,'ess3','Helm','b3','e3');L(`M240 ${y}H264V${y+30}`,B3,'fe3','e3');y+=30;L(`M90 ${y+43}H16V${y+120}`,ESS,'ess','essany');knob(90,y,284,'ess','Essentials knob',[['#2',2],['OFF',0],['#3',3]],ESS);y+=120;const t=y;
  L(`M16 ${y}H26`,ESS,'ess','white');L(`M102 ${y}H110`,ESS,'w_nav','white');L(`M226 ${y}H236`,ESS,'navrg','navrg');L(`M226 ${y}H231V${y+52}H236`,ESS,'white','white');fz(24,y,'nav','Way 1',ESS,78);sx(110,y,'nav','Helm',ESS,116);ld(236,y,138,'navrg','Red and green','Underway',ESS);y+=52;ld(236,y,138,'white','White light','Both settings',ESS);y+=52;
  row('horn','Way 2','Button','Horn','Relay if needed',ESS,'ess');row('vhf','Way 3','Radio key','VHF radio','T-top box',ESS,'ess');row('gps','Way 4','Power key','Garmin','Chart and sonar',ESS,'ess');no('5 and 6','Spare','Two open ways',ESS);y-=52;s+=vbus(t,y,ESS,'ess')}
- sec('house','House','The fun stuff, all on the HOUSE switch.');
- {const a=y;L(`M151 ${a}V${a+56}H156`,B3,'b3m');src(3,'house','HOUSE','b3','houseany');L(`M240 ${a}H254`,B3,'hin','houseany');L(`M240 ${a+56}H254`,B3,'hctl');L(`M314 ${a+34}V${a+22}`,B3,'hctl','','ctl');L(`M372 ${a}H379V${a+92}H16V${a+126}`,B3,'house','blkany');sx(254,a,'house','HOUSE, aft',B3,120);fz(156,a+56,'hctl','Control',B3);sx(254,a+56,'househ','At helm',B3,120);y+=126;const t=y,m=y+520;
+ sec('house','House','The fun stuff. HOUSE switch is under the stern seat.');
+ {const a=y;L(`M151 ${a}V${a+56}H156`,B3,'b3m');src(3,'house','HOUSE','b3','houseany');L(`M240 ${a}H254`,B3,'hin','houseany');L(`M240 ${a+56}H254`,B3,'hctl');L(`M314 ${a+34}V${a+22}`,B3,'hctl','','ctl');L(`M372 ${a}H379V${a+92}H16V${a+126}`,B3,'house','blkany');sx(254,a,'house','Under seat',B3,120);fz(156,a+56,'hctl','Control',B3);sx(254,a+56,'househ','At helm',B3,120);y+=126;const t=y,m=y+520;
  L(`M16 ${a+92}H5V${m+8}H26`,B3,'house','ham');
  [['star','Way 1','Helm','Starlink Mini','T-top rails'],['stereo','3 and 4','Power key','Stereo','T-top box'],['usb','Way 5','Helm','USB and 12 V','Phones, fan'],['deck','Way 6','Helm','Deck lights','Cockpit'],['court','Way 7','Helm','Courtesy','Low lights'],['ttop','Way 8','Helm','T-top light','Work light']].forEach(q=>row(...q,B3,'house'));
  no('Way 9','Dash screen','Later, capped',B3);row('lab','Way 10','Dimmer','Switch labels','If fitted',B3,'house');row('bow','Way 11','Helm, relay','Bow light bar','Under the lip',B3,'house');no('2 and 12','Spare','Two open ways',B3);s+=vbus(t,y-52,B3,'house');y+=8;
@@ -99,7 +99,7 @@ function draw(){mode=layout();wide=mode==='wide';document.documentElement.classL
  s+=W('M185 156H206',B1,'b1','f1any')+bus(X.bus,80,200,B1,'b1')+meter(80,1,B1);
  s+=W(`M388 200H206`,B1,'b1','alt1')+W(`M388 262H206`,B2,'b2','alt2')+W(`M${X.ld} 231H543`,INK,'start','alt')+W('M890 176H915',INK,'eng','','ctl');
  s+=W('M388 314H368V136H348',PV,'cs1','cs1')+W('M238 136H206',PV,'cs1','cs1')+fuse('sf',136,'s1','Solar',B1);
- s+=seg3(231,'sel','Motor battery',[['1',1],['OFF',0],['2',2]],INK)+sw('sw',176,'eng','Start key',INK)+load(205,'motor','Yamaha 90','Start and charge',INK,106);
+ s+=T(X.main,176,'Under stern seat',17,'#fff')+seg3(231,'sel','Motor battery',[['1',1],['OFF',0],['2',2]],INK)+sw('sw',176,'eng','Start key',INK)+load(205,'motor','Yamaha 90','Start and charge',INK,106);
  s+=W('M388 334H348',PV,'cs2','cs2')+W('M238 334H206',PV,'cs2','cs2')+fuse('sf',334,'s2','Solar',B2)+W('M915 326H890',PV,'sun','pvB')+W('M730 326H543',PV,'pvB','pvB')+box('main',324,'c12','SunSaver Duo','Mostly to #2',PV,56)+sw('sw',326,'pvBs','Disconnect',PV)+load(326,'panB','50 W solar','For 1 and 2',PV);
  /* battery 2 */
  s+=W('M185 476H206',B2,'b2','f2any')+bus(X.bus,262,694,B2,'b2')+meter(390,2,B2);
@@ -122,7 +122,7 @@ function draw(){mode=layout();wide=mode==='wide';document.documentElement.classL
  s+=W('M388 1210H348',PV,'cs3','cs3')+W('M238 1210H206',PV,'cs3','cs3')+fuse('sf',1210,'s3','Solar',B3)+W('M915 1210H890',PV,'sun','pvA')+W('M730 1210H543',PV,'pvA','pvA')+box('main',1210,'c05','Victron','100/20 controller',PV)+sw('sw',1210,'pvAs','Disconnect',PV)+load(1210,'panA','200 W solar','For battery 3',PV);
  /* house */
  s+=W('M206 1310H238',B3,'b3m','houseany')+W('M348 1310H388',B3,'hin','houseany')+fuse('sf',1310,'house','HOUSE',B3)+W('M206 1420H238',B3,'b3m')+W('M348 1420H388',B3,'hctl')+W('M465 1396V1334',B3,'hctl','','ctl')+fuse('sf',1420,'hctl','Control',B3)+sw('main',1420,'househ','At helm',B3);
- s+=W('M543 1310H556V1858H598',B3,'house','ham')+W('M543 1310H566',B3,'house','blkany')+sw('main',1310,'house','HOUSE, aft',B3)+bus(X.blk,1286,1790,B3,'house');
+ s+=W('M543 1310H556V1858H598',B3,'house','ham')+W('M543 1310H566',B3,'house','blkany')+T(X.main,1277,'Under stern seat',17,'#fff')+sw('main',1310,'house','HOUSE',B3)+bus(X.blk,1286,1790,B3,'house');
  [['star','Way 1','Helm','Starlink Mini','T-top rails'],['stereo','3 and 4','Power key','Stereo','T-top box'],['usb','Way 5','Helm','USB and 12 V','Phones, fan'],['deck','Way 6','Helm','Deck lights','Cockpit'],['court','Way 7','Helm','Courtesy','Low lights'],['ttop','Way 8','Helm','T-top light','Work light']].forEach((r,i)=>s+=way(1286+i*56,...r,B3,'house'));
  s+=empty(1622,'Way 9','Dash screen','Later, capped',B3)+way(1734,'bow','Way 11','Helm, relay','Bow light bar','Under the lip',B3,'house')+way(1678,'lab','Way 10','Dimmer','Switch labels','If fitted',B3,'house')+empty(1790,'2 and 12','Spare','Two open ways',B3);
  s+=W('M698 1858H730',B3,'w_ham','ham')+W('M890 1858H915',B3,'ham','ham')+fuse('wf',1858,'ham','Own',B3)+sw('sw',1858,'ham','Radio key',B3)+load(1858,'ham','Ham radio','Later',B3);
@@ -171,7 +171,7 @@ function set(k,v){if(k==='sel'&&S.eng&&v!==S.sel)return toast('Stop the motor be
 function act(a){
  if(a==='eng'){if(!S.eng&&!D.start)return toast(why('motor'));S.eng=!S.eng}
  else if(a==='nav')S.nav=(S.nav+1)%3;else if(a==='pvAs')S.pvA=!S.pvA;else if(a==='pvBs')S.pvB=!S.pvB;
- else if(a==='househ'){if(!D.hctl)return toast('The helm switch has no power. Work HOUSE by hand at the stern.');S.house=!S.house}
+ else if(a==='househ'){if(!D.hctl)return toast('The helm switch has no power. Work HOUSE by hand under the stern seat.');S.house=!S.house}
  else if(a==='horn'){S.horn=true;paint();const y=why('horn');if(y)toast(y);setTimeout(()=>set('horn',false),900);return}
  else S[a]=!S[a];
  if(['b1','b2'].includes(a)&&!S[a]&&S.eng&&S.sel===+a[1])S.eng=false;
