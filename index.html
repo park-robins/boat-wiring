@@ -119,8 +119,9 @@ function drawPhone(){let s='',wires='',y=0;const H=44;
  sec('house','House','All on the HOUSE switch. Most fuses go at the helm.');
  {const a=y,bt=a+34,o=bt+43;src(3,'house','HOUSE','b3','houseany');L(`M240 ${a}H316V${bt}`,B3,'hin','houseany');
  s+=houseBox(90,bt,284,16,T(364,bt+22,'On the dash',13.5,'#fff','end'));L(`M90 ${o}H16V${a+154}`,B3,'house','blkany');y+=154;const t=y;
- [['star','Fuse 1','Helm','Starlink Mini','T-top rails'],['usb','Fuse 2','Helm','USB and 12 V','Phones, fan'],['deck','Fuse 3','Helm','Deck lights','Cockpit'],['ttop','Fuse 4','Helm','T-top light','Work light'],['live','Fuse 5','Helm','Livewell','Pump'],['wash','Fuse 6','Helm','Washdown','Pump']].forEach(q=>row(...q,B3,'house'));
- row('bow','Fuse 7','Helm','Bow light bar','Under the lip',B3,'house');L(`M16 ${y}H24`,B3,'house','screen');L(`M102 ${y}H236`,B3,'screen','screen');fz(24,y,'screen','Fuse 8',B3,78);ld(236,y,138,'screen','Dash screen','And switch lights',B3);s+=vbus(t,y,B3,'house');y+=52;
+ const rows=a=>a.forEach(q=>row(...q,B3,'house'));rows([['star','Fuse 1','Helm','Starlink Mini','T-top rails'],['usb','Fuse 2','Helm','USB and 12 V','Phones, fan']]);
+ L(`M16 ${y}H24`,B3,'house','screen');L(`M102 ${y}H236`,B3,'screen','screen');fz(24,y,'screen','Fuse 3',B3,78);ld(236,y,138,'screen','Dash screen','And switch lights',B3);y+=66;
+ rows([['deck','Fuse 4','Helm','Deck lights','Cockpit'],['ttop','Fuse 5','Helm','T-top light','Work light'],['bow','Fuse 6','Helm','Bow light bar','Under the lip']]);y+=14;rows([['live','Fuse 7','Helm','Livewell','Pump'],['wash','Fuse 8','Helm','Washdown','Pump']]);s+=vbus(t,y-52,B3,'house');
  y+=30;s+=T(24,y-30,'These fuses go in the T-top box',13.5,'#fff');const u=y;row('stereo','2 fuses','Own button','Fusion radio','Your speakers',B3,'house');no('Empty','Spare','2 open slots',B3);s+=vbus(u,y-52,B3,'house');y+=6;
  L(`M5 ${u}H16`,B3,'house','stereo');L(`M16 ${o}H5V${y}H26`,B3,'house','upany');
  L(`M102 ${y}H110`,B3,'w_ham','ham');L(`M226 ${y}H236`,B3,'ham','ham');fz(24,y,'ham','Own',B3,78);sx(110,y,'ham','Own button',B3,116);ld(236,y,138,'ham','Ham radio','Later',B3)}
@@ -181,9 +182,9 @@ function draw(){RT=[];mode=layout();wide=mode==='wide';document.documentElement.
  /* house */
  s+=W('M206 1310H230',B3,'b3m','houseany')+W('M342 1310H374',B3,'hin','houseany')+fuse('sf',1310,'house','HOUSE',B3);
  s+=W('M556 1822H566',B3,'house','stereo')+W('M543 1310H556V1934H596',B3,'house','upany')+W('M543 1310H566',B3,'house','blkany')+T(X.main,1277,'On dash',Z3,'#fff')+houseBox(X.main,1286,WD.main,Z1,'')+bus(X.blk,1286,1740,B3,'house')+bus(X.blk,1822,1878,B3,'house')+T(X.wf,1791,'Fuses in T-top',Z3,'#fff');
- [['star','Fuse 1','Helm','Starlink Mini','T-top rails'],['usb','Fuse 2','Helm','USB and 12 V','Phones, fan'],['deck','Fuse 3','Helm','Deck lights','Cockpit'],['ttop','Fuse 4','Helm','T-top light','Work light'],['live','Fuse 5','Helm','Livewell','Pump'],['wash','Fuse 6','Helm','Washdown','Pump']].forEach((r,i)=>s+=way(1286+i*56,...r,B3,'house'));
- s+=way(1622,'bow','Fuse 7','Helm','Bow light bar','Under the lip',B3,'house');
- s+=W('M566 1740H596',B3,'house','screen')+W('M704 1740H912',B3,'screen','screen')+fuse('wf',1740,'screen','Fuse 8',B3)+load(1740,'screen','Dash screen','And switch lights',B3);
+ /* grouped: electronics, lights, pumps */
+ [[1286,'star','Fuse 1','Helm','Starlink Mini','T-top rails'],[1342,'usb','Fuse 2','Helm','USB and 12 V','Phones, fan'],[1485,'deck','Fuse 4','Helm','Deck lights','Cockpit'],[1541,'ttop','Fuse 5','Helm','T-top light','Work light'],[1597,'bow','Fuse 6','Helm','Bow light bar','Under the lip'],[1684,'live','Fuse 7','Helm','Livewell','Pump'],[1740,'wash','Fuse 8','Helm','Washdown','Pump']].forEach(r=>s+=way(...r,B3,'house'));
+ s+=W('M566 1398H596',B3,'house','screen')+W('M704 1398H912',B3,'screen','screen')+fuse('wf',1398,'screen','Fuse 3',B3)+load(1398,'screen','Dash screen','And switch lights',B3);
  s+=way(1822,'stereo','2 fuses','Own button','Fusion radio','Your speakers',B3,'house')+empty(1878,'Empty','Spare','2 open slots',B3);
  s+=W('M704 1934H728',B3,'w_ham','ham')+W('M890 1934H912',B3,'ham','ham')+fuse('wf',1934,'ham','Own',B3)+sw('sw',1934,'ham','Own button',B3)+load(1934,'ham','Ham radio','Later',B3);
  /* plug-in charger for battery 3 */
