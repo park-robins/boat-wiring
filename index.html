@@ -26,7 +26,7 @@ svg text{font-weight:600;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
 <p class="foot">Planning diagram. Wire and most fuse sizes wait on measurements. Colored lines are positive (red) wires. Gray is negative (black). Fuse blocks at the helm must be ignition-protected.</p>
 <script>
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
-const B1='#8bd1ff',B2='#ffc575',B3='#80efd4',PV='#ffe08a',INK='#deebf3',MUT='#9db7c4',ESS='var(--ess)';
+const B1='#8bd1ff',B2='#ffc575',B3='#80efd4',PV='#d6a2ff',CHG='#ffe08a',INK='#deebf3',MUT='#9db7c4',ESS='var(--ess)';
 const base={sel:1,eng:false,go:'',ess:2,house:true,nav:0,horn:false,vhf:true,gps:true,p1:false,p2:false,f1:false,f2:false,fa:false,test:false,lock1:false,lock2:false,star:true,stereo:false,usb:true,deck:false,ttop:false,live:false,wash:false,plug:false,bow:false,ham:false,screen:true,page:'engine',wake:0,pvA:true,pvB:true,sun:true,b1:true,b2:true,b3:true};
 let S={...base},F={},D={};
 /* columns */
@@ -75,11 +75,11 @@ const tile=(i,name,body,tone,dim)=>`<g transform="translate(${16+i%2*147} ${16+(
 const bar=(pct,c)=>`<rect x="12" y="88" width="117" height="6" rx="3" fill="${c}" opacity=".22"/><rect x="12" y="88" width="${1.17*pct}" height="6" rx="3" fill="${c}"/>`;
 const big=(n,unit,c,dim)=>`<text x="11" y="70" font-size="37" fill="${c}">${n}<tspan font-size="16" dx="2" fill="${dim}">${unit}</tspan></text>`;
 const cell=(b,tone,dim)=>{const up=b.on&&b.w>0&&!b.crank,bad=tone||'#ff8d78';
- return tile(b.n-1,b.name,(up?`<path d="M124 11l-9 11h6l-3 9 11-13h-6l4-7z" fill="${tone||PV}"/>`:'')+(b.on?big(b.pct,'%',tone||INK,dim):T(11,69,'Dead',30,bad))
- +T(129,53,!b.on?'':b.crank?'Starting':b.w===0?'Resting':(b.w>0?'+':'−')+Math.abs(b.w)+' W',15,tone||(up?PV:b.w<0?INK:dim),'end')+T(129,73,b.v.toFixed(1)+' V',15,tone||(b.v<11?bad:dim),'end')+bar(b.pct,tone||b.c),tone,dim)};
+ return tile(b.n-1,b.name,(up?`<path d="M124 11l-9 11h6l-3 9 11-13h-6l4-7z" fill="${tone||CHG}"/>`:'')+(b.on?big(b.pct,'%',tone||INK,dim):T(11,69,'Dead',30,bad))
+ +T(129,53,!b.on?'':b.crank?'Starting':b.w===0?'Resting':(b.w>0?'+':'−')+Math.abs(b.w)+' W',15,tone||(up?CHG:b.w<0?INK:dim),'end')+T(129,73,b.v.toFixed(1)+' V',15,tone||(b.v<11?bad:dim),'end')+bar(b.pct,tone||b.c),tone,dim)};
 function screenDraw(){let g='',hint='';const q=stats(),pg=S.page,lit=D.screen&&(pg!=='night'||S.wake),n=pg==='night',R='#c24a31',c=n?R:INK,m=n?'#94392a':MUT;
  const pair2=(y,a,b,col)=>T(12,y,a,15,m)+T(129,y,b,15,col,'end');
- const batts=()=>q.b.map(b=>cell(b,n?R:'',m)).join('')+tile(3,q.net<0?'House lasts':'House is',(q.net<0?big(q.hrs>99?'99+':q.hrs,'hours',c,m):T(11,54,q.net>0?'Charging':'Resting',25,n?R:q.net>0?PV:INK)).replace('y="70" font-size="37"','y="56" font-size="34"')+pair2(79,'Solar in',q.sun+' W',n?R:q.sun?PV:MUT)+pair2(97,'Using',q.use+' W',c),n?R:'',m);
+ const batts=()=>q.b.map(b=>cell(b,n?R:'',m)).join('')+tile(3,q.net<0?'House lasts':'House is',(q.net<0?big(q.hrs>99?'99+':q.hrs,'hours',c,m):T(11,54,q.net>0?'Charging':'Resting',25,n?R:q.net>0?CHG:INK)).replace('y="70" font-size="37"','y="56" font-size="34"')+pair2(79,'Solar in',q.sun+' W',n?R:q.sun?CHG:MUT)+pair2(97,'Using',q.use+' W',c),n?R:'',m);
  if(lit){if(pg==='engine'){const e=S.eng,k=e?INK:MUT;g=tile(0,'RPM',big(e?'3,400':'0','',k,m)+bar(e?57:0,B1),'',m)+tile(1,'Speed',big(e?22:0,'mph',k,m)+bar(e?44:0,B3),'',m)+tile(2,'Fuel',big(68,'%',INK,m)+bar(68,B2),'',m)+tile(3,'Engine temp',big(e?150:'––',e?'°F':'',k,m)+bar(e?60:0,'#ff9f7a'),'',m)}
   else g=batts()}
  hint=!D.screen?(S.house?'No power':'Off with HOUSE'):n?(S.wake?'Night page':'Dark. Tap to wake'):pg==='engine'?'Engine page':'Batteries page';
