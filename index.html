@@ -23,11 +23,11 @@ svg text{font-weight:600;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
 </style></head><body>
 <h1 class="hd">Boat wiring plan</h1><div id="top"><div id="sc"></div><p id="msg" role="status"></p></div>
 <div id="wrap"><div id="in"><svg id="v" viewBox="0 0 1100 1890" role="group" aria-label="Full boat wiring"></svg><div id="tip" hidden></div><div id="toast" role="status" hidden></div></div></div>
-<p class="foot">Planning diagram. Wire and most fuse sizes wait on measurements. Colored lines are positive (red) wires. Gray is negative (black). Fuse blocks at the helm must be ignition-protected.</p>
+<p class="foot">Planning diagram. Wire and fuse sizes are in the build list. Colored lines are positive (red) wires. Gray is negative (black). Fuse blocks at the helm must be ignition-protected.</p>
 <script>
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const B1='#8bd1ff',B2='#ffc575',B3='#80efd4',PV='#d6a2ff',CHG='#ffe08a',INK='#deebf3',MUT='#9db7c4',ESS='var(--ess)';
-const base={sel:1,eng:false,go:'',ess:2,house:true,nav:0,horn:false,vhf:true,gps:true,p1:false,p2:false,f1:false,f2:false,fa:false,test:false,lock1:false,lock2:false,star:true,stereo:false,usb:true,deck:false,ttop:false,live:false,wash:false,plug:false,bow:false,ham:false,screen:true,page:'engine',wake:0,pvA:true,pvB:true,sun:true,vm:false,b1:true,b2:true,b3:true};
+const base={sunlvl:3,sel:1,eng:false,go:'',ess:2,house:true,nav:0,horn:false,vhf:true,gps:true,p1:false,p2:false,f1:false,f2:false,fa:false,test:false,lock1:false,lock2:false,star:true,stereo:false,usb:true,deck:false,ttop:false,live:false,wash:false,plug:false,bow:false,ham:false,screen:true,page:'engine',wake:0,pvA:true,pvB:true,sun:true,vm:false,b1:true,b2:true,b3:true};
 let S={...base},F={},D={};
 /* columns */
 const X={bat:8,bus:206,sf:230,main:374,blk:566,wf:596,sw:728,ld:912},WD={bat:177,sf:112,main:169,wf:108,sw:162,ld:182};
@@ -45,7 +45,7 @@ const load=(y,id,a,b,c,h=50)=>(/^(motor|pan)/.test(id)||RT.push([y,id]),0)||G(`d
 const sw=(col,y,key,where,c,h=50,inf)=>{const x=X[col],w=WD[col];return G(inf?`data-info="${inf}"`:`data-act="${key}"`,inf?where:`${where} switch, ${key}`,bx(x,y-h/2,w,h,c)+`<circle cx="${x+11}" cy="${y}" r="4.5" style="fill:${c}"/><circle cx="${x+41}" cy="${y}" r="4.5" style="fill:${c}"/><path class="arm" data-arm="${key}" d="M${x+11} ${y}H${x+41}" style="stroke:${c};transform-origin:${x+11}px ${y}px" stroke-width="4" stroke-linecap="round"/>`+T(x+49,y-2,'',Z1,INK,'start',`data-st="${key}"`)+T(x+49,y+18,where,Z2,MUT))};
 const seg3=(y,key,title,opts,c)=>bx(X.main,y-46,WD.main,92,c)+T(X.main+11,y-19,title,Z1)+opts.map(([l,v],i)=>G(`data-set="${key}:${v}"`,`${title} ${l}`,`<rect x="${X.main+7+i*52}" y="${y-8}" width="51" height="42" rx="7"/>`+T(X.main+32.5+i*52,y+21,l,21,INK,'middle'),'sg')).join('');
 const box=(col,y,id,a,b,c,h=50)=>G(`data-info="${id}"`,a,bx(X[col],y-h/2,WD[col],h,c)+T(X[col]+10,y-2,a,/^Victron/.test(a)?21:Z1)+T(X[col]+10,y+18,b,Z2,MUT));
-/* bolt on a battery: shown only while it is charging, from the same numbers as the dash screen */
+/* bolt on a battery: shown while a charger is feeding it, even if more is being used */
 const bolt=(x,y,k,n)=>`<path data-chg="${n}" display="none" transform="translate(${x} ${y}) scale(${k})" d="M9 0l-9 11h6l-3 9 11-13h-6l4-7z" fill="${CHG}"/>`;
 const bat=(y,id,a,b,c)=>G(`data-act="${id}"`,a,bx(X.bat,y-48,WD.bat,96,c)+`<circle class="lamp" cx="${X.bat+16}" cy="${y-24}" r="7" style="--c:${c}" data-on="${id}"/>`+T(X.bat+29,y-16,a,Z1)+T(X.bat+11,y+11,b,Z2,MUT)+T(X.bat+11,y+36,'',21,INK,'start',`data-st="${id}"`)+bolt(X.bat+WD.bat-32,y+15,1.3,id[1]));
 /* ---------- black side: every load has a short gray stub to one bar, and the bar loops back to the batteries ---------- */
@@ -68,17 +68,20 @@ const meter=(y,n,c)=>W(`M${X.bus} ${y}H${X.sf}`,c,'b'+n+'m','m'+n)+W(`M${X.sf+WD
 /* the dash screen we will code later: three pages, one PAGE button. Example numbers, but they follow the switches. */
 const scr=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">`+G('data-act="page"','Dash screen, change page',`<rect class="bx" width="320" height="252" rx="14" fill="#14262f" style="stroke:${B3}" stroke-width="2"/><rect x="9" y="9" width="302" height="234" rx="7" fill="#000"/><g data-scr></g><rect class="pg" y="262" width="112" height="44" rx="22" fill="#12303c" stroke="${B3}" stroke-width="2"/>`+T(56,291,'PAGE',20,INK,'middle')+T(124,282,'',17,INK,'start','data-ph')+T(124,304,'Example numbers',15,MUT))+'</g>';
 const WATT={star:37,stereo:15,usb:10,deck:12,ttop:12,live:45,wash:80,bow:60,ham:20,screen:2},EWATT={white:4,navrg:3,vhf:6,gps:20};
-function stats(){const sum=o=>Object.entries(o).reduce((a,[k,w])=>a+(D[k]?w:0),0),e=sum(EWATT),l3=sum(WATT)+(S.ess===3?e:0)+(D.pump1?48:0),l2=(S.ess===2?e:0)+(D.pump2?48:0)+(D.alarm?5:0),crank=S.go==='crank',alt=n=>S.eng&&D['alt'+n]?150:0,small=[0,D.cs2?25:0],share=D.link?(alt(1)+alt(2)+small[1]):0,sun=D.cs3?120:0,net=sun+(D.cchg?130:0)-l3;
+/* example watts from the big and small panels at each sun setting */
+const SUN={3:[150,38],2:[80,20],1:[25,6]};
+function stats(){const sum=o=>Object.entries(o).reduce((a,[k,w])=>a+(D[k]?w:0),0),e=sum(EWATT),l3=sum(WATT)+(S.ess===3?e:0)+(D.pump1?48:0),l2=(S.ess===2?e:0)+(D.pump2?48:0)+(D.alarm?5:0),crank=S.go==='crank',alt=n=>S.eng&&D['alt'+n]?150:0,small=[0,D.cs2?SUN[S.sunlvl][1]:0],share=D.link?(alt(1)+alt(2)+small[1]):0,sun=D.cs3?SUN[S.sunlvl][0]:0,net=sun+(D.cchg?130:0)-l3;
  const one=(n,name,pct,w,c,on)=>({n,name,pct:on?pct:0,w,c,on,crank:crank&&S.sel===n,v:!on?9.8:crank&&S.sel===n?10.9:S.eng&&w>0&&n<3?14.2:w>0?(n<3?13.4:13.5):n===3?13.2:w<-4?12.4:12.7});
  const b=[one(1,'1 Start',96,D.link?Math.round(share*.3):alt(1)+small[0],B1,S.b1),one(2,'2 Essentials',88,(D.link?Math.round(share*.7):alt(2)+small[1])-l2,B2,S.b2),one(3,'3 House',82,net,B3,S.b3)];
+ b[0].chg=S.b1&&(alt(1)>0||D.link);b[1].chg=S.b2&&(alt(2)>0||D.cs2||D.link);b[2].chg=D.cs3||D.cchg;
  return{b,sun,net,use:l3,hrs:net<0?Math.round((82-20)/100*2560/-net):0}}
 /* the screen is four tiles. tone = one dim colour for the night page */
 const tile=(i,name,body,tone,dim)=>`<g transform="translate(${16+i%2*147} ${16+(i>1)*113})"><rect width="141" height="107" rx="11" fill="${tone?'#160806':'#121d23'}"/>${T(12,24,name,15,dim)}${body}</g>`;
 const bar=(pct,c)=>`<rect x="12" y="88" width="117" height="6" rx="3" fill="${c}" opacity=".22"/><rect x="12" y="88" width="${1.17*pct}" height="6" rx="3" fill="${c}"/>`;
 const big=(n,unit,c,dim)=>`<text x="11" y="70" font-size="37" fill="${c}">${n}<tspan font-size="16" dx="2" fill="${dim}">${unit}</tspan></text>`;
-const cell=(b,tone,dim)=>{const up=b.on&&b.w>0&&!b.crank,bad=tone||'#ff8d78';
+const cell=(b,tone,dim)=>{const up=b.chg&&!b.crank,bad=tone||'#ff8d78';
  return tile(b.n-1,b.name,(up?`<path d="M124 11l-9 11h6l-3 9 11-13h-6l4-7z" fill="${tone||CHG}"/>`:'')+(b.on?big(b.pct,'%',tone||INK,dim):T(11,69,'Dead',30,bad))
- +T(129,53,!b.on?'':b.crank?'Starting':b.w===0?'Resting':(b.w>0?'+':'−')+Math.abs(b.w)+' W',15,tone||(up?CHG:b.w<0?INK:dim),'end')+T(129,73,b.v.toFixed(1)+' V',15,tone||(b.v<11?bad:dim),'end')+bar(b.pct,tone||b.c),tone,dim)};
+ +T(129,53,!b.on?'':b.crank?'Starting':b.w===0?'Resting':(b.w>0?'+':'−')+Math.abs(b.w)+' W',15,tone||(b.w>0?CHG:b.w<0?INK:dim),'end')+T(129,73,b.v.toFixed(1)+' V',15,tone||(b.v<11?bad:dim),'end')+bar(b.pct,tone||b.c),tone,dim)};
 function screenDraw(){let g='',hint='';const q=stats(),pg=S.page,lit=D.screen&&(pg!=='night'||S.wake),n=pg==='night',R='#c24a31',c=n?R:INK,m=n?'#94392a':MUT;
  const pair2=(y,a,b,col)=>T(12,y,a,15,m)+T(129,y,b,15,col,'end');
  const batts=()=>q.b.map(b=>cell(b,n?R:'',m)).join('')+tile(3,q.net<0?'House lasts':'House is',(q.net<0?big(q.hrs>99?'99+':q.hrs,'hours',c,m):T(11,54,q.net>0?'Charging':'Resting',25,n?R:q.net>0?CHG:INK)).replace('y="70" font-size="37"','y="56" font-size="34"')+pair2(79,'Solar in',q.sun+' W',n?R:q.sun?CHG:MUT)+pair2(97,'Using',q.use+' W',c),n?R:'',m);
@@ -91,6 +94,8 @@ const wake=()=>{const me=S,t=S.wake=Math.random()+1;timers.push(setTimeout(()=>{
 const start=(x,y,w,h,z)=>G('data-act="eng"','Start the motor',`<rect class="bx" x="${x}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" stroke-width="2"/>`+T(x+w/2,y+z*.36,'START',z,'#06231f','middle','data-go'),'go');
 /* ---------- phone: the same circuits, grouped by job, one short row each ---------- */
 let SEC={};
+/* how much sun: three buttons, shared by every layout. At night there is none to pick. */
+const sunBox=(x,y,w,h,f)=>{const q=(w-24)/3;return bx(x,y,w,h,PV)+T(x+12,y+f*1.35,'Sun',f*1.05)+T(x+w-12,y+f*1.35,'',f*.85,'#fff','end','data-st="sunw"')+[['Full',3],['Some',2],['Little',1]].map(([l,v],i)=>G(`data-set="sunlvl:${v}"`,`Sun ${l}`,`<rect x="${x+8+i*(q+4)}" y="${y+f*1.9}" width="${q}" height="${h-f*1.9-8}" rx="8"/>`+T(x+8+i*(q+4)+q/2,y+f*1.9+(h-f*1.9-8)/2+f*.35,l,f,INK,'middle'),'sg')).join('')};
 function drawPhone(){let s='',wires='',y=0;const H=44;
  const L=(d,c,on,f='',cl='')=>{wires+=W(d,c,on,f,cl)};
  const fz=(x,y,id,l,c,w=84)=>{s+=G(`data-fuse="${id}"`,`Fuse, ${l}`,bx(x,y-22,w,H,c)+`<g class="el"><rect x="${x+7}" y="${y-5}" width="18" height="10" rx="5" fill="none" style="stroke:${c}" stroke-width="2"/><path d="M${x+7} ${y}h18" style="stroke:${c}" stroke-width="2"/></g>`+T(x+28,y+5,l,13.5,INK,'start',`data-fl="${l}"`))};
@@ -126,7 +131,7 @@ function drawPhone(){let s='',wires='',y=0;const H=44;
   if(lock)sx(254,h,lock,'Lockout',c,120);sx(22,f,fk,fn,c,128);sx(22,g,hk,lock?'By hand':'Test',c,128);ld(234,f+25,140,id,a,b,c);y=g+66};
  pr(3,'pump1','Pump 1','f1','Float','p1','Pump 1','Lowest pump','lock1');pr(2,'pump2','Pump 2','f2','Float','p2','Pump 2','Higher pump','lock2');pr(2,'alarm','Alarm','fa','High float','test','Alarm','High water');
  ld(234,y-4,140,'solo','Backup alarm','Its own battery',MUT);y-=4;
- sec('solar','Solar','Always charging. Controllers go near the batteries.');
+ sec('solar','Solar','Always charging. Controllers go near the batteries.');y-=22;s+=sunBox(8,y,366,88,17);y+=122;
  const pan=(id,a,b,k,pv,ci,ca,cb,h)=>{L(`M148 ${y}H162`,PV,'sun',pv);L(`M224 ${y+22}V${y+35}H78V${y+50}`,PV,pv,pv);ld(8,y,140,id,a,b,PV);sx(162,y,k,'Disconnect',PV,128);wires+=thin(`M30 ${y+22}V${y+50}`,RET,'ret');y+=72;s+=G(`data-info="${ci}"`,ca,bx(8,y-22,140,h,PV)+T(18,y-2,ca,15)+T(18,y+14,cb,12.5,MUT))+'';if(ci==='c12')wires+=post(`M78 ${y+20}V${y+36}H351V${y+20}`,3);else wires+=stub(`M78 ${y+22}V${y+36}H387`,'ret')};
  const into=(f,cs,n)=>{const c=[B1,B2,B3][n-1];L(`M148 ${y}H158`,PV,cs,cs);if(n===3){L(`M234 ${y}H242`,PV,cs,cs);L(`M318 ${y}H328`,PV,cs,cs);fz(242,y,'classt','Class T',B3,78)}else L(`M234 ${y}H328`,PV,cs,cs);fz(158,y,f,'Solar',c,76);chip(328,y,n)};
  pan('panB','50 W solar','For battery 2','pvBs','pvB','c12','Victron 75/10','Controller',44);into('s2','cs2',2);y+=76;
@@ -159,7 +164,7 @@ function draw(){RT=[];mode=layout();wide=mode==='wide';document.documentElement.
  s+=W('M185 476H206',B2,'b2','f2any')+bus(X.bus,262,694,B2,'b2')+meter(390,2,B2);
  s+=pair(478,'alarm','Alarm','fa','High float','test','Test','Alarm','High water',B2,'b2');
  s+=pair(602,'pump2','Pump 2','f2','Float','p2','By hand','Pump 2','Higher pump',B2,'b2','lock2');
- s+=box('bat',602,'solo','Backup alarm','Own battery',MUT)+`<circle class="lamp" cx="172" cy="611" r="6" style="--c:#ff8d78" data-on="solo"/>`;
+ s+=box('bat',602,'solo','Backup alarm','Own battery',MUT)+`<circle class="lamp" cx="172" cy="611" r="6" style="--c:#ff8d78" data-on="solo"/>`+sunBox(X.bat,768,330,92,20);
  /* essentials */
  s+=W('M206 694H230',B2,'b2','e2')+W('M342 694H458V768',B2,'fe2','e2')+fuse('sf',694,'ess2','Helm',B2);
  if(!wide)s+=W('M206 934H230',B3,'b3m','e3')+W('M342 934H458V860',B3,'fe3','e3')+fuse('sf',934,'ess3','Helm',B3);
@@ -204,7 +209,7 @@ function derive(){const d={},s=S,ok=f=>!F[f];
  d.solo=s.fa;d.f1any=d.m1;d.f2any=d.e2||d.alarm||d.pump2||d.m2;d.f3any=d.houseany||d.e3||d.pump1||d.m3;d.ret=true;D=d;/* solar alone cannot hold the link closed if battery 2 is using more than the panel makes */if(d.link&&!(s.eng&&s.sel>0)&&stats().b[1].w<=0)d.link=false;return d}
 const on=(k)=>({eng:S.eng,nav:S.nav>0,lock1:!S.lock1,lock2:!S.lock2,pvAs:S.pvA,pvBs:S.pvB})[k]??S[k];
 const mv=n=>D['m'+n]?stats().b[n-1].v.toFixed(1)+' volts':'Battery '+n;
-const word=k=>({b1:S.b1?'Good':'Dead',b2:S.b2?'Good':'Dead',b3:S.b3?'Good':'Shut off',nav:['Off','Underway','Anchor'][S.nav],motor:S.eng?'Running, charging':S.go==='crank'?'Cranking':S.go==='bad'?'Won’t start':'Stopped',link:D.link?'Joined':'Apart',vm:S.vm?'Held':'Hold',test:S.test?'Held':'Hold',horn:S.horn?'Held':'Hold',m1:mv(1),m2:mv(2),m3:mv(3),plug:S.plug?'Plugged in':'Unplugged',lock1:S.lock1?'Locked':'Armed',lock2:S.lock2?'Locked':'Armed',f1:S.f1?'Up':'Down',f2:S.f2?'Up':'Down',fa:S.fa?'Up':'Down',p1:S.p1?'Run':'Auto',p2:S.p2?'Run':'Auto'})[k]??(on(k)?'On':'Off');
+const word=k=>({sunw:S.sun?`Panels making ${(D.cs3?SUN[S.sunlvl][0]:0)+(D.cs2?SUN[S.sunlvl][1]:0)} W`:'Night, no sun',b1:S.b1?'Good':'Dead',b2:S.b2?'Good':'Dead',b3:S.b3?'Good':'Shut off',nav:['Off','Underway','Anchor'][S.nav],motor:S.eng?'Running, charging':S.go==='crank'?'Cranking':S.go==='bad'?'Won’t start':'Stopped',link:D.link?'Joined':'Apart',vm:S.vm?'Held':'Hold',test:S.test?'Held':'Hold',horn:S.horn?'Held':'Hold',m1:mv(1),m2:mv(2),m3:mv(3),plug:S.plug?'Plugged in':'Unplugged',lock1:S.lock1?'Locked':'Armed',lock2:S.lock2?'Locked':'Armed',f1:S.f1?'Up':'Down',f2:S.f2?'Up':'Down',fa:S.fa?'Up':'Down',p1:S.p1?'Run':'Auto',p2:S.p2?'Run':'Auto'})[k]??(on(k)?'On':'Off');
 /* sound: a real boat horn while held, and a beeping high-water alarm that quits after 10 seconds */
 let ac,hornG,hornB,horning,beepG,beepO,beepT,beeping='';
 function audio(){if(ac)return ac.state!=='running'&&ac.resume().catch(()=>{});const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
@@ -222,10 +227,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();ac
 function paint(){derive();sound();$('#in').classList.toggle('crank',S.go==='crank');
  $$('.go').forEach(e=>{const t=S.eng?'STOP':S.go==='crank'?'STARTING':S.go==='bad'?'NO START':'START';e.classList.toggle('run',S.eng);e.classList.toggle('crank',S.go==='crank');e.classList.toggle('bad',S.go==='bad');e.querySelector('[data-go]').textContent=t;e.setAttribute('aria-label',S.eng?'Stop the motor':'Start the motor')});$('#in').style.setProperty('--ess',S.ess===3?B3:B2);
  $$('[data-on]').forEach(e=>e.classList.toggle('on',!!D[e.dataset.on]));$$('[data-flow]').forEach(e=>e.classList.toggle('flow',!!D[e.dataset.flow]&&!!D[e.dataset.on]));
- $$('[data-arm]').forEach(e=>e.style.transform=on(e.dataset.arm)?'':'rotate(-28deg)');{const b=stats().b;$$('[data-chg]').forEach(e=>e.setAttribute('display',b[e.dataset.chg-1].w>0?'inline':'none'))}$$('[data-st]').forEach(e=>{e.textContent=word(e.dataset.st);e.setAttribute('fill',/Dead|Shut|Locked|Won/.test(e.textContent)?'#ff8d78':INK)});
+ $$('[data-arm]').forEach(e=>e.style.transform=on(e.dataset.arm)?'':'rotate(-28deg)');{const b=stats().b;$$('[data-chg]').forEach(e=>e.setAttribute('display',b[e.dataset.chg-1].chg&&!b[e.dataset.chg-1].crank?'inline':'none'))}$$('[data-st]').forEach(e=>{e.textContent=word(e.dataset.st);e.setAttribute('fill',/Dead|Shut|Locked|Won/.test(e.textContent)?'#ff8d78':INK)});
  $$('[data-ms]').forEach(e=>{const n=e.dataset.ms;e.textContent=D['m'+n]?stats().b[n-1].v.toFixed(1)+' V':'Off'});$$('[data-fuse]').forEach(e=>{const p=!!F[e.dataset.fuse],t=e.querySelector('[data-fl]');e.classList.toggle('pulled',p);t.textContent=p?'Pulled':t.dataset.fl});
  screenDraw();$$('[data-hs]').forEach(e=>{const v=S.house===(e.dataset.hs==='1');e.classList.toggle('sel',v);e.setAttribute('aria-pressed',v);e.style.setProperty('--c',S.house?B3:MUT)});
- $$('[data-set]').forEach(e=>{const [k,v]=e.dataset.set.split(':');e.classList.toggle('sel',S[k]===+v);e.setAttribute('aria-pressed',S[k]===+v);e.style.setProperty('--c',k==='ess'?(S.ess===3?B3:S.ess?B2:MUT):S.sel===1?B1:S.sel?B2:MUT)})}
+ $$('[data-set]').forEach(e=>{const [k,v]=e.dataset.set.split(':');const sl=S[k]===+v&&(k!=='sunlvl'||S.sun);e.classList.toggle('sel',sl);e.setAttribute('aria-pressed',sl);if(k==='sunlvl')e.style.opacity=S.sun?1:.35;e.style.setProperty('--c',k==='sunlvl'?PV:k==='ess'?(S.ess===3?B3:S.ess?B2:MUT):S.sel===1?B1:S.sel?B2:MUT)})}
 /* ---------- what each part is, and why it is off ---------- */
 const I={motor:['Yamaha 90','Starts from the battery you select, and charges that one directly. The auto link shares the charge with the other. The key and kill switch stay on the Yamaha harness. Its thick black cable goes straight to the minus (−) posts on batteries 1 and 2. It does not go through the switch or the return bar.'],
  link:['Auto link','A charging relay. When it sees either battery being charged, it joins batteries 1 and 2 so both fill up. The emptier one takes more by itself. When charging stops and the voltage drops, it splits them again, so using battery 2 at anchor does not drain battery 1. It has a fuse at each battery.'],
@@ -255,7 +260,7 @@ const at=(el,g)=>{el.hidden=false;let r=g.getBoundingClientRect();const o=$('#in
  el.style.left=Math.max(8,Math.min(W-w-8,r.left+r.width/2-w/2))-o.left+'px';el.style.top=y-o.top+'px'};
 let last=$('#v'),tt,timers=[];const toast=m=>{const e=$('#toast');$('#tip').hidden=true;e.textContent=m;at(e,last);clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3200)};
 function info(id,g){const [h,t]=I[id],y=why(id);$('#tip').innerHTML=`<button aria-label="Close">×</button><h2>${h}</h2>${y?`<p class="why">${y}</p>`:''}<p>${t}</p>`;$('#toast').hidden=true;at($('#tip'),g)}
-function set(k,v){if(k==='sel'&&(S.eng||S.go==='crank')&&v!==S.sel)return toast('Stop the motor before turning the selector.');S[k]=v;paint();guide()}
+function set(k,v){if(k==='sunlvl'){if(!S.sun)return toast('It is night in this one, so there is no sun.');base.sunlvl=S.sunlvl=v;return paint()}if(k==='sel'&&(S.eng||S.go==='crank')&&v!==S.sel)return toast('Stop the motor before turning the selector.');S[k]=v;paint();guide()}
 function act(a){
  if(a==='vm'||a==='horn'||a==='test'){const quick=Date.now()-held<350;if(a!=='vm'){S[a]=true;derive();const y=why(a==='test'?'alarm':a);S[a]=false;derive();if(y){held=0;return toast(y)}}
   if(held){if(quick)toast({vm:'Press and hold it to read the batteries.',horn:'Press and hold it to sound the horn.',test:'Press and hold it to test the alarm.'}[a]);held=0}else{hold(a,true);timers.push(setTimeout(()=>hold(a,false),a==='vm'?2500:900))}return}
@@ -295,7 +300,7 @@ document.addEventListener('pointerdown',e=>{const g=e.target.closest?.(HOLD);if(
 for(const t of ['pointerup','pointercancel','blur'])addEventListener(t,letGo);
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.(HOLD))e.preventDefault()});
 function tap(e){const g=e.target.closest?.('.hit');if(e.target.closest?.('#tip button')||!g&&!e.target.closest?.('#tip'))return void($('#tip').hidden=true);if(!g)return;last=g;const d=g.dataset;$('#toast').hidden=true;
- if(d.info)return info(d.info,g);$('#tip').hidden=true;if(d.fuse){const f=d.fuse,z={s2:'15 to 20 A, near battery 2.',s3:'35 to 40 A, near battery 3.'}[f];F[f]=!F[f];paint();guide();return toast(`${F[f]?'Fuse pulled.':'Fuse back in.'} ${z?'Size: '+z:'Size comes later, after measuring.'}`)}if(d.hs)return set('house',d.hs==='1');if(d.set){const [k,v]=d.set.split(':');return set(k,+v)}if(d.act)act(d.act)}
+ if(d.info)return info(d.info,g);$('#tip').hidden=true;if(d.fuse){const f=d.fuse,z={s2:'15 to 20 A, near battery 2.',s3:'35 to 40 A, near battery 3.'}[f];F[f]=!F[f];paint();guide();return toast(`${F[f]?'Fuse pulled.':'Fuse back in.'} ${z?'Size: '+z:'The size is in the build list.'}`)}if(d.hs)return set('house',d.hs==='1');if(d.set){const [k,v]=d.set.split(':');return set(k,+v)}if(d.act)act(d.act)}
 $('#sc').innerHTML=SC.map((s,i)=>`<button data-sc="${i}">${s[0]}</button>`).join('');$('#sc').onclick=e=>{const b=e.target.closest('button');if(b){scenario(+b.dataset.sc,true);const c=$('#sc');c.scrollLeft=b.offsetLeft-c.offsetLeft-c.clientWidth/2+b.offsetWidth/2}};
 document.addEventListener('click',tap);document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('g.hit')){e.preventDefault();tap(e)}if(e.key==='Escape')$('#tip').hidden=true});
 if(top===self)document.documentElement.classList.add('solo');draw();scenario(0);
