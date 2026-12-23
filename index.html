@@ -48,7 +48,7 @@ const seg3=(y,key,title,opts,c)=>bx(X.main,y-54,WD.main,99,c)+T(X.main+11,y-29,t
 const box=(col,y,id,a,b,c,h=50)=>G(`data-info="${id}"`,a,bx(X[col],y-h/2,WD[col],h,c)+T(X[col]+10,y-2,a,/^Victron/.test(a)?21:Z1)+T(X[col]+10,y+18,b,Z2,MUT));
 /* bolt on a battery: shown while a charger is feeding it, even if more is being used */
 const bolt=(x,y,k,n)=>`<path data-chg="${n}" display="none" transform="translate(${x} ${y}) scale(${k})" d="M9 0l-9 11h6l-3 9 11-13h-6l4-7z" fill="${CHG}"/>`;
-const bat=(y,id,a,b,c)=>G(`data-act="${id}"`,a,bx(X.bat,y-48,WD.bat,96,c)+`<circle class="lamp" cx="${X.bat+16}" cy="${y-24}" r="7" style="--c:${c}" data-on="${id}"/>`+T(X.bat+29,y-16,a,Z1)+T(X.bat+11,y+11,b,Z2,MUT)+T(X.bat+11,y+36,'',21,INK,'start',`data-st="${id}"`)+bolt(X.bat+WD.bat-32,y+15,1.3,id[1]));
+const bat=(y,id,a,b,c)=>G(`data-act="${id}"`,a,bx(X.bat,y-48,WD.bat,96,c)+`<circle class="lamp" cx="${X.bat+16}" cy="${y-24}" r="7" style="--c:${c}" data-on="${id}"/>`+T(X.bat+28,y-16,a,20.5)+T(X.bat+11,y+11,b,Z2,MUT)+T(X.bat+11,y+36,'',21,INK,'start',`data-st="${id}"`)+bolt(X.bat+WD.bat-32,y+15,1.3,id[1]));
 /* ---------- black side: every load has a short gray stub to one bar, and the bar loops back to the batteries ---------- */
 const RET='#b9c6cd';let RT=[];
 const stub=(d,id)=>`<path class="w rt" d="${d}" style="--c:${RET}" data-on="${id}"/>`;
@@ -77,7 +77,7 @@ const WATT={star:37,stereo:15,usb:10,deck:12,ttop:12,live:45,wash:80,bow:60,ham:
 const SUN={3:[150,38],2:[80,20],1:[25,6]};
 function stats(){const sum=o=>Object.entries(o).reduce((a,[k,w])=>a+(D[k]?w:0),0),e=sum(EWATT),l3=sum(WATT)+(S.ess===3?e:0)+(D.pump1?48:0),l2=(S.ess===2?e:0)+(D.pump2?48:0)+(D.alarm?5:0),crank=S.go==='crank',alt=n=>S.eng&&D['alt'+n]?150:0,small=[0,D.cs2?SUN[S.sunlvl][1]:0],share=D.link?(alt(1)+alt(2)+small[1]-l2):0,sun=D.cs3?SUN[S.sunlvl][0]:0,net=sun+(D.cchg?130:0)-l3;
  const one=(n,name,pct,w,c,on)=>({n,name,pct:on?pct:0,w,c,on,crank:crank&&D.start&&n<3&&(S.sel===n||D.link),v:!on?9.8:crank&&n<3&&(S.sel===n||D.link)?10.9:n<3&&(alt(n)||D.link&&S.eng)?14.2:n<3&&D.link?13.4:w>0?(n<3?13.4:13.5):n===3?13.2:w<-30?12.3:w<0?12.5:12.7});
- const b=[one(1,'1 Start',96,D.link?Math.round(share*.3):alt(1)+small[0],B1,S.b1),one(2,'2 Essentials',88,D.link?share-Math.round(share*.3):alt(2)+small[1]-l2,B2,S.b2),one(3,'3 House',82,net,B3,S.b3)];
+ const b=[one(1,'1 Start',96,D.link?Math.round(share*.3):alt(1)+small[0],B1,S.b1),one(2,'2 NAV/Safety',88,D.link?share-Math.round(share*.3):alt(2)+small[1]-l2,B2,S.b2),one(3,'3 House',82,net,B3,S.b3)];
  b[0].chg=S.b1&&(alt(1)>0||D.link);b[1].chg=S.b2&&(alt(2)>0||D.cs2||D.link);b[2].chg=D.cs3||D.cchg;
  return{b,sun,net,in1:alt(1),in2:alt(2)+small[1]-l2,spare:small[1]-l2,use:l3,hrs:net<0?Math.round((82-20)/100*2560/-net):0}}
 /* the screen is four tiles. tone = one dim colour for the night page */
@@ -117,8 +117,8 @@ function drawPhone(){let s='',wires='',y=0;const H=44;
  {const a=y,b=y+48;L(`M90 ${a}H54`,B1,'b1','alt1');L(`M90 ${b}H54`,B2,'b2','alt2');chip(8,a,1);chip(8,b,2);L(`M304 ${b+54}V${b+20}`,INK,'start','alt');knob(90,a-20,284,'sel','Motor battery',[['#1',1],['OFF',0],['#2',2]],INK);y=b+76;L(`M222 ${y}H234`,INK,'eng','','ctl');s+=start(90,y,132,44,19);ld(234,y,140,'motor','Yamaha 90','',INK);wires+=post(`M304 ${y+20}V${y+37}H31V${b+20}M31 ${a+20}V${b-20}`,6);y+=14}
  sec('link','Auto link','Joins 1 and 2 only while one is charging.');
  L(`M54 ${y}H62`,B1,'b1','link');L(`M138 ${y}H145`,B1,'lk1','link');L(`M237 ${y}H244`,B2,'lk2','link');L(`M320 ${y}H328`,B2,'b2','link');chip(8,y,1);fz(62,y,'r1','Relay',B1,76);s+=G('data-info="link"','Charging relay',bx(145,y-22,92,H,INK)+T(153,y-2,'Auto link',15)+T(153,y+14,'',12,MUT,'start','data-st="link"'));fz(244,y,'r2','Relay',B2,76);chip(328,y,2);y+=14;
- sec('ess','Essentials','Fed by either battery. Fuses go at the helm.');
- {const a=y;src(2,'ess2','Helm','b2','e2');L(`M240 ${a}H316V${a+82}`,B2,'fe2','e2');y+=52;src(3,'ess3','Helm','b3','e3');L(`M240 ${y}H264V${y+30}`,B3,'fe3','e3');y+=30;L(`M90 ${y+43}H16V${y+120}`,ESS,'ess','essany');knob(90,y,284,'ess','Essentials knob',[['#2',2],['OFF',0],['#3',3]],ESS);y+=120;const t=y;
+ sec('ess','NAV/Safety','Fed by either battery. Fuses go at the helm.');
+ {const a=y;src(2,'ess2','Helm','b2','e2');L(`M240 ${a}H316V${a+82}`,B2,'fe2','e2');y+=52;src(3,'ess3','Helm','b3','e3');L(`M240 ${y}H264V${y+30}`,B3,'fe3','e3');y+=30;L(`M90 ${y+43}H16V${y+120}`,ESS,'ess','essany');knob(90,y,284,'ess','NAV/Safety switch',[['#2',2],['OFF',0],['#3',3]],ESS);y+=120;const t=y;
  L(`M16 ${y}H26`,ESS,'ess','white');L(`M102 ${y}H110`,ESS,'w_nav','white');L(`M226 ${y}H236`,ESS,'navrg','navrg');L(`M226 ${y}H231V${y+52}H236`,ESS,'white','white');fz(24,y,'nav','Fuse 1',ESS,78);sx(110,y,'nav','Helm',ESS,116);ld(236,y,138,'navrg','Red and green','Underway',ESS);y+=52;ld(236,y,138,'white','White light','Both settings',ESS);y+=52;
  row('horn','Fuse 2','Helm','Horn','Hold to sound',ESS,'ess');row('vhf','Fuse 3','Own button','VHF radio','T-top box',ESS,'ess');row('gps','Fuse 4','Helm','Garmin','Chart and sonar',ESS,'ess');no('Empty','Spare','4 open slots',ESS);y-=52;s+=vbus(t,y,ESS,'ess')}
  sec('house','House','All on the HOUSE switch. Most fuses go at the helm.');
@@ -172,15 +172,15 @@ function draw(){RT=[];mode=layout();wide=mode==='wide';document.documentElement.
  s+=pair(478,'alarm','Alarm','fa','High float','test','Test','Alarm','High water',B2,'b2');
  s+=pair(602,'pump2','Pump 2','f2','Float','p2','By hand','Pump 2','Higher pump',B2,'b2','lock2');
  s+=box('bat',602,'solo','Backup alarm','Own battery',MUT)+`<circle class="lamp" cx="172" cy="611" r="6" style="--c:#ff8d78" data-on="solo"/>`+sunBox(X.bat,768,330,92,20);
- /* essentials */
+ /* NAV/Safety gear */
  s+=W('M206 694H230',B2,'b2','e2')+W('M342 694H458V768',B2,'fe2','e2')+fuse('sf',694,'ess2','Helm',B2);
  if(!wide)s+=W('M206 934H230',B3,'b3m','e3')+W('M342 934H458V860',B3,'fe3','e3')+fuse('sf',934,'ess3','Helm',B3);
  else s+=W('M1190 1036H458V860',B3,'fe3','e3');
- s+=W('M543 814H566',ESS,'ess','essany')+bus(X.blk,694,974,ESS,'ess')+seg3(814,'ess','Essentials',[['#2',2],['OFF',0],['#3',3]],ESS);
+ s+=W('M543 814H566',ESS,'ess','essany')+bus(X.blk,694,974,ESS,'ess')+seg3(814,'ess','NAV/Safety',[['#2',2],['OFF',0],['#3',3]],ESS);
  s+=W(`M566 694H596`,ESS,'ess','white')+W('M704 694H728',ESS,'w_nav','white')+W('M890 694H912',ESS,'navrg','navrg')+W('M890 694H902V750H912',ESS,'white','white')+fuse('wf',694,'nav','Fuse 1',ESS)+sw('sw',694,'nav','Helm',ESS)+load(694,'navrg','Red + green','Underway',ESS)+load(750,'white','White light','Both settings',ESS);
  s+=way(806,'horn','Fuse 2','Helm','Horn','Hold to sound',ESS,'ess')+way(862,'vhf','Fuse 3','Own button','VHF radio','T-top box',ESS,'ess')+way(918,'gps','Fuse 4','Helm','Garmin','Chart and sonar',ESS,'ess')+empty(974,'Empty','Spare','4 open slots',ESS,'ess');
  /* battery 3: beside the others on a wide screen, below them on a narrow one */
- s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 Essentials','Lead, 12 V',B2);bars+=[287,360].map(y=>`<path d="M197 ${y-9}V${y+9}M215 ${y-9}V${y+9}" stroke="#0a1c25" stroke-width="5"/>`).join('');if(wide){left=s+stubs(1090,1106)+bars;s=bars='';for(const [k,t] of HEAD)s+=T(X[k],980,t,Z3,MUT);const x=X.sf;X.sf=40;s+=W('M206 1986H150',B3,'b3m','e3')+fuse('sf',1986,'ess3','Helm',B3);X.sf=x}
+ s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 NAV/Safety','Lead, 12 V',B2);bars+=[287,360].map(y=>`<path d="M197 ${y-9}V${y+9}M215 ${y-9}V${y+9}" stroke="#0a1c25" stroke-width="5"/>`).join('');if(wide){left=s+stubs(1090,1106)+bars;s=bars='';for(const [k,t] of HEAD)s+=T(X[k],980,t,Z3,MUT);const x=X.sf;X.sf=40;s+=W('M206 1986H150',B3,'b3m','e3')+fuse('sf',1986,'ess3','Helm',B3);X.sf=x}
  s+=W('M102 1100V1129',B3,'b3','f3any')+W('M185 1150H206',B3,'b3m','f3any')+bus(X.bus,wide?1036:934,wide?1986:1400,B3,'b3m')+bat(1052,'b3','#3 House','Lithium, 200 Ah',B3);
  s+=G('data-fuse="classt"','Class T main fuse',bx(X.bat+48,1129,129,42,B3)+`<g class="el"><rect x="65" y="1144" width="22" height="12" rx="6" fill="none" stroke="${B3}" stroke-width="2"/><path d="M65 1150h22" stroke="${B3}" stroke-width="2"/></g>`+T(93,1157,'Class T',21,INK,'start','data-fl="Class T"'));
  s+=pair(1118,'pump1','Pump 1','f1','Float','p1','By hand','Pump 1','Lowest pump',B3,'b3m','lock1')+meter(1036,3,B3);
@@ -255,7 +255,7 @@ const I={motor:['Yamaha 90','Starts from the battery you select, and charges tha
  relay:['Relay','A heavy switch worked by a small one. The dash switch sends a little power down a thin wire, and the relay turns on the light through the thicker wire.'],
  retbar:['Return bar','One covered metal bar where all the black wires meet. Make each black wire as thick as its red one. On the boat this may be two bars joined by a thick cable, one near the batteries and one by the fuse blocks. It ties the batteries’ black sides together, so the helm works from battery 2 or battery 3.']};
 function why(id){const s=S,p=f=>F[f]&&'Its fuse is pulled.',b3=()=>!s.b3?'Battery 3 is shut off.':F.classt?'The Class T main fuse is pulled.':'';
- if(D[id])return'';const es=()=>s.ess===0?'The essentials knob is OFF.':s.ess===2?(!s.b2?'Battery 2 is dead. Turn the essentials knob to #3.':F.ess2?'The helm fuse at battery 2 is pulled. Turn the essentials knob to #3.':''):b3()||(F.ess3?'The helm fuse at battery 3 is pulled.':'');
+ if(D[id])return'';const es=()=>s.ess===0?'The NAV/Safety switch is OFF.':s.ess===2?(!s.b2?'Battery 2 is dead. Turn the NAV/Safety switch to #3.':F.ess2?'The helm fuse at battery 2 is pulled. Turn the NAV/Safety switch to #3.':''):b3()||(F.ess3?'The helm fuse at battery 3 is pulled.':'');
  if((id==='panA'||id==='panB')&&!s.sun)return 'It is night, so there is no sun.';if(id==='link')return !s.b1||!s.b2?'One battery is dead, so it stays apart.':F.r1||F.r2?'One of its fuses is pulled.':D.cs2?'Battery 2 is using more than the small panel makes, so it keeps them apart.':'Nothing is charging, so it keeps them apart.';if(id==='chg')return !s.plug?'It is not plugged in.':b3()||p('chg');if(id==='navrg'||id==='white')return es()||p('nav')||'The light switch is '+(s.nav?'at Anchor.':'off.');if(EW.includes(id))return es()||p(id)||'Its switch is off.';
  if(HW.includes(id)||id==='ham')return b3()||(F.house?'The HOUSE fuse is pulled.':!s.house?'HOUSE is off.':'')||p(id)||'Its switch is off.';
  if(id==='pump1'||id==='pump2'||id==='alarm')return(id==='pump1'?b3():s.b2?'':'Battery 2 is dead.')||p(id)||(id!=='alarm'&&s['lock'+id[4]]?'It is locked out.':'')||'';
@@ -286,19 +286,19 @@ function act(a){
 let guided=true;
 
 function guide(){if(!guided)return;const s=S,any=s.ess||s.house,anchor=!s.eng&&s.nav===2;
- const [a,b]=s.go==='crank'?['Starting the motor from battery '+s.sel+'.','']:s.plug?[D.cchg?'Plugged in. The charger is filling battery 3.':'Plugged in, but battery 3 is not charging.','Unplug before you launch.']:s.eng?[D.link?'The motor is running and charging batteries 1 and 2.':'The motor is running and charging battery '+s.sel+'.',!s.ess?'Next: turn Essentials to #2.':s.ess===3?'Next: turn Essentials back to #2.':!s.gps?'Next: turn the Garmin on.':'When you anchor: press STOP, then tap the light switch until it says Anchor.']
-  :anchor&&!D.ess?['At anchor, but the anchor light has no power.','Next: turn Essentials on.']
+ const [a,b]=s.go==='crank'?['Starting the motor from battery '+s.sel+'.','']:s.plug?[D.cchg?'Plugged in. The charger is filling battery 3.':'Plugged in, but battery 3 is not charging.','Unplug before you launch.']:s.eng?[D.link?'The motor is running and charging batteries 1 and 2.':'The motor is running and charging battery '+s.sel+'.',!s.ess?'Next: turn NAV/Safety to #2.':s.ess===3?'Next: turn NAV/Safety back to #2.':!s.gps?'Next: turn the Garmin on.':'When you anchor: press STOP, then tap the light switch until it says Anchor.']
+  :anchor&&!D.ess?['At anchor, but the anchor light has no power.','Next: turn NAV/Safety on.']
   :anchor&&s.gps?['At anchor. The Garmin is still on.','Next: turn the Garmin off to save battery 2.']
   :anchor?['At anchor. The Garmin is off.','Before bed: check the anchor light and VHF are on, and turn off what you do not need. Leaving? Turn the Garmin on and press START.']
   
-  :!s.sel&&!any?[SC[0][2],SC[0][3]]:!s.sel?['The motor has no battery yet.','Next: turn Motor battery to 1.']:!s.ess?['Motor battery is on '+s.sel+'.','Next: turn Essentials to #2.']:!s.house?['Essentials are on.','Next: turn HOUSE on.']:!s.vhf?['HOUSE is on.','Next: turn on the VHF radio.']:!s.gps?['VHF is on.','Next: turn on the Garmin.']:['Ready to go.','Press START. Turn on anything else you want.'];
+  :!s.sel&&!any?[SC[0][2],SC[0][3]]:!s.sel?['The motor has no battery yet.','Next: turn Motor battery to 1.']:!s.ess?['Motor battery is on '+s.sel+'.','Next: turn NAV/Safety to #2.']:!s.house?['NAV/Safety is on.','Next: turn HOUSE on.']:!s.vhf?['HOUSE is on.','Next: turn on the VHF radio.']:!s.gps?['VHF is on.','Next: turn on the Garmin.']:['Ready to go.','Press START. Turn on anything else you want.'];
  $('#msg').innerHTML=`${a} <span>${b}</span>`;const i=s.eng?1:anchor?2:!s.sel&&!any?0:-1;$$('#sc button').forEach((e,j)=>e.setAttribute('aria-pressed',i===j))}
 const SC=[['Put away',{sel:0,ess:0,house:false,vhf:false,gps:false,star:false,usb:false},'The boat is put away. Only solar, the pumps and the alarm are live.','Low lithium? Tap the charger cord. Heading out? Turn Motor battery to 1.'],
  ['Underway',{eng:true,nav:1,stereo:true},'The motor charges batteries 1 and 2. Solar charges all three.','Tap a switch to flip it, a fuse to pull it, or a battery to kill it.'],
  ['At anchor',{nav:2,gps:false,stereo:true,page:'batteries'},'Battery 2 runs the white light and VHF. Battery 3 runs the fun stuff.','The Garmin is switched off to save battery 2.'],
  ['Sleeping aboard',{nav:2,gps:false,star:false,sun:false,page:'night'},'All set for the night. The anchor light and VHF are on. Solar is off because it is dark.','The Garmin and Starlink are off. Tap the dash screen to check the batteries.'],
  ['#1 dies',{b1:false},'Battery 1 is dead, so the motor won’t start on it.','Press START to see. Then turn Motor battery to 2 and try again.'],
- ['#2 dies',{b2:false,nav:1},'VHF, Garmin, required lights and horn are out. So are pump 2 and the main alarm.','Set the essentials knob to #3 to get the helm back.'],
+ ['#2 dies',{b2:false,nav:1},'VHF, Garmin, required lights and horn are out. So are pump 2 and the main alarm.','Set the NAV/Safety switch to #3 to get the helm back.'],
  ['Lithium shuts off',{b3:false,nav:1},'Everything on HOUSE is dark, and pump 1 is out.','VHF, Garmin, required lights, horn and pump 2 still work from battery 2.'],
  ['Taking on water',{water:1},'Pump 1’s float lifts first, then pump 2’s, then the alarm.','Pull a pump fuse and see what still runs.']];
 function scenario(i,user){const [,st,a,b]=SC[i];timers.forEach(clearTimeout);timers=[];S={...base,...st};F={};guided=i<4;$('#tip').hidden=$('#toast').hidden=true;$('#msg').innerHTML=`${a} <span>${b}</span>`;$$('#sc button').forEach((e,j)=>e.setAttribute('aria-pressed',i===j));
