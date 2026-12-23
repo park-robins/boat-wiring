@@ -8,7 +8,7 @@ button:hover{border-color:currentColor}button[aria-pressed=true]{background:#73e
 #wrap{position:relative}#v{border-radius:14px;background:#0a1c25}.w.thin{stroke-width:3}.w.rt{stroke-width:4;opacity:.28}.w.rt.on{opacity:.95}#in{position:relative}svg{display:block;width:100%}
 svg text{font-weight:600;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
 .w{fill:none;stroke:var(--c);stroke-width:5;opacity:.2;stroke-linejoin:round}.w.on{opacity:.95}.w.ctl{stroke-width:3;stroke-dasharray:3 7;stroke-linecap:round}
-.w.flow{stroke-dasharray:14 8;animation:f .7s linear infinite}@keyframes f{to{stroke-dashoffset:-22}}
+.w.flow{stroke-dasharray:14 8;animation:f .7s linear infinite}.w.flow.rev{animation-direction:reverse}@keyframes f{to{stroke-dashoffset:-22}}
 .bus{fill:var(--c);opacity:.25}.bus.on{opacity:1}.lamp{fill:#3c4c56}.lamp.on{fill:var(--c);filter:drop-shadow(0 0 5px var(--c))}
 .hit{cursor:pointer;outline:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.hit:hover{filter:brightness(1.25)}.hit:focus-visible .bx{stroke:#fff;stroke-width:4}
 .arm{transition:transform .18s;transform-box:view-box}.pulled .bx{stroke:#ff8d78;stroke-dasharray:6 5}.pulled .el{opacity:0}.pulled text{fill:#ff8d78}
@@ -70,11 +70,11 @@ const scr=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">`+G('data-ac
 const WATT={star:37,stereo:15,usb:10,deck:12,ttop:12,live:45,wash:80,bow:60,ham:20,screen:2},EWATT={white:4,navrg:3,vhf:6,gps:20};
 /* example watts from the big and small panels at each sun setting */
 const SUN={3:[150,38],2:[80,20],1:[25,6]};
-function stats(){const sum=o=>Object.entries(o).reduce((a,[k,w])=>a+(D[k]?w:0),0),e=sum(EWATT),l3=sum(WATT)+(S.ess===3?e:0)+(D.pump1?48:0),l2=(S.ess===2?e:0)+(D.pump2?48:0)+(D.alarm?5:0),crank=S.go==='crank',alt=n=>S.eng&&D['alt'+n]?150:0,small=[0,D.cs2?SUN[S.sunlvl][1]:0],share=D.link?(alt(1)+alt(2)+small[1]):0,sun=D.cs3?SUN[S.sunlvl][0]:0,net=sun+(D.cchg?130:0)-l3;
- const one=(n,name,pct,w,c,on)=>({n,name,pct:on?pct:0,w,c,on,crank:crank&&S.sel===n,v:!on?9.8:crank&&S.sel===n?10.9:S.eng&&w>0&&n<3?14.2:w>0?(n<3?13.4:13.5):n===3?13.2:w<-4?12.4:12.7});
- const b=[one(1,'1 Start',96,D.link?Math.round(share*.3):alt(1)+small[0],B1,S.b1),one(2,'2 Essentials',88,(D.link?Math.round(share*.7):alt(2)+small[1])-l2,B2,S.b2),one(3,'3 House',82,net,B3,S.b3)];
+function stats(){const sum=o=>Object.entries(o).reduce((a,[k,w])=>a+(D[k]?w:0),0),e=sum(EWATT),l3=sum(WATT)+(S.ess===3?e:0)+(D.pump1?48:0),l2=(S.ess===2?e:0)+(D.pump2?48:0)+(D.alarm?5:0),crank=S.go==='crank',alt=n=>S.eng&&D['alt'+n]?150:0,small=[0,D.cs2?SUN[S.sunlvl][1]:0],share=D.link?(alt(1)+alt(2)+small[1]-l2):0,sun=D.cs3?SUN[S.sunlvl][0]:0,net=sun+(D.cchg?130:0)-l3;
+ const one=(n,name,pct,w,c,on)=>({n,name,pct:on?pct:0,w,c,on,crank:crank&&D.start&&n<3&&(S.sel===n||D.link),v:!on?9.8:crank&&n<3&&(S.sel===n||D.link)?10.9:n<3&&(alt(n)||D.link&&S.eng)?14.2:n<3&&D.link?13.4:w>0?(n<3?13.4:13.5):n===3?13.2:w<-30?12.3:w<0?12.5:12.7});
+ const b=[one(1,'1 Start',96,D.link?Math.round(share*.3):alt(1)+small[0],B1,S.b1),one(2,'2 Essentials',88,D.link?share-Math.round(share*.3):alt(2)+small[1]-l2,B2,S.b2),one(3,'3 House',82,net,B3,S.b3)];
  b[0].chg=S.b1&&(alt(1)>0||D.link);b[1].chg=S.b2&&(alt(2)>0||D.cs2||D.link);b[2].chg=D.cs3||D.cchg;
- return{b,sun,net,use:l3,hrs:net<0?Math.round((82-20)/100*2560/-net):0}}
+ return{b,sun,net,in1:alt(1),in2:alt(2)+small[1]-l2,spare:small[1]-l2,use:l3,hrs:net<0?Math.round((82-20)/100*2560/-net):0}}
 /* the screen is four tiles. tone = one dim colour for the night page */
 const tile=(i,name,body,tone,dim)=>`<g transform="translate(${16+i%2*147} ${16+(i>1)*113})"><rect width="141" height="107" rx="11" fill="${tone?'#160806':'#121d23'}"/>${T(12,24,name,15,dim)}${body}</g>`;
 const bar=(pct,c)=>`<rect x="12" y="88" width="117" height="6" rx="3" fill="${c}" opacity=".22"/><rect x="12" y="88" width="${1.17*pct}" height="6" rx="3" fill="${c}"/>`;
@@ -132,7 +132,7 @@ function drawPhone(){let s='',wires='',y=0;const H=44;
  pr(3,'pump1','Pump 1','f1','Float','p1','Pump 1','Lowest pump','lock1');pr(2,'pump2','Pump 2','f2','Float','p2','Pump 2','Higher pump','lock2');pr(2,'alarm','Alarm','fa','High float','test','Alarm','High water');
  ld(234,y-4,140,'solo','Backup alarm','Its own battery',MUT);y-=4;
  sec('solar','Solar','Always charging. Controllers go near the batteries.');y-=22;s+=sunBox(8,y,366,88,17);y+=122;
- const pan=(id,a,b,k,pv,ci,ca,cb,h)=>{L(`M148 ${y}H162`,PV,'sun',pv);L(`M224 ${y+22}V${y+35}H78V${y+50}`,PV,pv,pv);ld(8,y,140,id,a,b,PV);sx(162,y,k,'Disconnect',PV,128);wires+=thin(`M30 ${y+22}V${y+50}`,RET,'ret');y+=72;s+=G(`data-info="${ci}"`,ca,bx(8,y-22,140,h,PV)+T(18,y-2,ca,15)+T(18,y+14,cb,12.5,MUT))+'';if(ci==='c12')wires+=post(`M78 ${y+20}V${y+36}H351V${y+20}`,3);else wires+=stub(`M78 ${y+22}V${y+36}H387`,'ret')};
+ const pan=(id,a,b,k,pv,ci,ca,cb,h)=>{const cs=ci==='c12'?'cs2':'cs3';L(`M148 ${y}H162`,PV,'sun',cs);L(`M224 ${y+22}V${y+35}H78V${y+50}`,PV,pv,cs);ld(8,y,140,id,a,b,PV);sx(162,y,k,'Disconnect',PV,128);wires+=thin(`M30 ${y+22}V${y+50}`,RET,'ret');y+=72;s+=G(`data-info="${ci}"`,ca,bx(8,y-22,140,h,PV)+T(18,y-2,ca,15)+T(18,y+14,cb,12.5,MUT))+'';if(ci==='c12')wires+=post(`M78 ${y+20}V${y+36}H351V${y+20}`,3);else wires+=stub(`M78 ${y+22}V${y+36}H387`,'ret')};
  const into=(f,cs,n)=>{const c=[B1,B2,B3][n-1];L(`M148 ${y}H158`,PV,cs,cs);if(n===3){L(`M234 ${y}H242`,PV,cs,cs);L(`M318 ${y}H328`,PV,cs,cs);fz(242,y,'classt','Class T',B3,78)}else L(`M234 ${y}H328`,PV,cs,cs);fz(158,y,f,'Solar',c,76);chip(328,y,n)};
  pan('panB','50 W solar','For battery 2','pvBs','pvB','c12','Victron 75/10','Controller',44);into('s2','cs2',2);y+=76;
  pan('panA','200 W solar','For battery 3','pvAs','pvA','c05','Victron 100/30','Controller',44);into('s3','cs3',3);y+=14;
@@ -159,7 +159,7 @@ function draw(){RT=[];mode=layout();wide=mode==='wide';document.documentElement.
  s+=W(`M374 200H206`,B1,'b1','alt1')+W(`M374 262H206`,B2,'b2','alt2')+W(`M${X.ld} 231H543`,INK,'start','alt')+W('M890 176H912',INK,'eng','','ctl');
  s+='';
  s+=T(X.main,176,'Under stern seat',Z3,'#fff')+seg3(231,'sel','Motor battery',[['1',1],['OFF',0],['2',2]],INK)+T(X.sw,136,'Key at helm',Z3,'#fff')+start(X.sw,174,WD.sw,56,27)+load(205,'motor','Yamaha 90','',INK,106);
- s+=W('M374 334H342',PV,'cs2','cs2')+W('M230 334H206',PV,'cs2','cs2')+fuse('sf',334,'s2','Solar',B2)+W('M912 326H890',PV,'sun','pvB')+W('M728 326H543',PV,'pvB','pvB')+box('main',324,'c12','Victron 75/10','Near battery 2',PV,54)+sw('sw',326,'pvBs','Disconnect',PV)+load(326,'panB','50 W solar','For battery 2',PV)+thin('M935 351V361H540V353',RET,'ret');
+ s+=W('M374 334H342',PV,'cs2','cs2')+W('M230 334H206',PV,'cs2','cs2')+fuse('sf',334,'s2','Solar',B2)+W('M912 326H890',PV,'sun','cs2')+W('M728 326H543',PV,'pvB','cs2')+box('main',324,'c12','Victron 75/10','Near battery 2',PV,54)+sw('sw',326,'pvBs','Disconnect',PV)+load(326,'panB','50 W solar','For battery 2',PV)+thin('M935 351V361H540V353',RET,'ret');
  /* battery 2 */
  s+=W('M185 476H206',B2,'b2','f2any')+bus(X.bus,262,694,B2,'b2')+meter(390,2,B2);
  s+=pair(478,'alarm','Alarm','fa','High float','test','Test','Alarm','High water',B2,'b2');
@@ -177,7 +177,7 @@ function draw(){RT=[];mode=layout();wide=mode==='wide';document.documentElement.
  s+=W('M102 1100V1129',B3,'b3','f3any')+W('M185 1150H206',B3,'b3m','f3any')+bus(X.bus,wide?1058:934,wide?1986:1400,B3,'b3m')+bat(1052,'b3','#3 House','Lithium, 200 Ah',B3);
  s+=G('data-fuse="classt"','Class T main fuse',bx(X.bat+48,1129,129,42,B3)+`<g class="el"><rect x="65" y="1144" width="22" height="12" rx="6" fill="none" stroke="${B3}" stroke-width="2"/><path d="M65 1150h22" stroke="${B3}" stroke-width="2"/></g>`+T(93,1157,'Class T',21,INK,'start','data-fl="Class T"'));
  s+=pair(1058,'pump1','Pump 1','f1','Float','p1','By hand','Pump 1','Lowest pump',B3,'b3m','lock1')+meter(1146,3,B3);
- s+=W('M374 1210H342',PV,'cs3','cs3')+W('M230 1210H206',PV,'cs3','cs3')+fuse('sf',1210,'s3','Solar',B3)+W('M912 1210H890',PV,'sun','pvA')+W('M728 1210H543',PV,'pvA','pvA')+box('main',1210,'c05','Victron 100/30','Near battery 3',PV)+T(X.wf,1260,'Fuses at helm',Z3,'#fff')+sw('sw',1210,'pvAs','Disconnect',PV)+load(1210,'panA','200 W solar','For battery 3',PV)+thin('M935 1235V1242H540V1235',RET,'ret')+stub('M458 1186V1178H1104','ret');
+ s+=W('M374 1210H342',PV,'cs3','cs3')+W('M230 1210H206',PV,'cs3','cs3')+fuse('sf',1210,'s3','Solar',B3)+W('M912 1210H890',PV,'sun','cs3')+W('M728 1210H543',PV,'pvA','cs3')+box('main',1210,'c05','Victron 100/30','Near battery 3',PV)+T(X.wf,1260,'Fuses at helm',Z3,'#fff')+sw('sw',1210,'pvAs','Disconnect',PV)+load(1210,'panA','200 W solar','For battery 3',PV)+thin('M935 1235V1242H540V1235',RET,'ret')+stub('M458 1186V1178H1104','ret');
  /* house */
  s+=W('M206 1310H230',B3,'b3m','houseany')+W('M342 1310H374',B3,'hin','houseany')+fuse('sf',1310,'house','HOUSE',B3);
  s+=W('M556 1822H566',B3,'house','stereo')+W('M543 1310H556V1934H596',B3,'house','upany')+W('M543 1310H566',B3,'house','blkany')+T(X.main,1277,'On dash',Z3,'#fff')+houseBox(X.main,1286,WD.main,Z1,'')+bus(X.blk,1286,1740,B3,'house')+bus(X.blk,1822,1878,B3,'house')+T(X.wf,1791,'Fuses in T-top',Z3,'#fff');
@@ -206,7 +206,9 @@ function derive(){const d={},s=S,ok=f=>!F[f];
  d.hin=d.b3m&&ok('house');d.house=d.hin&&s.house;for(const k of [...HW,'ham']){d['w_'+k]=d.house&&ok(k);d[k]=d['w_'+k]&&s[k]}
  d.blkany=HW.some(k=>k!=='stereo'&&d[k]);d.upany=d.stereo||d.ham;d.houseany=d.blkany||d.upany;
  for(const [id,src,f,h,l] of [['alarm','b2','fa','test'],['pump2','b2','f2','p2','lock2'],['pump1','b3m','f1','p1','lock1']]){d['w_'+id]=d[src]&&ok(id);d['k_'+id]=d['w_'+id]&&!(l&&s[l]);d[id+'_f']=d['k_'+id]&&s[f];d[id+'_h']=d['k_'+id]&&s[h];d[id]=d[id+'_f']||d[id+'_h']}
- d.solo=s.fa;d.f1any=d.m1;d.f2any=d.e2||d.alarm||d.pump2||d.m2;d.f3any=d.houseany||d.e3||d.pump1||d.m3;d.ret=true;D=d;/* solar alone cannot hold the link closed if battery 2 is using more than the panel makes */if(d.link&&!(s.eng&&s.sel>0)&&stats().b[1].w<=0)d.link=false;return d}
+ d.solo=s.fa;d.f1any=d.m1;d.f2any=d.e2||d.alarm||d.pump2||d.m2;d.f3any=d.houseany||d.e3||d.pump1||d.m3;d.ret=true;D=d;/* solar alone cannot hold the link closed if battery 2 is using more than the panel makes */if(d.link&&!(s.eng&&s.sel>0)&&stats().spare<=0)d.link=false;
+ /* which way power moves: rev = into the battery, or from battery 2 to battery 1 */const q=stats(),cr=s.go==='crank'&&d.start;d.f1any=d.m1||d.alt1&&d.b1;d.f2any=d.f2any||d.cs2||d.alt2&&d.b2;d.f3any=d.f3any||d.cs3||d.cchg;
+ d.rev={f1any:q.in1>0,f2any:q.in2>0&&!(cr&&s.sel===2),f3any:q.net>0,link:cr?s.sel===1:!d.alt1};return d}
 const on=(k)=>({eng:S.eng,nav:S.nav>0,lock1:!S.lock1,lock2:!S.lock2,pvAs:S.pvA,pvBs:S.pvB})[k]??S[k];
 const mv=n=>D['m'+n]?stats().b[n-1].v.toFixed(1)+' volts':'Battery '+n;
 const word=k=>({sunw:S.sun?`Panels making ${(D.cs3?SUN[S.sunlvl][0]:0)+(D.cs2?SUN[S.sunlvl][1]:0)} W`:'Night, no sun',b1:S.b1?'Good':'Dead',b2:S.b2?'Good':'Dead',b3:S.b3?'Good':'Shut off',nav:['Off','Underway','Anchor'][S.nav],motor:S.eng?'Running, charging':S.go==='crank'?'Cranking':S.go==='bad'?'Won’t start':'Stopped',link:D.link?'Joined':'Apart',vm:S.vm?'Held':'Hold',test:S.test?'Held':'Hold',horn:S.horn?'Held':'Hold',m1:mv(1),m2:mv(2),m3:mv(3),plug:S.plug?'Plugged in':'Unplugged',lock1:S.lock1?'Locked':'Armed',lock2:S.lock2?'Locked':'Armed',f1:S.f1?'Up':'Down',f2:S.f2?'Up':'Down',fa:S.fa?'Up':'Down',p1:S.p1?'Run':'Auto',p2:S.p2?'Run':'Auto'})[k]??(on(k)?'On':'Off');
@@ -226,7 +228,7 @@ for(const t of ['pointerdown','pointerup','click','keydown'])addEventListener(t,
 document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();ac?.suspend()}else ac?.resume().catch(()=>{})});
 function paint(){derive();sound();$('#in').classList.toggle('crank',S.go==='crank');
  $$('.go').forEach(e=>{const t=S.eng?'STOP':S.go==='crank'?'STARTING':S.go==='bad'?'NO START':'START';e.classList.toggle('run',S.eng);e.classList.toggle('crank',S.go==='crank');e.classList.toggle('bad',S.go==='bad');e.querySelector('[data-go]').textContent=t;e.setAttribute('aria-label',S.eng?'Stop the motor':'Start the motor')});$('#in').style.setProperty('--ess',S.ess===3?B3:B2);
- $$('[data-on]').forEach(e=>e.classList.toggle('on',!!D[e.dataset.on]));$$('[data-flow]').forEach(e=>e.classList.toggle('flow',!!D[e.dataset.flow]&&!!D[e.dataset.on]));
+ $$('[data-on]').forEach(e=>e.classList.toggle('on',!!D[e.dataset.on]));$$('[data-flow]').forEach(e=>{e.classList.toggle('flow',!!D[e.dataset.flow]&&!!D[e.dataset.on]);e.classList.toggle('rev',!!D.rev[e.dataset.flow])});
  $$('[data-arm]').forEach(e=>e.style.transform=on(e.dataset.arm)?'':'rotate(-28deg)');{const b=stats().b;$$('[data-chg]').forEach(e=>e.setAttribute('display',b[e.dataset.chg-1].chg&&!b[e.dataset.chg-1].crank?'inline':'none'))}$$('[data-st]').forEach(e=>{e.textContent=word(e.dataset.st);e.setAttribute('fill',/Dead|Shut|Locked|Won/.test(e.textContent)?'#ff8d78':INK)});
  $$('[data-ms]').forEach(e=>{const n=e.dataset.ms;e.textContent=D['m'+n]?stats().b[n-1].v.toFixed(1)+' V':'Off'});$$('[data-fuse]').forEach(e=>{const p=!!F[e.dataset.fuse],t=e.querySelector('[data-fl]');e.classList.toggle('pulled',p);t.textContent=p?'Pulled':t.dataset.fl});
  screenDraw();$$('[data-hs]').forEach(e=>{const v=S.house===(e.dataset.hs==='1');e.classList.toggle('sel',v);e.setAttribute('aria-pressed',v);e.style.setProperty('--c',S.house?B3:MUT)});
