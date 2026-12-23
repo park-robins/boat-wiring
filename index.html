@@ -69,15 +69,18 @@ const WATT={star:37,stereo:15,usb:10,deck:12,ttop:12,live:45,wash:80,bow:60,ham:
 function stats(){const sum=o=>Object.entries(o).reduce((a,[k,w])=>a+(D[k]?w:0),0),e=sum(EWATT),l3=sum(WATT)+(S.ess===3?e:0)+(D.pump1?48:0),l2=(S.ess===2?e:0)+(D.pump2?48:0)+(D.alarm?5:0),crank=S.go==='crank',alt=n=>S.eng&&D['alt'+n]?150:0,small=D.cs1&&D.cs2?[3,22]:D.cs1?[25,0]:D.cs2?[0,25]:[0,0],sun=D.cs3?120:0,net=sun+(D.cchg?130:0)-l3;
  const one=(n,name,pct,w,c,on)=>({n,name,pct:on?pct:0,w,c,on,crank:crank&&S.sel===n,v:!on?9.8:crank&&S.sel===n?10.9:w>=100&&n<3?14.2:w>0?(n<3?13.4:13.5):n===3?13.2:w<-4?12.4:12.7});
  const b=[one(1,'1 Start',96,alt(1)+small[0],B1,S.b1),one(2,'2 Essentials',88,alt(2)+small[1]-l2,B2,S.b2),one(3,'3 House',82,net,B3,S.b3)];
- return{b,sun,net,hrs:net<0?Math.round((82-20)/100*2560/-net):0}}
-/* one battery on the screen: gauge, percent, charge or drain, volts. tone = one colour for the night page */
-const cell=(x,b,tone,dim)=>{const c=tone||b.c,h=Math.round(64*b.pct/100),bad=tone||'#ff8d78',up=b.on&&b.w>0&&!b.crank;
- return T(x,33,b.name,16,dim,'middle')+`<rect x="${x-11}" y="41" width="22" height="7" rx="2" fill="${b.on?c:bad}"/><rect x="${x-37}" y="47" width="74" height="70" rx="8" fill="none" stroke="${b.on?c:bad}" stroke-width="2.5"/><rect class="${up?'fill':''}" x="${x-34}" y="${114-h}" width="68" height="${h}" rx="5" fill="${c}" opacity="${tone?.28:.38}"/>`
- +T(x,91,b.on?b.pct+'%':'Dead',b.on?26:22,tone||(b.on?INK:bad),'middle')
- +(up?`<path d="M${x-35} 125l-11 14h8l-4 11 14-16h-8l5-9z" fill="${tone||PV}"/>`:'')+T(up?x+8:x,144,!b.on?'':b.crank?'Starting':b.w===0?'Resting':(b.w>0?'+':'−')+Math.abs(b.w)+' W',19,tone||(up?PV:b.w<0?INK:MUT),'middle')+T(x,168,b.v.toFixed(1)+' V',18,tone||(b.v<11?bad:dim),'middle')};
+ return{b,sun,net,use:l3,hrs:net<0?Math.round((82-20)/100*2560/-net):0}}
+/* the screen is four tiles. tone = one dim colour for the night page */
+const tile=(i,name,body,tone,dim)=>`<g transform="translate(${16+i%2*147} ${16+(i>1)*113})"><rect width="141" height="107" rx="11" fill="${tone?'#160806':'#121d23'}"/>${T(12,24,name,15,dim)}${body}</g>`;
+const bar=(pct,c)=>`<rect x="12" y="88" width="117" height="6" rx="3" fill="${c}" opacity=".22"/><rect x="12" y="88" width="${1.17*pct}" height="6" rx="3" fill="${c}"/>`;
+const big=(n,unit,c,dim)=>`<text x="11" y="70" font-size="37" fill="${c}">${n}<tspan font-size="16" dx="2" fill="${dim}">${unit}</tspan></text>`;
+const cell=(b,tone,dim)=>{const up=b.on&&b.w>0&&!b.crank,bad=tone||'#ff8d78';
+ return tile(b.n-1,b.name,(up?`<path d="M124 11l-9 11h6l-3 9 11-13h-6l4-7z" fill="${tone||PV}"/>`:'')+(b.on?big(b.pct,'%',tone||INK,dim):T(11,69,'Dead',30,bad))
+ +T(129,53,!b.on?'':b.crank?'Starting':b.w===0?'Resting':(b.w>0?'+':'−')+Math.abs(b.w)+' W',15,tone||(up?PV:b.w<0?INK:dim),'end')+T(129,73,b.v.toFixed(1)+' V',15,tone||(b.v<11?bad:dim),'end')+bar(b.pct,tone||b.c),tone,dim)};
 function screenDraw(){let g='',hint='';const q=stats(),pg=S.page,lit=D.screen&&(pg!=='night'||S.wake),n=pg==='night',R='#c24a31',c=n?R:INK,m=n?'#94392a':MUT;
- const batts=()=>cell(58,q.b[0],n?R:'',m)+cell(160,q.b[1],n?R:'',m)+cell(262,q.b[2],n?R:'',m)+`<path d="M22 189H298" stroke="${m}" opacity=".5"/>`+T(160,221,q.net<0?`Battery 3: ${q.hrs>99?'99+':q.hrs} hours left`:q.net>0?'Battery 3 is charging':'Battery 3 is resting',20,c,'middle');
- if(lit){if(pg==='engine')g=T(22,36,'Engine',18,MUT)+T(22,98,S.eng?'3,400':'0',58,S.eng?INK:MUT)+T(22,124,'RPM',17,MUT)+T(298,98,S.eng?'22':'0',44,S.eng?INK:MUT,'end')+T(298,124,'mph',17,MUT,'end')+T(22,190,'Fuel 68%',19)+`<rect x="22" y="204" width="276" height="12" rx="6" fill="#14262f"/><rect x="22" y="204" width="188" height="12" rx="6" fill="${B3}"/>`+T(298,190,S.eng?'Running':'Motor off',19,S.eng?B3:MUT,'end');
+ const pair2=(y,a,b,col)=>T(12,y,a,15,m)+T(129,y,b,15,col,'end');
+ const batts=()=>q.b.map(b=>cell(b,n?R:'',m)).join('')+tile(3,q.net<0?'House lasts':'House is',(q.net<0?big(q.hrs>99?'99+':q.hrs,'hours',c,m):T(11,54,q.net>0?'Charging':'Resting',25,n?R:q.net>0?PV:INK)).replace('y="70" font-size="37"','y="56" font-size="34"')+pair2(79,'Solar in',q.sun+' W',n?R:q.sun?PV:MUT)+pair2(97,'Using',q.use+' W',c),n?R:'',m);
+ if(lit){if(pg==='engine'){const e=S.eng,k=e?INK:MUT;g=tile(0,'RPM',big(e?'3,400':'0','',k,m)+bar(e?57:0,B1),'',m)+tile(1,'Speed',big(e?22:0,'mph',k,m)+bar(e?44:0,B3),'',m)+tile(2,'Fuel',big(68,'%',INK,m)+bar(68,B2),'',m)+tile(3,'Engine temp',big(e?150:'––',e?'°F':'',k,m)+bar(e?60:0,'#ff9f7a'),'',m)}
   else g=batts()}
  hint=!D.screen?(S.house?'No power':'Off with HOUSE'):n?(S.wake?'Night page':'Dark. Tap to wake'):pg==='engine'?'Engine page':'Batteries page';
  $$('[data-scr]').forEach(e=>e.innerHTML=g);$$('[data-ph]').forEach(e=>e.textContent=hint)}
