@@ -8,7 +8,7 @@ button:hover{border-color:currentColor}button:disabled{opacity:.35;cursor:defaul
 #wrap{position:relative}#v{border-radius:14px;background:#0a1c25}.w.thin{stroke-width:3}.w.rt{stroke-width:4;opacity:.28}.w.rt.on{opacity:.95}#in{position:relative}svg{display:block;width:100%}
 svg text{font-weight:600;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
 .w{fill:none;stroke:var(--c);stroke-width:5;opacity:.2;stroke-linejoin:round}.w.on{opacity:.95}.w.mech{opacity:.55}.w.mech.on{opacity:1}.w.ctl{stroke-width:3;stroke-dasharray:3 7;stroke-linecap:round}
-.w.flow{stroke-dasharray:14 8;animation:f .7s linear infinite}.w.flow.rev{animation-direction:reverse}.w.flow.both{animation-name:fb;animation-duration:2.4s}@keyframes f{to{stroke-dashoffset:-22}}@keyframes fb{0%{stroke-dashoffset:0;animation-timing-function:ease-in-out}62%{stroke-dashoffset:-66;animation-timing-function:ease-in-out}to{stroke-dashoffset:-22}}
+.w.flow{stroke-dasharray:14 8;animation:f .7s linear infinite}.w.flow.rev{animation-direction:reverse}@keyframes f{to{stroke-dashoffset:-22}}
 .bus{fill:var(--c);opacity:.25}.bus.on{opacity:1}.lamp{fill:#3c4c56}.lamp.on{fill:var(--c);filter:drop-shadow(0 0 5px var(--c))}
 .hit{cursor:pointer;outline:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.hit:hover{filter:brightness(1.25)}.hit:focus-visible .bx{stroke:#fff;stroke-width:4}
 .arm{transition:transform .18s;transform-box:view-box}.pulled .bx{stroke:#ff8d78;stroke-dasharray:6 5}.pulled .el{opacity:0}.pulled text{fill:#ff8d78}
@@ -201,7 +201,7 @@ let bigV=false;try{bigV=localStorage.boatView==='big'}catch{}
 const small_=()=>innerWidth<700||innerHeight<500&&matchMedia('(pointer:coarse)').matches,layout=()=>small_()?bigV?'phone':innerWidth>innerHeight*1.15?'mapwide':'map':innerWidth*bz()>=1080?'wide':'tall';let mode='';
 let wide=false;
 /* on a wide screen the notes sit in the empty space, so the page needs no footer */
-const KEY=(x=>T(x,818,'How to read this',Z1)+`<path d="M${x} 844h44" stroke="${B3}" stroke-width="5"/><path d="M${x} 876h44" stroke="${RET}" stroke-width="8"/>`+T(x+58,851,'Colored: positive (red) wire',Z2,MUT)+T(x+58,883,'Gray: negative (black) wire',Z2,MUT)+['Moving dashes: power flowing','Back and forth: in and out at once','Wire and fuse sizes: not done yet','Fuse blocks at the helm must','be ignition-protected.'].map((t,i)=>T(x,916+i*26+(i>1)*6+(i>2)*6,t,Z2,MUT)).join(''))(1376);
+const KEY=(x=>T(x,818,'How to read this',Z1)+`<path d="M${x} 844h44" stroke="${B3}" stroke-width="5"/><path d="M${x} 876h44" stroke="${RET}" stroke-width="8"/>`+T(x+58,851,'Colored: positive (red) wire',Z2,MUT)+T(x+58,883,'Gray: negative (black) wire',Z2,MUT)+['Moving dashes: power flowing','Wire and fuse sizes for this','version are not done yet.','Fuse blocks at the helm must','be ignition-protected.'].map((t,i)=>T(x,916+i*26+(i>0)*8+(i>2)*8,t,Z2,MUT)).join(''))(1376);
 /* a small tappable label sitting on a black wire: tap to break it */
 const wireChip=(x,y,k,w=212,z=18)=>G(`data-act="${k}"`,k==='gN'?'NAV/Safety black wire':'House black wire',`<rect class="bx" x="${x-w/2}" y="${y-z*.78}" width="${w}" height="${z*1.56}" rx="${z*.78}" fill="#14262f" style="stroke:${RET}" stroke-width="2"/>`+T(x,y+z*.34,'',z,INK,'middle',`data-st="${k}"`));
 const helmFuse=(at,y,id,l,c)=>{const x=X.sf;X.sf=at;const o=fuse('sf',y,id,l,c);X.sf=x;return o};
@@ -306,10 +306,6 @@ function derive(){const d={},s=S,ok=f=>!F[f];
  /* which way power moves: rev = into the battery */const q=stats(),cr=s.go==='crank'&&d.start,c1=cr&&(TWO?d.p1:s.sel===1),c2=cr&&s.sel===2&&(TWO?d.p2:true),own=d.pump1||d.cs3||d.cchg;
  if(TWO){d.f1=c1||q.x1!==0;d.f2=c2||q.x2!==0;d.f1any=c1||d.m1||d.cs2||d.alarm||d.pump2||d.f1||d.e3;d.main=c2||own||d.f2;d.rev={f1:!c1&&q.x1>0,f2:!c2&&q.x2>0,f1any:!c1&&q.in1>0,main:!c2&&q.thru>0}}
  else{d.f1any=c1||d.m1||d.alt1||d.dc;d.mf1=c1||d.alt1;d.mf2=c2||d.alt2;d.f2any=c2||d.m2||d.alt2||d.n2||d.alarm||d.pump2||d.cs2;d.main=own||d.feed3||d.dc;d.mk=d.feed3||d.dc;d.ma=d.pump1||d.cs3||d.cchg;const ma=q.sun+q.cord-(d.pump1?48:0);d.rev={ma:ma>0,mk:q.thru-ma>0,mf1:!c1,mf2:!c2,f1any:!c1&&q.in1>0,f2any:!c2&&q.in2>0,main:q.thru>0,link:cr?s.sel===1:!d.alt1}}
- /* a battery being charged and used at the same time: its wire rocks back and forth, drifting the way that is winning */
- if(cr)d.both={};
- else if(TWO){const ex=s.sel===2&&s.eng&&d.e2,x1=ex&&d.p1,x2=ex&&d.p2;d.both={f1:x1,f2:x2,f1any:!!((d.cs2||q.x1>0||x1)&&(d.alarm||d.pump2||d.e3||q.x1<0||x1)),main:!!((d.cs3||d.cchg||q.x2>0||x2)&&(d.pump1||q.x2<0||x2))}}
- else d.both={f1any:!!(d.alt1&&d.dc),f2any:!!((d.cs2||d.alt2)&&(d.n2||d.alarm||d.pump2)),main:!!((d.cs3||d.cchg||d.dc)&&(d.pump1||d.feed3))}
  return d}
 const on=(k)=>({eng:S.eng,nav:S.nav>0,pvAs:S.pvA,pvBs:S.pvB})[k]??S[k];
 const mv=n=>D['m'+n]?stats().b[n-1].v.toFixed(1)+' volts':'Battery '+n;
@@ -331,7 +327,7 @@ for(const t of ['pointerdown','pointerup','click','keydown'])addEventListener(t,
 document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();ac?.suspend()}else ac?.resume().catch(()=>{})});
 function paint(){derive();sound();$('#in').classList.toggle('crank',S.go==='crank');
  $$('.go').forEach(e=>{const t=S.eng?'STOP':S.go==='crank'?'STARTING':S.go==='bad'?'NO START':'START';e.classList.toggle('run',S.eng);e.classList.toggle('crank',S.go==='crank');e.classList.toggle('bad',S.go==='bad');e.querySelector('[data-go]').textContent=t;e.setAttribute('aria-label',S.eng?'Stop the motor':'Start the motor')});
- $('#in').style.setProperty('--ess',S.ess===3?(TWO?B1:B3):TWO&&S.sel===2&&!D.p2&&D.p1?B1:B2);$('#in').style.setProperty('--hs',TWO?(S.sel===2&&!D.p2&&D.p1?B1:B2):S.house===2?B2:B3);$$('[data-on]').forEach(e=>e.classList.toggle('on',!!D[e.dataset.on]));$$('[data-flow]').forEach(e=>{e.classList.toggle('flow',!!D[e.dataset.flow]&&!!D[e.dataset.on]);e.classList.toggle('rev',!!D.rev[e.dataset.flow]);e.classList.toggle('both',!!D.both[e.dataset.flow])});
+ $('#in').style.setProperty('--ess',S.ess===3?(TWO?B1:B3):TWO&&S.sel===2&&!D.p2&&D.p1?B1:B2);$('#in').style.setProperty('--hs',TWO?(S.sel===2&&!D.p2&&D.p1?B1:B2):S.house===2?B2:B3);$$('[data-on]').forEach(e=>e.classList.toggle('on',!!D[e.dataset.on]));$$('[data-flow]').forEach(e=>{e.classList.toggle('flow',!!D[e.dataset.flow]&&!!D[e.dataset.on]);e.classList.toggle('rev',!!D.rev[e.dataset.flow])});
  $$('[data-arm]').forEach(e=>e.style.transform=on(e.dataset.arm)?'':'rotate(-28deg)');{const b=stats().b;$$('[data-chg]').forEach(e=>e.setAttribute('display',b[e.dataset.chg-1].chg&&!b[e.dataset.chg-1].crank?'inline':'none'))}$$('[data-st]').forEach(e=>{e.textContent=word(e.dataset.st);e.setAttribute('fill',/Dead|Shut|Won|broken|Drained|Empty|Shorted|Broken/.test(e.textContent)?'#ff8d78':INK)});
  $$('[data-ms]').forEach(e=>{const n=e.dataset.ms;e.textContent=D['m'+n]?stats().b[n-1].v.toFixed(1)+' V':'Off'});$$('[data-fuse]').forEach(e=>{const p=!!F[e.dataset.fuse],t=e.querySelector('[data-fl]');e.classList.toggle('pulled',p);t.textContent=p?'Pulled':t.dataset.fl});
  screenDraw();verdict();
