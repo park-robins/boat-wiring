@@ -37,6 +37,7 @@ html{background:#071820}.map.solo body{position:relative;height:100dvh;padding:c
 html.map.solo #msg{margin:5px 0 4px}.map #bar{position:absolute;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0;z-index:2}.map #bar .sp{display:none}.map #bar #other,.map #bar [data-big]{grid-column:1/3;padding:2px 0;text-align:center;font-size:12.5px}.map #bar #other{order:-1}.map #bar button,.map #bar a{min-height:33px;line-height:27px}.map #bar [data-mz]{width:auto}
 html.map.fail.solo #msg{min-height:2.6em}
 .phone.solo .hd{display:none}
+.map #bar.zoomed #other,.map #bar.zoomed [data-big]{display:none}.map #bar button:disabled{opacity:1;color:#4d6470}
 </style></head><body><div id="lid"></div>
 <h1 class="hd">Boat wiring: 3 batteries</h1><div id="top"><div id="sc"></div><p id="msg" role="status"></p><div id="vd" hidden></div><div id="zm"><button data-z="-1" aria-label="Make the diagram smaller">−</button><button data-z="1" aria-label="Make the diagram bigger">+</button></div></div>
 <div id="wrap"><div id="in"><svg id="v" viewBox="0 0 1100 1890" role="group" aria-label="Full boat wiring"></svg><div id="tip" hidden></div><div id="toast" role="status" hidden></div></div></div>
@@ -153,7 +154,7 @@ function drawPhone(){let s='',wires='',y=0;const H=44,MB=389;
  else{L(`M54 ${a}H340V${k}`,B1,'b1','mf1');L(`M54 ${b}H305V${k}`,B2,'b2','mf2');knob(90,k,284,'sel','Motor switch','Under stern seat',[['1',1],['OFF',0],['2',2]],INK)}
  L(`M304 ${k+130}V${k+86}`,INK,'start','alt');y=k+152;L(`M222 ${y}H234`,INK,'eng','','ctl');s+=start(90,y,132,44,19);ld(234,y,140,'motor','Yamaha 90','',INK);wires+=post(`M304 ${y+20}V${y+37}H4V${a}H8`,6);helmY=k+43;y+=14}
  if(!TWO)twin('Auto link','Joins 1 and 2 only while one is charging.','r1','Fuse','link','r2','Fuse','Auto link','lk1','lk2',1,2);
- twin('DC-DC charger','Fills the lithium while the motor runs.','d1','In','dc','d3','Out','DC-DC','dk1','dk3',1,N);
+ twin('DC-DC charger','Fills the lithium while the motor runs.','d1','From 1','dc','d3','To '+N,'DC-DC','dk1','dk3',1,N);
  if(TWO){sec('ess','NAV/Safety','Main switch, or straight from battery 1.');const a=y,b=y+52;
   const c=b+52,k=c+34;L(`M374 ${helmY}H383V${a}H240`,HC,'hl','any');L(`M383 ${a}V${b}H354`,HC,'hl','e2');fz(156,a,'fh','House',HC,84);fz(270,b,'fn','NAV',HC,84);
   L(`M156 ${a}H4V${k}`,HC,'house','houseany');navEnd=k;L(`M270 ${b}H255V${k}`,HC,'nin','e2');L(`M54 ${c}H64`,B1,'b1','e3');L(`M148 ${c}H200V${k}`,B1,'bin','e3');chip(8,c,1);fz(64,c,'fb','Backup',B1,84);
@@ -226,7 +227,7 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
  s+=W(`M374 ${sy}H342`,PV,'cs3','cs3')+W(`M230 ${sy}H206`,PV,'cs3','cs3')+fuse('sf',sy,'s3','Solar',B3)+W(`M912 ${sy}H890`,PV,'sun','cs3')+W(`M728 ${sy}H543`,PV,'pvA','cs3')+box('main',sy,'c05','Victron 100/30','Near lithium',PV)+sw('sw',sy,'pvAs','Disconnect',PV)+load(sy,'panA','200 W solar','For lithium',PV)+thin(`M935 ${sy+25}V${sy+33}H540V${sy+25}`,RET,'ret')+stub(`M458 ${sy-24}V${sy-(TWO?33:30)}H${rx}`,'ret');
  if(TWO){
   /* DC-DC charger: battery 1 fills the lithium while the motor runs */
-  s+=W('M118 204V230',B1,'b1','dc')+W('M118 270V297',B1,'dk1','dc')+W('M118 343V367',B3,'dk3','dc')+W('M118 407V428',B3,'b2','dc')+small(250,'d1','In',B1)+small(387,'d3','Out',B3)+mid(320,'dc','DC-DC');
+  s+=W('M118 204V230',B1,'b1','dc')+W('M118 270V297',B1,'dk1','dc')+W('M118 343V367',B3,'dk3','dc')+W('M118 407V428',B3,'b2','dc')+small(250,'d1','From 1',B1)+small(387,'d3','To 2',B3)+mid(320,'dc','DC-DC');
   s+=bus(X.bus,80,602,B1,'b1')+W('M206 170H230',B1,'b1','f1')+W('M342 170H358V200H374',B1,'p1','f1')+W('M206 664H230',B3,'bm','f2')+W('M342 664H356V262H374',B3,'p2','f2')+onoff(170,'k1','#1',B1)+onoff(664,'k2','#2',B3);
   s+=seg3(231,'sel','Main switch','Under stern seat',[['ON',1,6,36,18],['OFF',0,45,41,18],['COMBINE',2,89,75,14.5]],INK);
   s+=W('M102 524V553',B3,'b2','main')+W('M185 574H192V680H206',B3,'fz','main')+bus(X.bus,664,860,B3,'bm')+classT(574)+stub('M32 634V524','ret')+shunt(659)+solo(756);
@@ -244,7 +245,7 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
   s+=seg3(231,'sel','Motor','Under stern seat',[['1',1,6,48,20],['OFF',0,58,52,18],['2',2,114,48,20]],INK)+meter(390,2,B2);
   s+=W('M185 632H192V760H185',B3,'b3','main')+W('M118 781V812H206',B3,'fz','main')+stub('M32 662V648','ret')+shunt(687)+classT(760)+solo(860);
   /* DC-DC charger: battery 1 fills the lithium while the motor runs */
-  s+=W('M206 140H230',B1,'b1','dc')+W(`M342 140H356V${wide?1056:1021}H118V1009`,B1,'dk1','dc')+W('M118 961V951',B3,'dk3','dc')+W('M170 930H206',B3,'bm','dc')+fuse('sf',140,'d1','DC-DC',B1)+small(930,'d3','Out',B3)+mid(985,'dc','DC-DC')+stub('M52 985H-14','ret');
+  s+=W('M206 140H230',B1,'b1','dc')+W(`M342 140H356V${wide?1056:1021}H118V1009`,B1,'dk1','dc')+W('M118 961V951',B3,'dk3','dc')+W('M170 930H206',B3,'bm','dc')+fuse('sf',140,'d1','DC-DC',B1)+small(930,'d3','To 3',B3)+mid(985,'dc','DC-DC')+stub('M52 985H-14','ret');
   s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 NAV/Safety','Lead, 12 V',B2)+bat(600,'b3','#3 House','Lithium, 200 Ah',B3);
   s+=W('M206 892H230',B3,'cchg','cchg')+W('M374 892H342',B3,'cchg','cchg')+W('M728 892H543',B3,'plug','cchg')+stub(`M458 917V925H${rx}`,'ret')+fuse('sf',892,'chg','Charger',B3)+box('main',892,'chg','Charger','Lithium only',B3)+(WD.sw=186,sw('sw',892,'plug','House outlet',B3));WD.sw=162;
   /* two feeds run to the helm: battery 2 to NAV/Safety, the lithium to HOUSE. A short jumper at the helm gives NAV/Safety its #3 choice. */
@@ -504,8 +505,9 @@ function view(){if(!/^map/.test(mode))return;const e=$('#v'),cw=e.clientWidth,ch
  vx=fit(vx,VB[0],VB[2],w);vy=fit(vy,VB[1],VB[3],h);e.setAttribute('viewBox',[vx,vy,w,h].map(n=>n.toFixed(2)).join(' '));dock();$('#bar [data-mz="1"]').disabled=vz>=6;$('#bar [data-mz="-1"]').disabled=vz<=1}
 addEventListener('pointerdown',e=>{if(e.isPrimary)moved=false},true);
 /* the buttons sit in the empty corner of the drawing upright, and beside it sideways */
-function dock(){const b=$('#bar'),r=$('#v').getBoundingClientRect(),k=Math.min(r.width/VB[2],r.height/VB[3]),x=r.left+(r.width-VB[2]*k)/2,y=r.top+(r.height-VB[3]*k)/2;
+function dock(){const b=$('#bar');b.classList.toggle('zoomed',vz>1);const r=$('#v').getBoundingClientRect(),k=Math.min(r.width/VB[2],r.height/VB[3]),x=r.left+(r.width-VB[2]*k)/2,y=r.top+(r.height-VB[3]*k)/2;
  if(mode==='mapwide'){b.style.cssText='left:max(8px,calc(env(safe-area-inset-left) - 34px));width:86px;top:'+(r.bottom-b.offsetHeight-6)+'px';return}
+ if(vz>1){b.style.cssText=`left:${r.right-104}px;width:94px;top:${r.bottom-b.offsetHeight-10}px`;return}
  const w=Math.min(116,318*k);b.style.cssText=`left:${x+(180-VB[0])*k-w/2}px;width:${w}px;top:${y+(VB[3]-252)*k-b.offsetHeight/2}px`}
 const redraw=()=>{draw();VB=$('#v').getAttribute('viewBox').split(' ').map(Number);vz=1;vx=VB[0];vy=VB[1];$('#bar').style.cssText='';$('#bar [data-big]').textContent=bigV?'Whole boat':'Big view';view()};
 const zoomAt=(f,x,y)=>{const r=$('#v').getBoundingClientRect(),k=()=>Math.min(r.width/VB[2],r.height/VB[3])*vz,a=k(),px=vx+(x-r.left)/a,py=vy+(y-r.top)/a;vz=Math.min(6,Math.max(1,vz*f));const b=k();vx=px-(x-r.left)/b;vy=py-(y-r.top)/b;view()};
