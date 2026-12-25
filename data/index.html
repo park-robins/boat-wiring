@@ -22,7 +22,7 @@ const DASH=(()=>{
 const P=['Underway','Anchor','Sleep','Trip'],TITLE={Underway:'Underway',Anchor:'At anchor',Sleep:'Sleep',Trip:'Trip and service'};
 /* 25 gal tank. Examples:, 200 Ah lithium, 20% kept in reserve on both. LOW1 and LOW2 are the battery 1 and 2 warnings, in volts */
 const TANK=25,WH=2560,KEEP=20,LOW1=12.4,LOW2=12.2;
-const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,gph:6.5,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:77,solar:0,mot:0,cord:0,v3:13.2,cell:72,air:84,trip:14.2,used:4.2,hrs:212,svc:38};
+const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,gph:6.5,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:77,solar:0,sol2:0,mot:0,cord:0,v3:13.2,cell:72,air:84,trip:14.2,used:4.2,hrs:212,svc:38};
 /* light is the skiff's cream hull over sound water. tint: text in the water. deck: the strip the tabs sit on */
 const LOOK={light:'--bg:#f5efdf;--ink:#0d2a33;--mut:#4a6068;--line:#d5ccb4;--sea:#a5d5d6;--tint:#25484f;--sand:#e0c287;--go:#0b7a50;--goink:#fff;--bar:#0d2a33;--bad:#b3200f;--badbg:#c4290f;--badink:#fff;--warn:#f5b52e;--warnink:#1d1300;--deck:#0d2a33;--off:#b9cbc9;--on:#f5efdf;--onink:#0d2a33;--hull:#f0d49b;--deckw:#fffdf6;--edge:#0d2a33;--canvas:#1c2427;--canvas2:#0d1214;--alu:#74858b;--cowl:#3a444b;--shine:#b9c4c9;--net:#0d2a33;--fr:#c3342b;--fw:#fffdf6;--fb:#26386b;--rope:#8a6a35',dark:'--bg:#0a171c;--ink:#f5efdf;--mut:#9fb3b4;--line:#2b4047;--sea:#114049;--tint:#b5d0cf;--sand:#8a6d39;--go:#37c98b;--goink:#04210f;--bar:#7fd0cf;--bad:#ff8a70;--badbg:#d2391d;--badink:#fff;--warn:#f0ae2a;--warnink:#1d1300;--deck:#050c0f;--off:#8fa5a6;--on:#f5efdf;--onink:#0d2a33;--hull:#f0d9a8;--deckw:#fffdf6;--edge:#07110f;--canvas:#46565d;--canvas2:#2c393f;--alu:#b9c6c9;--cowl:#66757d;--shine:#d5dee0;--net:#b9c6c9;--fr:#d8473c;--fw:#fffdf6;--fb:#4a63a8;--rope:#d6b77c',red:'--bg:#000;--ink:#e0523a;--mut:#a94130;--line:#3d130c;--sea:#260904;--tint:#b84a36;--sand:#4a170e;--go:#e0523a;--goink:#000;--bar:#c8452f;--bad:#ff7a60;--badbg:#ff5a40;--badink:#000;--warn:#4a170e;--warnink:#ff7a60;--deck:#000;--off:#a23a28;--on:#5a1c10;--onink:#ff7a60;--hull:#8f3120;--deckw:#b8442e;--edge:#000;--canvas:#6b2417;--canvas2:#451409;--alu:#a94130;--cowl:#6b2417;--shine:#c8452f;--net:#a94130;--fr:#b8442e;--fw:#e0523a;--fb:#6b2417;--rope:#a94130'};
 const SRC={
@@ -39,7 +39,8 @@ const SRC={
  sea:['Water temperature','From the Garmin’s transducer.','Only if your transducer measures it.'],
  v1:['Battery 1','Voltage only. The screen warns you under 12.4 V, because nothing should be draining this one. While the motor charges it reads about 14 V. The bolt means it is charging.',''],
  v2:['Battery 2','Voltage only. The screen warns you under 12.2 V. It comes from the small solar controller that keeps this battery full. It reads a little low while the radio and lights are using it. The bolt means it is charging.',''],
- sun:['Solar','What the panels are making right now, from the Victron controllers.',''],
+ sun:['Solar','What the two big panels are putting into the lithium right now, from their Victron controller.',''],
+ sun2:['Small panel','What the small panel is putting into its battery right now. It comes from its own Victron controller. The watts drop off when that battery is full, so a low number on a sunny day can be normal.',''],
  q3:['Lithium','From the shunt. The water level guesses the night from what you are using now, with solar fading out by 8 PM. The sand is the last 20%, which we keep. The bolt means something is charging it, even if you are using more than that.','It is a guess, and clouds or a fridge will change it.'],
  air:['Outside temperature','From a small sensor in the shade, wired to our sensor board. The Garmin does not measure air by itself.','One extra cheap sensor.'],
  cell:['Lithium temperature','Lithium must not be charged below freezing.','Needs a temperature sensor on the battery. The battery itself must also block cold charging.'],
@@ -150,14 +151,16 @@ Anchor(d){const has=num(d.q3),cold=num(d.cell)&&d.cell<=32,n=net(d),y=q=>Math.mi
   g+=t(24,219,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,27,a.low?'bad':'ink');
   s=`<path d="M${L}V412H0z" fill="var(--sea)"/><path d="M0 ${Y}q100-7 200 0t200 0 200 0 200 0V412H0z" fill="var(--sand)"/>`+`<path d="M${L}" stroke="var(--${c})" stroke-width="5" fill="none" stroke-linejoin="round"/>`+anchored(32,y(d.q3),bw,346,387,az*.8)+skiff(32,y(d.q3)+1,bw)+t(24,405,'Now',20,'sandink')+k+t(780,405,'7 AM',20,'sandink','end')+(q<Y-8?t(780,+(q-12).toFixed(1),a.e+'%',26,'ink','end',700):'')}
  else g+=t(24,219,d.q3==='No data'?'Check the Victron app':'It is not feeding anything',27);
- const w=v=>num(v)?v:v,T=(id,x,l,v,u,b)=>stat(id,x,190,104,l,w(v),u,38,b);
+ const w=v=>num(v)?v:v,T=(id,x,l,v,u,b)=>stat(id,x,196,104,l,w(v),u,38,b);
  return grp('q3',16,60,392,350,s+g)
  /* its temperature sits by its name. Beside the percent: what it is gaining or losing, and how long that lasts */
  +grp('cell',chg(d,3)?138:100,60,104,30,d.cell==='–'?'':t(chg(d,3)?146:106,84,num(d.cell)?`${d.cell}°F`:'No temp',22,cold?'bad':'mut'))
  +(has?grp('net',250,60,168,134,t(254,84,n>0?'Gaining':n<0?'Draining':'Even',22,'mut')+val(254,142,sg(n),'W',62,n>0?'go':'ink')+t(254,178,lasts(d),22,'mut')):'')
  +stat('v1',420,84,130,'Battery 1',fx(d.v1),'V',46,low(d.v1),0,flag(d,1,502,84))
  +(d.two?'':stat('v2',556,84,124,'Battery 2',fx(d.v2),'V',46,low(d.v2,LOW2),0,flag(d,2,642,84)))+stat('v3',d.two?556:692,84,100,'Lithium',fx(d.v3),'V',46)
- +'<path d="M420 154H780" stroke="var(--line)" stroke-width="2"/>'+(has?T('sun',420,'Solar',d.solar,'W')+T('mot',556,d.cord?'Charger':'Motor',d.cord||d.mot,'W')+T('use',692,'Using',d.out,'W'):'')},
+ /* the small panel, under the battery it feeds */
+ +(num(d.sol2)&&num(d.two?d.v1:d.v2)?grp('sun2',d.two?420:556,133,130,31,t(d.two?420:556,155,`Solar ${d.sol2} W`,22,'mut')):'')
+ +'<path d="M420 169H780" stroke="var(--line)" stroke-width="2"/>'+(has?T('sun',420,'Solar',d.solar,'W')+T('mot',556,d.cord?'Charger':'Motor',d.cord||d.mot,'W')+T('use',692,'Using',d.out,'W'):'')},
 Sleep(d){const w=warns(d);return grp('all',16,50,768,240,t(16,214,clk(d.h).replace(/ .M/,''),216,'ink','start',700)+t(24,264,w.length?w[0][1]:'All good',w.length?30:34,w.length?'bad':'ink'))+sea(296)+'<path d="M0 408q100-6 200-1t200-2 200 1 200-2V412H0z" fill="var(--sand)"/>'+anchored(500,296,206,756,406,.880)+skiff(500,296,206)
  +stat('q3',24,342,250,'Lithium',d.q3,'%',58,num(d.q3)&&d.q3<=KEEP,1,flag(d,3,98,342)+(num(d.q3)?val(156,394,sg(net(d)),'W',34,'ink','tint'):''))+stat('v1',290,342,220,'Battery 1',fx(d.v1),'V',58,low(d.v1),1,flag(d,1,378,342))
  +(d.two?stat('cell',556,342,220,'Lithium temp',d.cell,'°F',58,num(d.cell)&&d.cell<=32,1):stat('v2',556,342,220,'Battery 2',fx(d.v2),'V',58,low(d.v2,LOW2),1,flag(d,2,644,342)))},
@@ -196,7 +199,7 @@ function flow(){const u=k=>!U[k],skip=!!U.skip,f={skip,not:!skip};
 function data(){const f=flow(),b=f.board,x=(ok,v)=>ok?v:f.skip?'–':NO,pv=v=>st.garOff&&!f.skip?'Off':x(f.garmin,v),eoff=!st.eng&&f.nc&&!U.gw&&!U.hub&&!U.motor;
  return{...DASH.base,h:st.eng?14.55:21.5,run:st.eng,spd:pv(st.eng?22:0),rpm:eoff?'Off':x(f.motor,3400),eng:eoff?'Off':x(f.motor,150),gph:f.motor?6.5:eoff?0:f.skip?'–':NO,mpg:f.motor||eoff?3.4:f.skip?'–':NO,used:f.motor||eoff?4.2:f.skip?'–':NO,hrs:f.motor||eoff?212:f.skip?'–':NO,svc:f.motor||eoff?38:f.skip?'–':NO,
   depth:st.garOff&&!f.skip?'Off':x(f.garmin,6.4),sea:st.garOff&&!f.skip?'Off':x(f.garmin,81),fuel:b&&f.fuel?68:NO,trip:f.garmin||st.garOff&&!f.skip?14.2:f.skip?'–':NO,
-  q3:f.shunt?82:NO,v3:f.shunt?st.eng?13.4:13.2:NO,net:st.eng?273:-77,mot:st.eng?200:0,v1:f.v1?st.eng?14.2:12.7:NO,v2:f.c75?st.eng?14.2:12.6:NO,solar:f.c100?st.eng?150:0:NO,cell:b&&f.temp?72:NO,air:b&&f.air?st.eng?84:74:NO}}
+  q3:f.shunt?82:NO,v3:f.shunt?st.eng?13.4:13.2:NO,net:st.eng?273:-77,mot:st.eng?200:0,v1:f.v1?st.eng?14.2:12.7:NO,v2:f.c75?st.eng?14.2:12.6:NO,solar:f.c100?st.eng?150:0:NO,sol2:f.c75?st.eng?38:0:NO,cell:b&&f.temp?72:NO,air:b&&f.air?st.eng?84:74:NO}}
 /* ---------- drawing ---------- */
 const T=(x,y,s,z=13,c=INK,a='start')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${c}" text-anchor="${a}">${s}</text>`;
 const box=(k,x,y,w,a,b,c,h=38,z=13.5)=>`<g class="h" tabindex="0" role="button" data-t="${k}" aria-label="${a}"><rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#14262f" style="stroke:${c}" stroke-width="1.8"/>${T(x+8,y+(b?h/2-2.5:h/2+4.5),a,z)}${b?T(x+8,y+h/2+12,b,11.5,MUT):''}</g>`;
@@ -224,7 +227,7 @@ function draw(){const n='<g data-net>',e='</g>';$('#v').innerHTML=
  +tag('hdmi',22,163,56,'HDMI',USB)+tag('touch',84,163,56,'Touch',USB)
  +box('comp',6,198,172,'Dash computer','Sealed, under the dash',INK,42,15)+n+box('garmin',188,198,102,'Garmin','NAV fuse 4',NAV,42)+tag('npow',300,226,80,'Net power',RED)+tag('drop',74,250,52,'Plug',NET)+T(388,318,'NMEA 2000',12,NET,'end')+e
  +tag('bt',4,310,76,'Bluetooth',BT)
- +box('c100',16,338,102,'Victron 100/30','Solar watts',BT,38,12.8)+box('shunt',16,388,102,'Shunt','Lithium % and W',BT)+box('vwire',16,442,102,'Thin wire','Volts, fused',ONE)+box('c75',16,496,102,'Victron 75/10','Battery 2 volts',BT,38,12.8)
+ +box('c100',16,338,102,'Victron 100/30','Solar watts',BT,38,12.8)+box('shunt',16,388,102,'Shunt','Lithium % and W',BT)+box('vwire',16,442,102,'Thin wire','Volts, fused',ONE)+box('c75',16,496,102,'Victron 75/10','Volts and watts',BT,38,12.8)
  +chip(338,88,'#3','House',LI)+chip(442,38,'#1','',ONE)+chip(496,38,'#2','',NAV)
  +n+box('gw',174,330,82,'Gateway','Translates',NET)+box('hub',174,388,82,'Hub','Yamaha',NET)+box('motor',174,446,82,'Yamaha 90','Stern',INK)+e
  +box('board',264,330,126,'Sensor board','Dry box at dash',SIG)
@@ -246,7 +249,7 @@ const PARTS={
  c100:['Victron 100/30','Already in the plan for the 200 W panels. It also sends the solar watts.','No solar watts. The panels still charge.'],
  shunt:['Shunt','Already in the plan. It counts what goes in and out of the lithium, and one spare input reads battery 1’s volts.','No lithium percent and no battery 1 volts.'],
  vwire:['Thin wire to battery 1','One small fused wire from battery 1’s plus post to the shunt. That is how you get its volts with nothing extra to buy.','No battery 1 volts.'],
- c75:['Victron 75/10','Already in the plan for the 50 W panel. It is wired to battery 2, so it knows its volts.','No battery 2 volts.'],
+ c75:['Victron 75/10','Already in the plan for the 50 W panel. It is wired to battery 2, so it knows its volts and what the panel is making.','No battery 2 volts or small panel watts.'],
  gw:['Yamaha gateway','Turns Yamaha’s own signal into the network’s language.','No RPM, engine temperature, fuel burned or range.','We still have to confirm which numbers your motor sends, and how the gateway gets power.'],
  hub:['Yamaha hub','Where the motor’s data cable and the gateway plug together.','No motor numbers.','You may already have one behind your gauges. A photo of the gauges and the wiring behind them will tell us.'],
  motor:['Yamaha 90’s data cable','Runs from the motor up to the dash.','No motor numbers. The motor itself does not care.','Your motor’s exact model decides if this works.'],

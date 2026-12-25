@@ -24,7 +24,7 @@ const DASH=(()=>{
 const P=['Underway','Anchor','Sleep','Trip'],TITLE={Underway:'Underway',Anchor:'At anchor',Sleep:'Sleep',Trip:'Trip and service'};
 /* 25 gal tank. Examples:, 200 Ah lithium, 20% kept in reserve on both. LOW1 and LOW2 are the battery 1 and 2 warnings, in volts */
 const TANK=25,WH=2560,KEEP=20,LOW1=12.4,LOW2=12.2;
-const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,gph:6.5,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:77,solar:0,mot:0,cord:0,v3:13.2,cell:72,air:84,trip:14.2,used:4.2,hrs:212,svc:38};
+const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,gph:6.5,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:77,solar:0,sol2:0,mot:0,cord:0,v3:13.2,cell:72,air:84,trip:14.2,used:4.2,hrs:212,svc:38};
 /* light is the skiff's cream hull over sound water. tint: text in the water. deck: the strip the tabs sit on */
 const LOOK={light:'--bg:#f5efdf;--ink:#0d2a33;--mut:#4a6068;--line:#d5ccb4;--sea:#a5d5d6;--tint:#25484f;--sand:#e0c287;--go:#0b7a50;--goink:#fff;--bar:#0d2a33;--bad:#b3200f;--badbg:#c4290f;--badink:#fff;--warn:#f5b52e;--warnink:#1d1300;--deck:#0d2a33;--off:#b9cbc9;--on:#f5efdf;--onink:#0d2a33;--hull:#f0d49b;--deckw:#fffdf6;--edge:#0d2a33;--canvas:#1c2427;--canvas2:#0d1214;--alu:#74858b;--cowl:#3a444b;--shine:#b9c4c9;--net:#0d2a33;--fr:#c3342b;--fw:#fffdf6;--fb:#26386b;--rope:#8a6a35',dark:'--bg:#0a171c;--ink:#f5efdf;--mut:#9fb3b4;--line:#2b4047;--sea:#114049;--tint:#b5d0cf;--sand:#8a6d39;--go:#37c98b;--goink:#04210f;--bar:#7fd0cf;--bad:#ff8a70;--badbg:#d2391d;--badink:#fff;--warn:#f0ae2a;--warnink:#1d1300;--deck:#050c0f;--off:#8fa5a6;--on:#f5efdf;--onink:#0d2a33;--hull:#f0d9a8;--deckw:#fffdf6;--edge:#07110f;--canvas:#46565d;--canvas2:#2c393f;--alu:#b9c6c9;--cowl:#66757d;--shine:#d5dee0;--net:#b9c6c9;--fr:#d8473c;--fw:#fffdf6;--fb:#4a63a8;--rope:#d6b77c',red:'--bg:#000;--ink:#e0523a;--mut:#a94130;--line:#3d130c;--sea:#260904;--tint:#b84a36;--sand:#4a170e;--go:#e0523a;--goink:#000;--bar:#c8452f;--bad:#ff7a60;--badbg:#ff5a40;--badink:#000;--warn:#4a170e;--warnink:#ff7a60;--deck:#000;--off:#a23a28;--on:#5a1c10;--onink:#ff7a60;--hull:#8f3120;--deckw:#b8442e;--edge:#000;--canvas:#6b2417;--canvas2:#451409;--alu:#a94130;--cowl:#6b2417;--shine:#c8452f;--net:#a94130;--fr:#b8442e;--fw:#e0523a;--fb:#6b2417;--rope:#a94130'};
 const SRC={
@@ -41,7 +41,8 @@ const SRC={
  sea:['Water temperature','From the Garmin’s transducer.','Only if your transducer measures it.'],
  v1:['Battery 1','Voltage only. The screen warns you under 12.4 V, because nothing should be draining this one. While the motor charges it reads about 14 V. The bolt means it is charging.',''],
  v2:['Battery 2','Voltage only. The screen warns you under 12.2 V. It comes from the small solar controller that keeps this battery full. It reads a little low while the radio and lights are using it. The bolt means it is charging.',''],
- sun:['Solar','What the panels are making right now, from the Victron controllers.',''],
+ sun:['Solar','What the two big panels are putting into the lithium right now, from their Victron controller.',''],
+ sun2:['Small panel','What the small panel is putting into its battery right now. It comes from its own Victron controller. The watts drop off when that battery is full, so a low number on a sunny day can be normal.',''],
  q3:['Lithium','From the shunt. The water level guesses the night from what you are using now, with solar fading out by 8 PM. The sand is the last 20%, which we keep. The bolt means something is charging it, even if you are using more than that.','It is a guess, and clouds or a fridge will change it.'],
  air:['Outside temperature','From a small sensor in the shade, wired to our sensor board. The Garmin does not measure air by itself.','One extra cheap sensor.'],
  cell:['Lithium temperature','Lithium must not be charged below freezing.','Needs a temperature sensor on the battery. The battery itself must also block cold charging.'],
@@ -152,14 +153,16 @@ Anchor(d){const has=num(d.q3),cold=num(d.cell)&&d.cell<=32,n=net(d),y=q=>Math.mi
   g+=t(24,219,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,27,a.low?'bad':'ink');
   s=`<path d="M${L}V412H0z" fill="var(--sea)"/><path d="M0 ${Y}q100-7 200 0t200 0 200 0 200 0V412H0z" fill="var(--sand)"/>`+`<path d="M${L}" stroke="var(--${c})" stroke-width="5" fill="none" stroke-linejoin="round"/>`+anchored(32,y(d.q3),bw,346,387,az*.8)+skiff(32,y(d.q3)+1,bw)+t(24,405,'Now',20,'sandink')+k+t(780,405,'7 AM',20,'sandink','end')+(q<Y-8?t(780,+(q-12).toFixed(1),a.e+'%',26,'ink','end',700):'')}
  else g+=t(24,219,d.q3==='No data'?'Check the Victron app':'It is not feeding anything',27);
- const w=v=>num(v)?v:v,T=(id,x,l,v,u,b)=>stat(id,x,190,104,l,w(v),u,38,b);
+ const w=v=>num(v)?v:v,T=(id,x,l,v,u,b)=>stat(id,x,196,104,l,w(v),u,38,b);
  return grp('q3',16,60,392,350,s+g)
  /* its temperature sits by its name. Beside the percent: what it is gaining or losing, and how long that lasts */
  +grp('cell',chg(d,3)?138:100,60,104,30,d.cell==='–'?'':t(chg(d,3)?146:106,84,num(d.cell)?`${d.cell}°F`:'No temp',22,cold?'bad':'mut'))
  +(has?grp('net',250,60,168,134,t(254,84,n>0?'Gaining':n<0?'Draining':'Even',22,'mut')+val(254,142,sg(n),'W',62,n>0?'go':'ink')+t(254,178,lasts(d),22,'mut')):'')
  +stat('v1',420,84,130,'Battery 1',fx(d.v1),'V',46,low(d.v1),0,flag(d,1,502,84))
  +(d.two?'':stat('v2',556,84,124,'Battery 2',fx(d.v2),'V',46,low(d.v2,LOW2),0,flag(d,2,642,84)))+stat('v3',d.two?556:692,84,100,'Lithium',fx(d.v3),'V',46)
- +'<path d="M420 154H780" stroke="var(--line)" stroke-width="2"/>'+(has?T('sun',420,'Solar',d.solar,'W')+T('mot',556,d.cord?'Charger':'Motor',d.cord||d.mot,'W')+T('use',692,'Using',d.out,'W'):'')},
+ /* the small panel, under the battery it feeds */
+ +(num(d.sol2)&&num(d.two?d.v1:d.v2)?grp('sun2',d.two?420:556,133,130,31,t(d.two?420:556,155,`Solar ${d.sol2} W`,22,'mut')):'')
+ +'<path d="M420 169H780" stroke="var(--line)" stroke-width="2"/>'+(has?T('sun',420,'Solar',d.solar,'W')+T('mot',556,d.cord?'Charger':'Motor',d.cord||d.mot,'W')+T('use',692,'Using',d.out,'W'):'')},
 Sleep(d){const w=warns(d);return grp('all',16,50,768,240,t(16,214,clk(d.h).replace(/ .M/,''),216,'ink','start',700)+t(24,264,w.length?w[0][1]:'All good',w.length?30:34,w.length?'bad':'ink'))+sea(296)+'<path d="M0 408q100-6 200-1t200-2 200 1 200-2V412H0z" fill="var(--sand)"/>'+anchored(500,296,206,756,406,.880)+skiff(500,296,206)
  +stat('q3',24,342,250,'Lithium',d.q3,'%',58,num(d.q3)&&d.q3<=KEEP,1,flag(d,3,98,342)+(num(d.q3)?val(156,394,sg(net(d)),'W',34,'ink','tint'):''))+stat('v1',290,342,220,'Battery 1',fx(d.v1),'V',58,low(d.v1),1,flag(d,1,378,342))
  +(d.two?stat('cell',556,342,220,'Lithium temp',d.cell,'°F',58,num(d.cell)&&d.cell<=32,1):stat('v2',556,342,220,'Battery 2',fx(d.v2),'V',58,low(d.v2,LOW2),1,flag(d,2,644,342)))},
@@ -188,7 +191,7 @@ const $=q=>document.querySelector(q),NO='No data';
 const WHAT={Normal:{},'Low fuel':{fuel:24,go:'Underway'},'Engine hot':{eng:212,go:'Underway'},'Shallow':{depth:1.8,spd:6,rpm:1400,gph:1.8,go:'Underway'},'Low lithium':{q3:34,go:'Anchor'},'Low start battery':{v1:12.3,go:'Anchor'},'Low battery 2':{v2:12.1,go:'Anchor'},'Cold lithium':{cell:30,solar:0,go:'Anchor'},
  'Motor data lost':{rpm:NO,eng:NO,mpg:NO,gph:NO,used:NO,hrs:NO,svc:NO,go:'Underway'},'Battery data lost':{q3:NO,v3:NO,v1:NO,v2:NO,go:'Anchor'}};
 let pg='Underway',look='Day',alt=false,wh='Normal',wake=1,wt=0;
-const data=()=>{const day=pg==='Underway'||pg==='Trip',nt=look==='Night';return{...DASH.base,h:pg==='Sleep'?2.2:nt?21.5:14.55,solar:nt||pg==='Sleep'?0:150,air:nt||pg==='Sleep'?74:84,run:day,mot:day?200:0,v3:day||nt===false&&pg!=='Sleep'?13.4:13.2,v1:day?14.1:nt||pg==='Sleep'?12.7:13.4,v2:day?14.1:nt||pg==='Sleep'?12.6:13.4,...WHAT[wh]}};
+const data=()=>{const day=pg==='Underway'||pg==='Trip',nt=look==='Night';return{...DASH.base,h:pg==='Sleep'?2.2:nt?21.5:14.55,solar:nt||pg==='Sleep'?0:150,sol2:nt||pg==='Sleep'?0:38,air:nt||pg==='Sleep'?74:84,run:day,mot:day?200:0,v3:day||nt===false&&pg!=='Sleep'?13.4:13.2,v1:day?14.1:nt||pg==='Sleep'?12.7:13.4,v2:day?14.1:nt||pg==='Sleep'?12.6:13.4,...WHAT[wh]}};
 function paint(){const n=pg==='Sleep';$('#fit').innerHTML=DASH.svg(data(),pg,{sun:look==='Day',alt,black:n&&!wake});
  $('#sc').innerHTML=Object.keys(WHAT).map(k=>`<button data-w="${k}" aria-pressed="${k===wh}">${k}</button>`).join('');$('#lk').innerHTML=['Day','Night'].map(k=>`<button data-l="${k}" aria-pressed="${k===look}">${k==='Day'?k:'After sunset'}</button>`).join('')}
 const hint=()=>{$('#info').innerHTML=pg==='Sleep'?'<b>Sleep</b>One quick look if you get up at night. It goes dark after 10 seconds. Tap it to wake it.':'<b>Tap a number</b>You will see where it comes from, and what we still have to confirm.'};
