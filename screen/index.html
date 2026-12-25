@@ -26,7 +26,7 @@ const P=['Underway','Anchor','Sleep','Trip'],TITLE={Underway:'Underway',Anchor:'
 const TANK=24,WH=2560,KEEP=20,LOW1=12.4,LOW2=12.2;
 const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:77,solar:0,cord:0,cell:72,air:84,trip:14.2,used:4.2,hrs:212,svc:38};
 /* light is the skiff's cream hull over sound water. tint: text in the water. deck: the strip the tabs sit on */
-const LOOK={light:'--bg:#f5efdf;--ink:#0d2a33;--mut:#4a6068;--line:#d5ccb4;--sea:#a5d5d6;--tint:#25484f;--sand:#e0c287;--go:#0b7a50;--goink:#fff;--bar:#0d2a33;--bad:#b3200f;--badbg:#c4290f;--badink:#fff;--warn:#f5b52e;--warnink:#1d1300;--deck:#0d2a33;--off:#b9cbc9;--on:#f5efdf;--onink:#0d2a33;--hull:#fffaf0;--trim:#0d2a33;--top:#2f6f77',dark:'--bg:#0a171c;--ink:#f5efdf;--mut:#9fb3b4;--line:#2b4047;--sea:#114049;--tint:#b5d0cf;--sand:#8a6d39;--go:#37c98b;--goink:#04210f;--bar:#7fd0cf;--bad:#ff8a70;--badbg:#d2391d;--badink:#fff;--warn:#f0ae2a;--warnink:#1d1300;--deck:#050c0f;--off:#8fa5a6;--on:#f5efdf;--onink:#0d2a33;--hull:#f0e6cd;--trim:#0a171c;--top:#4d9a9f',red:'--bg:#000;--ink:#e0523a;--mut:#a94130;--line:#3d130c;--sea:#260904;--tint:#b84a36;--sand:#4a170e;--go:#e0523a;--goink:#000;--bar:#c8452f;--bad:#ff7a60;--badbg:#ff5a40;--badink:#000;--warn:#4a170e;--warnink:#ff7a60;--deck:#000;--off:#a23a28;--on:#5a1c10;--onink:#ff7a60;--hull:#8f3120;--trim:#000;--top:#6b2417'};
+const LOOK={light:'--bg:#f5efdf;--ink:#0d2a33;--mut:#4a6068;--line:#d5ccb4;--sea:#a5d5d6;--tint:#25484f;--sand:#e0c287;--go:#0b7a50;--goink:#fff;--bar:#0d2a33;--bad:#b3200f;--badbg:#c4290f;--badink:#fff;--warn:#f5b52e;--warnink:#1d1300;--deck:#0d2a33;--off:#b9cbc9;--on:#f5efdf;--onink:#0d2a33;--hull:#f0d49b;--deckw:#fffdf6;--edge:#0d2a33;--canvas:#1c2427;--canvas2:#0d1214;--alu:#74858b;--cowl:#3a444b;--shine:#b9c4c9;--net:#0d2a33;--fr:#c3342b;--fw:#fffdf6;--fb:#26386b;--rope:#8a6a35',dark:'--bg:#0a171c;--ink:#f5efdf;--mut:#9fb3b4;--line:#2b4047;--sea:#114049;--tint:#b5d0cf;--sand:#8a6d39;--go:#37c98b;--goink:#04210f;--bar:#7fd0cf;--bad:#ff8a70;--badbg:#d2391d;--badink:#fff;--warn:#f0ae2a;--warnink:#1d1300;--deck:#050c0f;--off:#8fa5a6;--on:#f5efdf;--onink:#0d2a33;--hull:#f0d9a8;--deckw:#fffdf6;--edge:#07110f;--canvas:#46565d;--canvas2:#2c393f;--alu:#b9c6c9;--cowl:#66757d;--shine:#d5dee0;--net:#b9c6c9;--fr:#d8473c;--fw:#fffdf6;--fb:#4a63a8;--rope:#d6b77c',red:'--bg:#000;--ink:#e0523a;--mut:#a94130;--line:#3d130c;--sea:#260904;--tint:#b84a36;--sand:#4a170e;--go:#e0523a;--goink:#000;--bar:#c8452f;--bad:#ff7a60;--badbg:#ff5a40;--badink:#000;--warn:#4a170e;--warnink:#ff7a60;--deck:#000;--off:#a23a28;--on:#5a1c10;--onink:#ff7a60;--hull:#8f3120;--deckw:#b8442e;--edge:#000;--canvas:#6b2417;--canvas2:#451409;--alu:#a94130;--cowl:#6b2417;--shine:#c8452f;--net:#a94130;--fr:#b8442e;--fw:#e0523a;--fb:#6b2417;--rope:#a94130'};
 const SRC={
  spd:['Speed','From the Garmin’s GPS, over the network. It goes away when the Garmin is off.','Needs a Garmin with the network port. Send me the model.'],
  rpm:['RPM','From the motor, through the Yamaha gateway.','Needs your exact motor model checked.'],
@@ -73,8 +73,32 @@ const stat=(k,x,y,w,l,v,u,z,bad,sea,e='')=>grp(k,x,y-22,w,z+34,t(x,y,l,22,sea?'t
 const segs=(x,y,n,w,h,p,c,keep=0)=>Array.from({length:n},(q,i)=>{const on=p*n>i+.01,a=x+i*(w+5);return `<path d="M${a+6} ${y}h${w}l-6 ${h}h${-w}z" fill="var(--${on?i<keep?'sand':c:'line'})"/>`}).join('');
 /* the top of the water, and everything under it down to the tabs */
 const sea=(y,b=412)=>`<path d="M0 ${y}${'q25-5 50 0t50 0'.repeat(8)}V${b}H0z" fill="var(--sea)"/>`;
-/* the skiff, bow to the right. x, y: her stern at the waterline */
-const skiff=(x,y,z=1)=>`<g transform="translate(${x} ${y}) scale(${z})"><path d="M93-30L87-84M121-30L128-84M140-30L133-84" stroke="var(--ink)" stroke-width="3.500" fill="none"/><path d="M66-84Q104-96 150-84V-79H66z" fill="var(--top)"/><path d="M96-29V-52L103-57H118L124-29z" fill="var(--hull)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M-3-24V14L-12 20V-24z" fill="var(--ink)"/><path d="M-20-26Q-22-50-8-51H2Q7-50 6-26z" fill="var(--ink)"/><path d="M4-28H172Q196-29 214-37Q204-6 180 8H8Q4 8 4 4z" fill="var(--hull)" stroke="var(--ink)" stroke-width="3.500" stroke-linejoin="round"/><path d="M6-17H190Q200-20 207-25" stroke="var(--top)" stroke-width="5" fill="none"/></g>`;
+/* your skiff, traced from a photo of her: x is the stern, y the waterline, w how long to draw her */
+const skiff=(x,y,w)=>{const p=(d,f,e='')=>`<path d="${d}" fill="var(--${f})" ${e}/>`,l=(d,c,z,e='')=>`<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${z}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`,o='stroke="var(--edge)" stroke-width="9" stroke-linejoin="round"',wd=(X,Y,q)=>`<text x="${X}" y="${Y}" font-size="38" fill="var(--edge)" style="font-family:${FONT};font-weight:700;font-style:italic">${q}</text>`;
+ return `<g data-skiff transform="translate(${x} ${y}) scale(${(w/1676).toFixed(4)}) translate(-36 -905)">`
+ /* flag on the back corner of the top */
+ +l('M290 412L196 112','alu',10)+p('M201 128L236 158 266 232 226 246z','fb')+p('M226 246L266 232 302 330 322 388 262 390 246 330z','fr')+l('M240 250L276 384M256 243L300 382','fw',9)
+ /* the Yamaha */
+ +p('M52 760H104L100 925 128 932V946H94L86 1004H66L64 946 44 940 60 922z','cowl',o)+p('M86 795Q74 690 95 658 130 612 182 616 238 624 245 690 247 745 208 782L196 800z','cowl',o)+l('M106 664Q160 690 188 756M128 648Q178 668 206 722','shine',9)
+ /* helm seat, cooler, console, windscreen, net */
+ +l('M372 742L400 760M470 742L440 760','alu',12)+p('M346 668L362 656H474L484 668 476 742H372z','deckw',o)+p('M384 752H470V806H384z','deckw',o)
+ +p('M566 806V712L598 660H664L704 716V806z','deckw',o)+p('M598 660L614 584H648L668 660z','sea','opacity=".75" stroke="var(--alu)" stroke-width="8"')+p('M704 806V730H786L800 806z','deckw',o)+l('M560 704H596M572 690V716','edge',11)
+ +l('M752 702L738 800','alu',10)+`<ellipse cx="764" cy="645" rx="42" ry="58" fill="var(--net)" fill-opacity=".28" stroke="var(--net)" stroke-width="9"/>`+p('M728 672Q764 650 800 672 790 703 764 703 738 703 728 672z','net','opacity=".7"')
+ /* T-top: legs, box, soft bag, canvas */
+ +l('M522 400V806M616 400V806M702 430V806M722 430L716 720M640 430L700 500M522 470H616','alu',15)+p('M640 414L824 372 828 428 764 456H664z','canvas2')+p('M534 398H610V434H534z','hull',o)
+ +p('M258 404L560 380 790 352Q860 350 952 376L940 390Q838 378 648 426L262 420z','canvas',o)+l('M268 413L640 416 800 372','alu',7)+l('M258 392L246 440M330 420V440M386 420V440M440 420V440','alu',9)
+ /* two folded seats and the bow rail */
+ +p('M1110 786L1116 736 1150 682 1170 690 1140 746 1160 786z','hull',o)+p('M1226 780L1212 700 1236 632 1258 642 1244 706 1262 780z','hull',o)
+ +l('M1190 790V702Q1190 674 1222 672L1596 650Q1636 648 1650 690L1664 734M1366 664V780M1560 652V758','alu',13)
+ /* hull: square stern, flat bottom, long rake up to the bow */
+ +p('M66 804L100 938H1150Q1400 934 1530 858 1600 812 1644 766L1200 800z','hull',o)+l('M88 876H1180Q1400 872 1566 822','edge',5,'opacity=".45"')
+ +p('M36 782H1180Q1450 776 1668 728L1712 754Q1450 804 1190 811H58L36 800z','deckw',o)+l('M44 811H1190Q1450 804 1710 760','edge',15)
+ +l('M46 784V754Q46 744 60 744H202Q226 746 238 784','alu',12)
+ +wd(118,862,'CAROLINA')+wd(118,898,'SKIFF')+l('M1090 838H1106M1122 838H1138M1160 838H1176M1200 838H1216','edge',18,'opacity=".6" style="stroke-linecap:butt"')
+ /* the part under water */
+ +p('M92 905L100 944H1150Q1330 940 1432 905zM40 924H94V946H100L88 1010H60z','sea','opacity=".6"')+'</g>'};
+/* anchor on the bottom, and the line up to her bow */
+const anchored=(x,y,w,ax,ay,z=1)=>{const k=w/1676,bx=x+1660*k,by=y-160*k;return `<g data-anchor><path d="M${bx.toFixed(1)} ${by.toFixed(1)}Q${((bx+ax)/2-6).toFixed(1)} ${(ay-14*z).toFixed(1)} ${(ax-13*z).toFixed(1)} ${(ay-17*z).toFixed(1)}" fill="none" stroke="var(--rope)" stroke-width="2.600"/><g transform="translate(${ax} ${ay}) rotate(-38) scale(${z})" fill="none" stroke="var(--ink)" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"><circle cy="-22" r="3.600"/><path d="M0-18V11M-7-12H7M-14-2Q-13 11 0 11 13 11 14-2M-18 2L-14-3-9 1M18 2L14-3 9 1"/></g></g>`};
 const hr=h=>{h=Math.round(h)%24;return `${h%12||12} ${h<12?'AM':'PM'}`};
 const fx=v=>num(v)?[v.toFixed(1)]:v,low=(v,n=LOW1)=>num(v)&&v<n;
 const DRAW={
@@ -83,27 +107,27 @@ Underway(d){const f=num(d.fuel),r=f&&num(d.mpg),go=num(d.spd)&&d.spd>0;
  return grp('spd',16,60,290,170,val(18,206,d.spd,'mph',190,'ink','mut',38))
  +grp('rpm',318,60,166,170,t(320,84,'RPM',22,'mut')+val(320,158,d.rpm,'',62)+segs(318,178,10,11,28,num(d.rpm)?d.rpm/6000:0,'bar'))
  +grp('fuel',508,60,280,174,t(510,84,r?'Range to reserve':'Fuel',22,'mut')+val(510,158,r?rng(d):d.fuel,r?'miles':'%',84,d.fuel<=30?'bad':'ink')+segs(508,178,10,20,28,f?d.fuel/100:0,d.fuel<=30?'bad':'go',2)+t(510,233,!f?'':r?`${d.fuel}% fuel, ${d.mpg} mpg`:'Level only, no range',22,'mut'))
- +sea(322)+(go?'<path d="M284 330q-26 8-52 3M288 340q-40 12-86 5" stroke="var(--hull)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>':'')+skiff(318,322,.86)
- +'<path d="M0 407q100-9 200-2t200-3 200 1 200-3V412H0z" fill="var(--sand)"/><path d="M408 338V396M401 345l7-8 7 8M401 389l7 8 7-8" stroke="var(--tint)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 298H288" stroke="var(--mut)" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>'
+ +sea(322)+(go?'<path d="M292 330q-26 8-52 3M296 340q-40 12-86 5" stroke="var(--deckw)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>':'')+skiff(300,322,232)
+ +'<path d="M0 407q100-9 200-2t200-3 200 1 200-3V412H0z" fill="var(--sand)"/><path d="M408 338V396M401 345l7-8 7 8M401 389l7 8 7-8" stroke="var(--tint)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 298H296" stroke="var(--mut)" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>'
  +stat('eng',24,266,170,'Engine',d.eng,'°F',50,num(d.eng)&&d.eng>=200)+stat('v1',610,266,176,'Battery 1',fx(d.v1),'V',50,low(d.v1),0,flag(d,1,696,266))
  +stat('sea',24,350,170,'Water',d.sea,'°F',50,0,1)+stat('depth',430,350,170,'Depth',fx(d.depth),'ft',50,num(d.depth)&&d.depth<2.5,1)},
 /* the lithium is the water level, from now to 7 AM. The sand is the 20% we keep. */
-Anchor(d){const has=num(d.q3),y=q=>Math.min(385,412-q*1.45),Y=y(KEEP);let g=t(24,84,'Lithium',22,'mut')+flag(d,3,96,84)+val(20,180,d.q3,'%',114,has&&d.q3<=KEEP?'bad':'ink','mut',44),s='';
- if(has){const a=ahead(d),X=h=>(h-d.h)/(a.end-d.h)*800,pt=a.pts.map(p=>X(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)),L=pt.join('L'),q=y(a.pts[a.pts.length-1][1]),c=a.low?'bad':'bar';let k='';
+Anchor(d){const has=num(d.q3),y=q=>Math.min(386,386-(q-18)*.96),Y=y(KEEP);let g=t(24,84,'Lithium',22,'mut')+flag(d,3,96,84)+val(20,180,d.q3,'%',114,has&&d.q3<=KEEP?'bad':'ink','mut',44),s='';
+ if(has){const a=ahead(d),X=h=>(h-d.h)/(a.end-d.h)*800,pt=a.pts.map(p=>X(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)),L=pt.join('L'),q=y(a.pts[a.pts.length-1][1]),az=Math.max(.6,Math.min(1,(386-y(d.q3))/45)),bw=Math.min(192,(y(d.q3)-231)/.474),c=a.low?'bad':'bar';let k='';
   for(let h=Math.ceil(d.h/3)*3;h<a.end-.5;h+=3)if(X(h)>84&&X(h)<705)k+=t(+X(h).toFixed(1),405,hr(h),20,'sandink','middle');
   g+=t(24,219,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,27,a.low?'bad':'ink');
-  s=`<path d="M${L}V412H0z" fill="var(--sea)"/><path d="M0 ${Y}q100-7 200 0t200 0 200 0 200 0V412H0z" fill="var(--sand)"/>`+skiff(40,y(d.q3)-1,.4)+`<path d="M${L}" stroke="var(--${c})" stroke-width="5" fill="none" stroke-linejoin="round"/>`+t(24,405,'Now',20,'sandink')+k+t(780,405,'7 AM',20,'sandink','end')+(q<Y-34?t(780,+(q+30).toFixed(1),a.e+'%',26,'ink','end',700):'')}
+  s=`<path d="M${L}V412H0z" fill="var(--sea)"/><path d="M0 ${Y}q100-7 200 0t200 0 200 0 200 0V412H0z" fill="var(--sand)"/>`+`<path d="M${L}" stroke="var(--${c})" stroke-width="5" fill="none" stroke-linejoin="round"/>`+anchored(22,y(d.q3),bw,338,371+(1-az)*18,az)+skiff(22,y(d.q3)+1,bw)+t(24,405,'Now',20,'sandink')+k+t(780,405,'7 AM',20,'sandink','end')+(q<Y-8?t(780,+(q-12).toFixed(1),a.e+'%',26,'ink','end',700):'')}
  else g+=t(24,219,d.q3==='No data'?'Check the Victron app':'It is not feeding anything',27);
  const w=v=>num(v)?v:v,T=(id,x,l,v,u,b)=>stat(id,x,190,118,l,w(v),u,36,b),cold=num(d.cell)&&d.cell<=32;
  return grp('q3',16,60,392,350,s+g)+stat('v1',428,84,170,'Battery 1',fx(d.v1),'V',62,low(d.v1),0,flag(d,1,514,84))
  +(d.two?stat('cell',620,84,170,'Lithium temp',d.cell,'°F',62,cold):stat('v2',620,84,170,'Battery 2',fx(d.v2),'V',62,low(d.v2,LOW2),0,flag(d,2,708,84)))
  +'<path d="M428 158H776" stroke="var(--line)" stroke-width="2"/>'+(has?T('sun',428,'Solar',d.solar,'W')+T('sun',546,'Using',d.out,'W'):'')+(d.two?'':T('cell',664,'Lithium temp',d.cell,'°F',cold))},
-Sleep(d){const w=warns(d);return grp('all',16,50,768,240,t(16,214,clk(d.h).replace(/ .M/,''),216,'ink','start',700)+t(24,264,w.length?w[0][1]:'All good',34,w.length?'bad':'ink'))+sea(296)+skiff(588,296,.78)
+Sleep(d){const w=warns(d);return grp('all',16,50,768,240,t(16,214,clk(d.h).replace(/ .M/,''),216,'ink','start',700)+t(24,264,w.length?w[0][1]:'All good',w.length?30:34,w.length?'bad':'ink'))+sea(296)+'<path d="M0 408q100-6 200-1t200-2 200 1 200-2V412H0z" fill="var(--sand)"/>'+anchored(514,296,206,766,392,1.15)+skiff(514,296,206)
  +stat('q3',24,342,220,'Lithium',d.q3,'%',58,num(d.q3)&&d.q3<=KEEP,1,flag(d,3,98,342))+stat('v1',290,342,220,'Battery 1',fx(d.v1),'V',58,low(d.v1),1,flag(d,1,378,342))
  +(d.two?stat('cell',556,342,220,'Lithium temp',d.cell,'°F',58,num(d.cell)&&d.cell<=32,1):stat('v2',556,342,220,'Battery 2',fx(d.v2),'V',58,low(d.v2,LOW2),1,flag(d,2,644,342)))},
 /* a dotted wake back to the ramp */
 Trip(d){return grp('trip',16,60,370,130,t(24,84,'Distance',22,'mut')+val(20,176,d.trip,'miles',116,'ink','mut',38))+grp('trip',420,60,370,130,t(424,84,'Fuel used',22,'mut')+val(420,176,d.used,'gal',116,'ink','mut',38))
- +sea(290)+'<path d="M50 290V244M66 290V252M44 252H72" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M92 282H560" stroke="var(--mut)" stroke-width="4" stroke-dasharray="1 12" stroke-linecap="round"/>'+t(92,264,'Left the ramp at 11:05 AM',22,'mut')+skiff(590,290,.8)
+ +sea(290)+'<path d="M50 290V244M66 290V252M44 252H72" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M92 282H560" stroke="var(--mut)" stroke-width="4" stroke-dasharray="1 12" stroke-linecap="round"/>'+t(92,264,'Left the ramp at 11:05 AM',22,'mut')+skiff(576,290,204)
  +stat('trip',24,330,230,'Average',d.mpg,'mpg',62,0,1)+stat('svc',290,330,230,'Engine hours',d.hrs,'hours',62,0,1)+stat('svc',556,330,230,'Service in',d.svc,'hours',62,num(d.svc)&&d.svc<=0,1)}};
 const red=d=>warns(d).some(q=>q[0]===2);
 /* by day the button swaps light and dark. After sunset it swaps dark and red. The Sleep page is always red. */
