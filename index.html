@@ -38,6 +38,7 @@ html.map.solo #msg{margin:5px 0 4px}.map #bar{position:absolute;display:grid;gri
 html.map.fail.solo #msg{min-height:2.6em}
 .phone.solo .hd{display:none}
 .map #bar.zoomed #other,.map #bar.zoomed [data-big]{display:none}.map #bar button:disabled{opacity:1;color:#4d6470}
+.lnk{font-weight:600;border-radius:999px;border:1px solid #294755;background:#12303c;color:#e6f0f4;text-decoration:none;padding:6px 14px;min-height:38px;white-space:nowrap}.map .lnk,.phone .lnk{flex:none;min-height:36px;padding:5px 13px;font-size:14px}
 #dash{position:fixed;inset:0;z-index:20;background:#02090df0;display:flex;padding:calc(12px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:auto}#dbox{width:min(100%,960px,max(300px,(100vh - 230px)*1.667));margin:auto}#dbox>div{display:flex;align-items:center;gap:12px}#dbox .dh{justify-content:space-between;font-size:19px;font-weight:700;padding:0 4px 8px}#dbox button{min-height:44px;padding:0 18px}#dscr{border:8px solid #02070a;outline:2px solid #38505c;border-radius:12px;background:#000;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#dbox .db{margin-top:12px;align-items:flex-start}#dinfo{margin:0;font-size:15px;line-height:1.4;min-height:5.6em}#dinfo i{font-style:normal;color:#ffd08a}
 @media(max-height:500px){#dbox{width:min(100%,(100vh - 130px)*1.667 + 0px)}#dbox .dh{padding:0 4px 4px}#dbox .dh button{min-height:32px}#dbox .db{margin-top:6px}#dinfo{font-size:13px;min-height:3.9em}#dbox .db button{min-height:36px}}
 </style></head><body><div id="lid"></div>
@@ -63,7 +64,7 @@ const SRC={
  eng:['Engine temperature','From the motor, through the Yamaha gateway.','Not confirmed for your motor. It may only have an overheat alarm.'],
  sea:['Water temperature','From the Garmin’s transducer.','Only if your transducer measures it.'],
  v1:['Battery 1','Voltage only. The screen warns you under 12.4 V, because nothing should be draining this one. While the motor charges it reads about 14 V.',''],
- v2:['Battery 2','Voltage only. The screen warns you under 12.2 V. It reads a little low while the radio and lights are using it.',''],
+ v2:['Battery 2','Voltage only. The screen warns you under 12.2 V. It comes from the small solar controller that keeps this battery full. It reads a little low while the radio and lights are using it.',''],
  sun:['Solar','What the panels are making right now, from the Victron controllers.',''],
  q3:['Lithium','From the shunt. The line guesses the night from what you are using now, with solar fading out by 8 PM. It aims to keep 20%.','It is a guess, and clouds or a fridge will change it.'],
  drift:['Anchor','How far you have moved from where you dropped it, from the small GPS. You set the circle when you anchor. It works with the Garmin off.','Not a replacement for looking around.'],
@@ -76,7 +77,7 @@ const SRC={
 const num=v=>typeof v==='number';
 const clk=h=>{h=(h%24+24)%24;let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){M=0;H=(H+1)%24}return `${H%12||12}:${String(M).padStart(2,'0')} ${H<12?'AM':'PM'}`};
 /* walk the lithium forward to 7 AM: half of today's solar on average until 8 PM, none after */
-const ahead=d=>{const end=d.h<7?7:31,pts=[[d.h,d.q3]];let q=d.q3,low=q<=KEEP?d.h:0;for(let t=d.h;t<end-.01;t+=.25){const w=(t>=7&&t<20?d.solar*.5:0)+d.cord-d.out;q=Math.max(0,Math.min(100,q+w*.25/WH*100));pts.push([t+.25,q]);if(!low&&q<=KEEP)low=t+.25}return{pts,low,e:Math.round(q),end}};
+const ahead=d=>{const end=d.h<7?7:31,pts=[[d.h,d.q3]];let q=d.q3,low=q<=KEEP?d.h:0;for(let t=d.h;t<end-.01;t+=.25){const w=(t>=7&&t<20?(num(d.solar)?d.solar:0)*.5:0)+d.cord-d.out;q=Math.max(0,Math.min(100,q+w*.25/WH*100));pts.push([t+.25,q]);if(!low&&q<=KEEP)low=t+.25}return{pts,low,e:Math.round(q),end}};
 const rng=d=>Math.max(0,Math.round((d.fuel-KEEP)/100*TANK*d.mpg));
 /* worst first. 2 = red, 1 = yellow */
 function warns(d){const w=[],t=d.p1[6],u=d.p2[6];
@@ -85,7 +86,7 @@ function warns(d){const w=[],t=d.p1[6],u=d.p2[6];
  if(!d.crank){if(num(d.v1)&&d.v1<LOW1)w.push([1,`Battery 1 is low, ${d.v1.toFixed(1)} V. It may not start`,'Anchor']);if(!d.two&&num(d.v2)&&d.v2<LOW2)w.push([1,`Battery 2 is low, ${d.v2.toFixed(1)} V`,'Anchor'])}
  if(!num(d.q3)){if(d.q3!=='No data')w.push([1,`Lithium: ${d.q3.toLowerCase()}`,'Anchor'])}else if(!d.run){const l=ahead(d).low;if(l)w.push([1,l===d.h?`Lithium is down to ${d.q3}%`:`Lithium low by ${clk(l)}`,'Anchor'])}
  if(num(d.cell)&&d.cell<=32)w.push([1,'Lithium too cold to charge','Anchor']);if(!d.now2&&!u&&t>=5)w.push([1,`Pump 1 ran ${t} times today`,'Bilge']);if(num(d.fuel)&&d.fuel<=30)w.push([1,num(d.mpg)?`Low fuel, ${rng(d)} mi to reserve`:`Low fuel, ${d.fuel}%`,'Underway']);
- const gone=[[d.rpm,'the motor','Underway'],[d.q3,'the lithium','Anchor'],[d.v1,'battery 1','Anchor'],[d.two?0:d.v2,'battery 2','Anchor'],[d.fuel,'the fuel tank','Underway'],[d.spd,'the GPS','Underway'],[d.p1n||0,'the bilge','Bilge']].filter(q=>q[0]==='No data');if(gone.length)w.push([1,'No data from '+gone[0][1],gone[0][2]]);
+ const gone=[[d.rpm,'the motor','Underway'],[d.q3,'the lithium','Anchor'],[d.v1,'battery 1','Anchor'],[d.two?0:d.v2,'battery 2','Anchor'],[d.fuel,'the fuel tank','Underway'],[d.spd,'the GPS','Underway'],[d.depth,'the Garmin','Underway'],[d.p1n||0,'the bilge','Bilge']].filter(q=>q[0]==='No data');if(gone.length)w.push([1,'No data from '+gone[0][1],gone[0][2]]);
  return w.sort((a,b)=>b[0]-a[0])}
 /* drawing helpers */
 const t=(x,y,s,z,f='ink',a='start',w=700,e='')=>`<text x="${x}" y="${y}" font-size="${z}" fill="var(--${f})" text-anchor="${a}" style="font-weight:${w}" ${e}>${s}</text>`;
@@ -102,7 +103,7 @@ Underway(d){const f=num(d.fuel),r=f&&num(d.mpg);return grp('spd',24,54,340,170,v
  +hl(24,304,752,2)+cell('depth',24,320,170,'Depth',fx(d.depth),'ft',56,num(d.depth)&&d.depth<2.5)+cell('eng',214,320,190,'Engine',d.eng,'°F',56,num(d.eng)&&d.eng>=200)+cell('sea',424,320,160,'Water',d.sea,'°F',56)+cell('v1',604,320,180,'Battery 1',fx(d.v1),'V',56,low(d.v1))},
 Anchor(d){const has=num(d.q3);let g=t(24,78,'Lithium',24,'mut','start',600)+val(24,168,d.q3,'%',100,'ink',38);
  if(has){const a=ahead(d),W=420,y=q=>340-q*.96,X=h=>24+(h-d.h)/(a.end-d.h)*W,c=a.low?'bad':'b3',up=d.solar+d.cord-d.out,L=a.pts.map(p=>X(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('L');
-  g+=t(24,212,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,29,a.low?'bad':'ink','start',600)+`<path d="M24 340L${L}V340Z" fill="var(--${c})" opacity=".25"/><path d="M24 ${y(KEEP)}h${W}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 6"/><path d="M${L}" stroke="var(--${c})" stroke-width="6" fill="none"/>`+t(24,364,'Now',22,'mut','start',600)+t(444,364,'7 AM',22,'mut','end',600)+t(24,402,`Using ${d.out} W, solar ${d.solar} W`,24,'mut','start',600)}
+  g+=t(24,212,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,29,a.low?'bad':'ink','start',600)+`<path d="M24 340L${L}V340Z" fill="var(--${c})" opacity=".25"/><path d="M24 ${y(KEEP)}h${W}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 6"/><path d="M${L}" stroke="var(--${c})" stroke-width="6" fill="none"/>`+t(24,364,'Now',22,'mut','start',600)+t(444,364,'7 AM',22,'mut','end',600)+t(24,402,`Using ${d.out} W, solar ${num(d.solar)?d.solar+' W':'no data'}`,24,'mut','start',600)}
  else g+=t(24,216,d.q3==='No data'?'Check the Victron app':'It is not feeding anything',26,'ink','start',600);
  return grp('q3',24,56,440,350,g)+hl(484,64,2,338)+cell('drift',510,60,270,'Moved from anchor',d.drift,`of ${d.ring} ft`,60,num(d.drift)&&d.drift>d.ring)+hl(510,170,266,2)
  +cell('v1',510,184,130,'Battery 1',fx(d.v1),'V',46,low(d.v1))+(d.two?cell('sun',660,184,130,'Solar',d.solar,'W',46):cell('v2',660,184,130,'Battery 2',fx(d.v2),'V',46,low(d.v2,LOW2)))+hl(510,286,266,2)
@@ -572,7 +573,7 @@ const pick=e=>{const g=e.target.closest?.('.hit');if(!/^map/.test(mode)||e.clien
 function tap(e){if(e.type==='click'&&moved){moved=false;return}const g=pick(e);if(e.target.closest?.('#tip button')||!g&&!e.target.closest?.('#tip'))return void($('#tip').hidden=true);if(!g)return;last=g;const d=g.dataset;$('#toast').hidden=true;
  if(d.info)return info(d.info,g);$('#tip').hidden=true;if(d.fuse){const f=d.fuse,z={s2:'15 to 20 A, near battery '+(TWO?1:2)+'.',s3:'35 to 40 A, near the lithium.'}[f];const was=F[f];F[f]=!was;paint();guide();trip();if(was&&F[f])return;return toast(`${F[f]?'Fuse pulled.':'Fuse back in.'} ${z?'Size: '+z:'Sizes for this version are not done yet.'}`)};if(d.set){const [k,v]=d.set.split(':');return set(k,+v)}if(d.act)act(d.act)}
 let grp=0;
-function pills(){$('#sc').innerHTML=(grp?'<button class="grp back" data-grp="0">‹ Normal use</button>':'')+SC.map((s,i)=>(s[4]?1:0)===grp?`<button data-sc="${i}">${s[0]}</button>`:'').join('')+(grp?'':'<button class="grp" data-grp="1">What can go wrong ›</button>');document.documentElement.classList.toggle('fail',!!grp)}
+function pills(){$('#sc').innerHTML=(grp?'<button class="grp back" data-grp="0">‹ Normal use</button>':'')+SC.map((s,i)=>(s[4]?1:0)===grp?`<button data-sc="${i}">${s[0]}</button>`:'').join('')+(grp?'':'<button class="grp" data-grp="1">What can go wrong ›</button>'+(TWO?'':'<a class="lnk" href="data/">Screen wiring ›</a>'));document.documentElement.classList.toggle('fail',!!grp)}
 $('#sc').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.grp){grp=+b.dataset.grp;pills();$('#sc').scrollLeft=0;return scenario(SC.findIndex(s=>(s[4]?1:0)===grp),true)}scenario(+b.dataset.sc,true);const c=$('#sc');c.scrollLeft=b.offsetLeft-c.offsetLeft-c.clientWidth/2+b.offsetWidth/2};
 $('#vd').onclick=e=>{if(!e.target.closest('button'))return;base.rated=S.rated=!S.rated;if(S.eng&&(derive(),!D.start))S.eng=false;paint();guide()};
 document.addEventListener('click',tap);document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('g.hit')){e.preventDefault();tap(e)}if(e.key==='Escape')$('#tip').hidden=true});

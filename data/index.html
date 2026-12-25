@@ -1,0 +1,191 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Boat screen wiring</title><meta name="robots" content="noindex"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon-192.png"><meta name="theme-color" content="#071820"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Boat Wiring">
+<style>
+*{box-sizing:border-box}html{background:#071820;color-scheme:dark;-webkit-text-size-adjust:100%}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#e6f0f4;font:16px/1.4 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;padding:calc(12px + env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,calc(env(safe-area-inset-bottom) - 14px)) max(6px,env(safe-area-inset-left))}
+#lid{position:fixed;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top));background:#071820;z-index:6}
+button,.lk{font:inherit;font-weight:600;font-size:14px;line-height:22px;color:#e6f0f4;background:#12303c;border:1px solid #294755;border-radius:999px;padding:6px 13px;min-height:36px;white-space:nowrap;cursor:pointer;text-decoration:none;touch-action:manipulation}button[aria-pressed=true]{background:#73e5d0;color:#06231f;border-color:#73e5d0}.bad{background:#2a1c1c;border-color:#8a4a40;color:#ffb9ab}
+#sc{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:none;padding:0 2px}#sc::-webkit-scrollbar{display:none}#sc>*{flex:none}#msg{margin:6px 4px;font-size:14px;line-height:1.32;min-height:5.28em;flex:none}#msg i{font-style:normal;color:#ffd08a}
+#main{flex:1;min-height:0;display:flex}#v{display:block;width:100%;height:auto;max-height:calc(100dvh - 150px);min-height:430px;margin:auto}svg text{font-weight:600;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}#side{display:none}
+.h{cursor:pointer;outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.h:hover{filter:brightness(1.25)}.h:focus-visible .bx{stroke:#fff;stroke-width:3.5}
+.w{fill:none;stroke-linejoin:round;opacity:.2}.w.on{opacity:1}.w.flow{stroke-dasharray:9 5;animation:f .8s linear infinite}@keyframes f{to{stroke-dashoffset:-14}}.w.air{stroke-dasharray:1.5 6;stroke-linecap:round}.w.air.on{animation:g .8s linear infinite}@keyframes g{to{stroke-dashoffset:-15}}
+.out .bx{stroke:#ff8d78!important;stroke-dasharray:5 4}.out text{fill:#ff8d78!important}.gone{opacity:.14}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#dash{position:fixed;inset:0;z-index:20;background:#02090df0;display:flex;padding:calc(12px + env(safe-area-inset-top)) 8px 12px;overflow:auto}#dash[hidden]{display:none}#dbox{width:min(100%,960px,max(300px,(100vh - 200px)*1.667));margin:auto}.dh,.db{display:flex;align-items:center;gap:12px}.dh{justify-content:space-between;font-size:19px;font-weight:700;padding:0 4px 8px}.db{margin-top:12px;align-items:flex-start}.db button,.dh button{min-height:44px;font-size:16px;padding:0 18px}.dsc{display:block;width:100%;border:8px solid #02070a;outline:2px solid #38505c;border-radius:12px;background:#000;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}.din{margin:0;font-size:15px;min-height:5.6em}.din i{font-style:normal;color:#ffd08a}
+@media(min-width:900px),(orientation:landscape) and (max-height:500px){#main{gap:24px;align-items:center}#v{flex:none;width:auto;max-width:52%;height:calc(100dvh - 130px);max-height:none}#side{display:block;flex:1;max-width:900px;margin:auto}#msg{min-height:2.7em;font-size:16px}#sc{flex-wrap:wrap}}
+@media(orientation:landscape) and (max-height:500px){#sc{flex-wrap:nowrap}#v{width:50%;max-width:none;height:auto;align-self:flex-start}#side{position:sticky;top:20px;align-self:flex-start;margin:0}#main{align-items:flex-start}#msg{font-size:14px;min-height:0}.din{font-size:13px;min-height:0}}
+</style></head><body><div id="lid"></div>
+<div id="sc"></div><p id="msg" role="status"></p>
+<div id="main"><svg id="v" viewBox="0 0 398 614" role="group" aria-label="How everything connects to the dash screen"></svg><div id="side"><svg class="dsc" viewBox="0 0 800 480" data-big></svg><div class="db"><button data-dp>PAGE</button><p class="din" aria-live="polite"></p></div></div></div>
+<div id="dash" role="dialog" aria-modal="true" aria-label="Dash screen" hidden><div id="dbox"><div class="dh">Dash screen<button data-dx>Close</button></div><svg class="dsc" viewBox="0 0 800 480" data-big></svg><div class="db"><button data-dp>PAGE</button><p class="din" aria-live="polite"></p></div></div></div>
+<script>
+/* The dash screen, drawn once as an 800 x 480 picture. The wiring sims, the data sim and the mock-up all use it.
+   Any value can be a word instead of a number ('Off', 'No data') when it is not available. */
+const DASH=(()=>{
+const P=['Underway','Anchor','Night','Bilge','Trip'],TITLE={Underway:'Underway',Anchor:'At anchor',Night:'Night',Bilge:'Bilge',Trip:'Trip and service'};
+/* examples: 24 gal tank, 200 Ah lithium, 20% kept in reserve on both. LOW1 and LOW2 are the battery 1 and 2 warnings, in volts */
+const TANK=24,WH=2560,KEEP=20,LOW1=12.4,LOW2=12.2;
+const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:64,solar:0,cord:0,cell:72,drift:18,ring:60,p1:[1,0,2,1,1,0,2],p2:[0,0,0,0,0,0,0],now1:false,now2:false,high:false,long:'20 sec',last:'2:10 PM',trip:14.2,used:4.2,hrs:212,svc:38};
+const LOOK={sun:'--bg:#f6f8f7;--ink:#07161d;--mut:#3d535d;--line:#bfcccf;--b1:#0b62b4;--b3:#00705c;--bad:#b3180f;--badink:#fff;--warn:#ffcf4a;--tab:#dfe7e8',dark:'--bg:#050d11;--ink:#f3faf9;--mut:#a9bec5;--line:#29404b;--b1:#8ccbff;--b3:#78e8d0;--bad:#ff6b5c;--badink:#1c0300;--warn:#ffd45c;--tab:#10212a',night:'--bg:#000;--ink:#c8452f;--mut:#93301f;--line:#3a120b;--b1:#c8452f;--b3:#c8452f;--bad:#ff5a40;--badink:#000;--warn:#c8452f;--tab:#120402'};
+const SRC={
+ spd:['Speed','From a small GPS plugged into the dash computer, so it works even with the Garmin off.',''],
+ rpm:['RPM','From the motor, through the Yamaha gateway.','Needs your exact motor model checked.'],
+ fuel:['Range and fuel','The new tank’s sender gives the level. The motor gives fuel burned. Range stops at 20% left, so there is always some in reserve.','Whether your motor sends fuel burn is not confirmed. Without it, this shows the level only.'],
+ depth:['Depth','From the Garmin’s sonar. It goes away when the Garmin is off.','Needs a Garmin with the network port. Send me the model.'],
+ eng:['Engine temperature','From the motor, through the Yamaha gateway.','Not confirmed for your motor. It may only have an overheat alarm.'],
+ sea:['Water temperature','From the Garmin’s transducer.','Only if your transducer measures it.'],
+ v1:['Battery 1','Voltage only. The screen warns you under 12.4 V, because nothing should be draining this one. While the motor charges it reads about 14 V.',''],
+ v2:['Battery 2','Voltage only. The screen warns you under 12.2 V. It comes from the small solar controller that keeps this battery full. It reads a little low while the radio and lights are using it.',''],
+ sun:['Solar','What the panels are making right now, from the Victron controllers.',''],
+ q3:['Lithium','From the shunt. The line guesses the night from what you are using now, with solar fading out by 8 PM. It aims to keep 20%.','It is a guess, and clouds or a fridge will change it.'],
+ drift:['Anchor','How far you have moved from where you dropped it, from the small GPS. You set the circle when you anchor. It works with the Garmin off.','Not a replacement for looking around.'],
+ cell:['Lithium temperature','Lithium must not be charged below freezing.','Needs a temperature sensor on the battery. The battery itself must also block cold charging.'],
+ pump:['Pump runs','Our board watches each pump’s wire and counts every run. More runs each day is the early sign of a leak.','It only counts while the screen has power, unless we give the board its own small always-on feed.'],
+ flt:['High water','Watches the main alarm’s float.','The real alarm has its own wiring and does not need this screen.'],
+ trip:['This trip','Distance from GPS and fuel burned from the motor.','Fuel burn is not confirmed for your motor.'],
+ svc:['Engine hours','Counted from the motor. You reset it after each service.','We can count hours ourselves if the motor does not send them.'],
+ all:['Night check','One line that says all is well, or what is wrong. The screen goes black after a few seconds. Any tap or PAGE wakes it. A red warning wakes it by itself.','']};
+const num=v=>typeof v==='number';
+const clk=h=>{h=(h%24+24)%24;let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){M=0;H=(H+1)%24}return `${H%12||12}:${String(M).padStart(2,'0')} ${H<12?'AM':'PM'}`};
+/* walk the lithium forward to 7 AM: half of today's solar on average until 8 PM, none after */
+const ahead=d=>{const end=d.h<7?7:31,pts=[[d.h,d.q3]];let q=d.q3,low=q<=KEEP?d.h:0;for(let t=d.h;t<end-.01;t+=.25){const w=(t>=7&&t<20?(num(d.solar)?d.solar:0)*.5:0)+d.cord-d.out;q=Math.max(0,Math.min(100,q+w*.25/WH*100));pts.push([t+.25,q]);if(!low&&q<=KEEP)low=t+.25}return{pts,low,e:Math.round(q),end}};
+const rng=d=>Math.max(0,Math.round((d.fuel-KEEP)/100*TANK*d.mpg));
+/* worst first. 2 = red, 1 = yellow */
+function warns(d){const w=[],t=d.p1[6],u=d.p2[6];
+ if(d.high)w.push([2,'High water. Check the bilge now','Bilge']);if(d.now2||u)w.push([2,d.now2?'Pump 2 is running. Check the bilge':'Pump 2 ran today. Check the bilge','Bilge']);
+ if(num(d.eng)&&d.eng>=200)w.push([2,'Engine hot. Slow down and stop','Underway']);if(num(d.drift)&&d.drift>d.ring)w.push([2,`Anchor dragging, ${d.drift} ft`,'Anchor']);if(num(d.depth)&&d.depth<2.5)w.push([2,`Shallow, ${d.depth} ft`,'Underway']);
+ if(!d.crank){if(num(d.v1)&&d.v1<LOW1)w.push([1,`Battery 1 is low, ${d.v1.toFixed(1)} V. It may not start`,'Anchor']);if(!d.two&&num(d.v2)&&d.v2<LOW2)w.push([1,`Battery 2 is low, ${d.v2.toFixed(1)} V`,'Anchor'])}
+ if(!num(d.q3)){if(d.q3!=='No data')w.push([1,`Lithium: ${d.q3.toLowerCase()}`,'Anchor'])}else if(!d.run){const l=ahead(d).low;if(l)w.push([1,l===d.h?`Lithium is down to ${d.q3}%`:`Lithium low by ${clk(l)}`,'Anchor'])}
+ if(num(d.cell)&&d.cell<=32)w.push([1,'Lithium too cold to charge','Anchor']);if(!d.now2&&!u&&t>=5)w.push([1,`Pump 1 ran ${t} times today`,'Bilge']);if(num(d.fuel)&&d.fuel<=30)w.push([1,num(d.mpg)?`Low fuel, ${rng(d)} mi to reserve`:`Low fuel, ${d.fuel}%`,'Underway']);
+ const gone=[[d.rpm,'the motor','Underway'],[d.q3,'the lithium','Anchor'],[d.v1,'battery 1','Anchor'],[d.two?0:d.v2,'battery 2','Anchor'],[d.fuel,'the fuel tank','Underway'],[d.spd,'the GPS','Underway'],[d.depth,'the Garmin','Underway'],[d.p1n||0,'the bilge','Bilge']].filter(q=>q[0]==='No data');if(gone.length)w.push([1,'No data from '+gone[0][1],gone[0][2]]);
+ return w.sort((a,b)=>b[0]-a[0])}
+/* drawing helpers */
+const t=(x,y,s,z,f='ink',a='start',w=700,e='')=>`<text x="${x}" y="${y}" font-size="${z}" fill="var(--${f})" text-anchor="${a}" style="font-weight:${w}" ${e}>${s}</text>`;
+const val=(x,y,v,u,z,f='ink',uz=Math.max(20,z*.4))=>num(v)||typeof v==='object'?t(x,y,`${typeof v==='object'?v[0]:v.toLocaleString()}${u?`<tspan font-size="${uz}" dx="${uz*.2}" fill="var(--mut)" style="font-weight:600">${u}</tspan>`:''}`,z,f):t(x,y,v,Math.min(z,z>60?48:32),'mut');
+const grp=(k,x,y,w,h,s)=>`<g data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>${s}</g>`;
+const cell=(k,x,y,w,l,v,u,z,bad)=>grp(k,x,y,w,34+z,t(x,y+20,l,24,'mut','start',600)+val(x,y+28+z*.82,v,u,z,bad?'bad':'ink'));
+const bar=(x,y,w,p,c)=>`<rect x="${x}" y="${y}" width="${w}" height="16" rx="4" fill="var(--line)"/><rect x="${x}" y="${y}" width="${w*Math.max(0,Math.min(100,p))/100}" height="16" rx="4" fill="var(--${c})"/>`;
+const hl=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--line)"/>`;
+const fx=v=>num(v)?[v.toFixed(1)]:v,low=(v,n=LOW1)=>num(v)&&v<n;
+const DRAW={
+Underway(d){const f=num(d.fuel),r=f&&num(d.mpg);return grp('spd',24,54,340,170,val(20,206,d.spd,'mph',num(d.spd)?176:90,'ink',36))
+ +grp('rpm',24,232,350,66,val(24,266,d.rpm,'rpm',42)+(num(d.rpm)?bar(24,280,340,d.rpm/60,'b1'):''))+hl(392,64,2,226)
+ +grp('fuel',420,60,356,230,t(420,80,r?'Range to reserve':'Fuel',24,'mut','start',600)+val(420,180,r?rng(d):d.fuel,r?'miles':'%',104,'ink',34)+(f?bar(420,206,356,d.fuel,d.fuel<=30?'bad':'b3'):'')+t(420,258,!f?'':r?`${d.fuel}% fuel, ${d.mpg} mpg`:'Level only, no range',24,'ink','start',600))
+ +hl(24,304,752,2)+cell('depth',24,320,170,'Depth',fx(d.depth),'ft',56,num(d.depth)&&d.depth<2.5)+cell('eng',214,320,190,'Engine',d.eng,'°F',56,num(d.eng)&&d.eng>=200)+cell('sea',424,320,160,'Water',d.sea,'°F',56)+cell('v1',604,320,180,'Battery 1',fx(d.v1),'V',56,low(d.v1))},
+Anchor(d){const has=num(d.q3);let g=t(24,78,'Lithium',24,'mut','start',600)+val(24,168,d.q3,'%',100,'ink',38);
+ if(has){const a=ahead(d),W=420,y=q=>340-q*.96,X=h=>24+(h-d.h)/(a.end-d.h)*W,c=a.low?'bad':'b3',up=d.solar+d.cord-d.out,L=a.pts.map(p=>X(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('L');
+  g+=t(24,212,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,29,a.low?'bad':'ink','start',600)+`<path d="M24 340L${L}V340Z" fill="var(--${c})" opacity=".25"/><path d="M24 ${y(KEEP)}h${W}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 6"/><path d="M${L}" stroke="var(--${c})" stroke-width="6" fill="none"/>`+t(24,364,'Now',22,'mut','start',600)+t(444,364,'7 AM',22,'mut','end',600)+t(24,402,`Using ${d.out} W, solar ${num(d.solar)?d.solar+' W':'no data'}`,24,'mut','start',600)}
+ else g+=t(24,216,d.q3==='No data'?'Check the Victron app':'It is not feeding anything',26,'ink','start',600);
+ return grp('q3',24,56,440,350,g)+hl(484,64,2,338)+cell('drift',510,60,270,'Moved from anchor',d.drift,`of ${d.ring} ft`,60,num(d.drift)&&d.drift>d.ring)+hl(510,170,266,2)
+ +cell('v1',510,184,130,'Battery 1',fx(d.v1),'V',46,low(d.v1))+(d.two?cell('sun',660,184,130,'Solar',d.solar,'W',46):cell('v2',660,184,130,'Battery 2',fx(d.v2),'V',46,low(d.v2,LOW2)))+hl(510,286,266,2)
+ +cell('cell',510,300,270,'Lithium temperature',d.cell,'°F',46,num(d.cell)&&d.cell<=32)},
+Night(d){const w=warns(d);return grp('all',24,64,752,210,t(24,176,clk(d.h).replace(/ .M/,''),128)+t(24,250,w.length?w[0][1]:'All good',w.length?32:56,w.length?'bad':'ink'))+hl(24,290,752,2)+cell('q3',24,308,240,'Lithium',d.q3,'%',64)+cell('drift',290,308,250,'Moved',d.drift,'ft',64)+cell('pump',560,308,230,'Pump runs',d.p1n==='No data'?d.p1n:d.p1[6]+d.p2[6],'today',64)},
+Bilge(d){const n=d.p1n==='No data',c=d.p1[6],u=d.p2[6],m=Math.max(4,...d.p1),D=['Fri','Sat','Sun','Mon','Tue','Wed','Now'],hot=u||d.now2||c>=5,st=n?'No data':d.now2||u?'Water got to pump 2':d.now1?'Running now':c>=5?'More than usual':'Normal';
+ return grp('pump',24,56,440,350,t(24,78,'Pump 1 runs each day',24,'mut','start',600)+t(24,124,st,42,n?'mut':hot?'bad':'ink')+(n?'':d.p1.map((q,i)=>{const h=Math.max(4,q/m*190),x=24+i*63;return `<rect x="${x}" y="${366-h}" width="46" height="${h}" rx="4" fill="var(--${i===6?c>=5?'bad':'b3':'mut'})" opacity="${i===6?1:.55}"/>`+t(x+23,358-h,q,24,'ink','middle')+t(x+23,394,D[i],22,'mut','middle',600)}).join('')))
+ +hl(484,64,2,338)+cell('pump',510,58,270,'Last run',n?'No data':[d.now1?'Now':d.last],'',46)+cell('pump',510,148,270,'Longest today',n?'No data':[d.long],'',46)+hl(510,236,266,2)+cell('pump',510,250,270,'Pump 2 today',n?'No data':[d.now2?'Running':u?u+' runs':'Not needed'],'',42,u||d.now2)+cell('flt',510,336,270,'High water',n?'No data':[d.high?'Water is high':'Dry'],'',42,d.high)},
+Trip(d){return cell('trip',24,62,350,'Distance',d.trip,'miles',92)+cell('trip',410,62,370,'Fuel used',d.used,'gal',92)+hl(24,216,752,2)+cell('trip',24,236,230,'Average',d.mpg,'mpg',60)+cell('svc',280,236,240,'Engine hours',d.hrs,'',60)+cell('svc',540,236,240,'Service in',d.svc,'hours',60)+t(24,382,'Left the ramp at 11:05 AM',24,'mut','start',600)}};
+const red=d=>warns(d).some(q=>q[0]===2);
+/* o.look: 'sun' or 'dark'. o.black: night page asleep */
+function svg(d,pg,o={}){const n=pg==='Night',w=warns(d);if(o.black&&!red(d))return '<rect width="800" height="480" fill="#000"/>';
+ return `<g style="${LOOK[n?'night':o.look||'sun']}"><rect width="800" height="480" fill="var(--bg)"/>`+(w.length&&!n?`<g data-p="${w[0][2]}"><rect width="800" height="50" fill="var(--${w[0][0]===2?'bad':'warn'})"/>`+`<text x="20" y="35" font-size="26" style="font-weight:700" fill="${w[0][0]===2?'var(--badink)':'#1d1400'}">${w[0][1]}</text>`+(w.length>1?`<text x="780" y="35" font-size="26" text-anchor="end" style="font-weight:700" fill="${w[0][0]===2?'var(--badink)':'#1d1400'}">+${w.length-1}</text>`:'')+'</g>':t(20,35,TITLE[pg],25,'ink','start',600)+t(780,35,clk(d.h),25,'mut','end',600))
+ +DRAW[pg](d)+'<rect y="416" width="800" height="64" fill="var(--tab)"/>'+P.map((p,i)=>`<g data-p="${p}"><rect x="${i*160}" y="416" width="160" height="64" fill="${p===pg?'var(--ink)':'transparent'}"/>${t(i*160+80,457,p,25,p===pg?'bg':'mut','middle',600)}</g>`).join('')+'</g>'}
+const src=(k,x)=>{const [a,b,c]=SRC[k];return `<b>${a}</b> ${b}${x?' '+x:''}${c?` <i>${c}</i>`:''}`};
+return{P,base,svg,warns,red,src,next:p=>P[(P.indexOf(p)+1)%P.length]}})();
+
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],NO='No data';
+const NET='#8bd1ff',USB='#ffe08a',RED='#ff8f9f',SIG='#e6d3ff',BT='#80efd4',INK='#deebf3',MUT='#9db7c4',LI='#80efd4',NAV='#ffc575',ONE='#8bd1ff';
+let U={},st={eng:true},pg='Underway',cur=0;
+/* ---------- what still gets through ---------- */
+function flow(){const u=k=>!U[k],skip=!!U.skip,f={skip,not:!skip};
+ f.fuse=u('fuse');f.comp=f.fuse&&u('comp');f.scrp=f.fuse;f.hdmi=f.comp&&u('hdmi');f.touch=f.comp&&u('touch')&&!U.wet;f.pic=f.hdmi&&f.fuse;
+ f.npow=!skip&&f.fuse&&u('npow');f.net=f.npow&&u('cap');f.nc=f.net&&f.comp&&u('drop');
+ f.gw=f.net&&u('gw')&&u('hub')&&u('motor')&&st.eng;f.motor=f.gw&&f.nc;f.gar=!skip&&f.net&&u('garmin')&&!st.garOff;f.garmin=f.gar&&f.nc;
+ f.bpow=f.fuse&&u('board')&&(skip||f.npow);f.board=f.bpow&&f.comp&&(skip||f.nc);f.wifi=skip&&f.board;f.bnet=f.bpow&&f.net;f.bskip=skip&&f.fuse;
+ for(const k of ['fuel','p1','p2','hw','temp','pageb'])f[k]=f.bpow&&u(k);
+ f.gps=f.comp&&u('gps');f.bt=f.comp&&u('bt');f.shunt=f.bt&&u('shunt');f.v1=f.shunt&&u('vwire');f.c100=f.bt&&u('c100');f.c75=f.bt&&u('c75');return f}
+function data(){const f=flow(),b=f.board,x=(ok,v)=>ok?v:f.skip?'–':NO,pos=f.gps||f.garmin,anch=!st.eng,eoff=!st.eng&&f.nc&&!U.gw&&!U.hub&&!U.motor;
+ return{...DASH.base,h:st.eng?14.55:21.5,run:st.eng,spd:pos?st.eng?22:0:NO,rpm:eoff?'Off':x(f.motor,3400),eng:eoff?'Off':x(f.motor,150),mpg:f.motor||eoff?3.4:f.skip?'–':NO,used:f.motor||eoff?4.2:f.skip?'–':NO,hrs:f.motor||eoff?212:f.skip?'–':NO,svc:f.motor||eoff?38:f.skip?'–':NO,
+  depth:st.garOff&&!f.skip?'Off':x(f.garmin,6.4),sea:st.garOff&&!f.skip?'Off':x(f.garmin,81),fuel:b&&f.fuel?68:NO,trip:pos?14.2:NO,drift:pos?anch?18:'Not set':NO,
+  q3:f.shunt?82:NO,v1:f.v1?st.eng?14.2:12.7:NO,v2:f.c75?st.eng?14.2:12.6:NO,solar:f.c100?st.eng?150:0:NO,cell:b&&f.temp?72:NO,p1n:b&&f.p1&&f.p2&&f.hw?'':NO}}
+/* ---------- drawing ---------- */
+const T=(x,y,s,z=13,c=INK,a='start')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${c}" text-anchor="${a}">${s}</text>`;
+const box=(k,x,y,w,a,b,c,h=38,z=13.5)=>`<g class="h" tabindex="0" role="button" data-t="${k}" aria-label="${a}"><rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#14262f" style="stroke:${c}" stroke-width="1.8"/>${T(x+8,y+(b?h/2-2.5:h/2+4.5),a,z)}${b?T(x+8,y+h/2+12,b,11.5,MUT):''}</g>`;
+const tag=(k,x,y,w,a,c)=>`<g class="h" tabindex="0" role="button" data-t="${k}" aria-label="${a}"><rect class="bx" x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#14262f" style="stroke:${c}" stroke-width="1.8"/>${T(x+w/2,y+16.3,a,12,INK,'middle')}</g>`;
+const W=(d,c,on,w=3,cl='flow')=>`<path d="${d}" stroke="#071820" stroke-width="${w+5}" fill="none"/><path class="w" data-w="${on}" data-c="${cl}" d="${d}" stroke="${c}" stroke-width="${w}"/>`;
+const tee=(x,on)=>`<rect class="w" data-w="${on}" data-c="" x="${x-7}" y="285" width="14" height="14" rx="3" style="fill:${NET}"/>`;
+const chip=(y,h,n,s,c)=>`<g><rect x="130" y="${y}" width="36" height="${h}" rx="7" fill="#14262f" stroke="${c}" stroke-width="1.8"/>${T(148,y+h/2+(s?0:5),n,14,INK,'middle')}${s?T(148,y+h/2+13,s,10,MUT,'middle'):''}</g>`;
+function draw(){const n='<g data-net>',e='</g>';$('#v').innerHTML=
+ /* power */
+ W('M268 122H246',RED,'scrp',2.6)+W('M340 141V184H164V198',RED,'comp',2.6)+n+W('M340 184V285',RED,'npow',2.6)+e+'<g data-skip>'+W('M340 184V330',RED,'bskip',2.6)+W('M366 330V262H100V240',BT,'wifi',2.6,'air')+T(236,256,'Wi-Fi',12,BT)+e
+ /* screen and computer */
+ +W('M50 152V198',USB,'hdmi')+W('M112 152V198',USB,'touch')+W('M268 72H256V173H150V198',USB,'gps',2.6)
+ /* network */
+ +n+W('M60 292H384',NET,'net',6,'')+W('M100 285V240',NET,'nc',3.4)+W('M235 285V240',NET,'gar',3.4)+W('M212 299V330',NET,'gw',3.4)+W('M212 368V388M212 426V446',NET,'gw',3.4)+W('M312 299V330',NET,'bnet',3.4)
+ +tee(100,'net')+tee(212,'net')+tee(235,'net')+tee(312,'net')+tee(340,'net')+tag('cap',28,280,50,'End',NET)+tag('cap',352,280,34,'End',NET)+e
+ /* bluetooth */
+ +W('M16 357H7V240M16 407H7M16 515H7V350',BT,'bt',2.6,'air')
+ /* sensors: each has its own wire */
+ +[['fuel',290],['p1',284],['p2',278],['hw',272],['temp',266]].map(([k,x],i)=>W(`M296 ${407+i*46}H${x}V366`,SIG,k,1.8,'')).join('')+W('M390 25H395V349H390',SIG,'pageb',1.8,'')
+ +W('M118 357H130M118 407H130',LI,'yes',2.6,'')+W('M67 426V442',ONE,'v1',2,'')+W('M118 461H130',ONE,'v1',2,'')+W('M118 515H130',NAV,'yes',2.6,'')
+ /* boxes */
+ +`<g class="h" tabindex="0" role="button" data-t="open" aria-label="Dash screen, open it big"><rect class="bx" x="6" y="6" width="240" height="146" rx="9" fill="#02070a" stroke="${BT}" stroke-width="1.8"/><g transform="translate(10 9.6) scale(.29)" data-scr></g></g>`
+ +`<g class="h" tabindex="0" role="button" data-t="page" aria-label="PAGE button"><rect class="bx" x="268" y="6" width="122" height="38" rx="19" fill="#12303c" style="stroke:${SIG}" stroke-width="1.8"/>${T(329,30,'PAGE',15,INK,'middle')}</g>`
+ +box('gps',268,53,122,'Small GPS','Own USB cable',USB)+box('fuse',268,103,122,'Fuse 3','HOUSE, at helm',RED)
+ +tag('hdmi',22,163,56,'HDMI',USB)+tag('touch',84,163,56,'Touch',USB)
+ +box('comp',6,198,172,'Dash computer','Sealed, under the dash',INK,42,15)+n+box('garmin',188,198,102,'Garmin','NAV fuse 4',NAV,42)+tag('npow',300,226,80,'Net power',RED)+tag('drop',74,250,52,'Plug',NET)+T(388,318,'NMEA 2000',12,NET,'end')+e
+ +tag('bt',4,310,76,'Bluetooth',BT)
+ +box('c100',16,338,102,'Victron 100/30','Solar watts',BT,38,12.8)+box('shunt',16,388,102,'Shunt','Lithium percent',BT)+box('vwire',16,442,102,'Thin wire','Volts, fused',ONE)+box('c75',16,496,102,'Victron 75/10','Battery 2 volts',BT,38,12.8)
+ +chip(338,88,'#3','House',LI)+chip(442,38,'#1','',ONE)+chip(496,38,'#2','',NAV)
+ +n+box('gw',174,330,82,'Gateway','Translates',NET)+box('hub',174,388,82,'Hub','Yamaha',NET)+box('motor',174,446,82,'Yamaha 90','Stern',INK)+e
+ +box('board',264,330,126,'Sensor board','Dry box at dash',SIG)
+ +[['fuel','Fuel tank','Its sender'],['p1','Pump 1','Its red wire'],['p2','Pump 2','Its red wire'],['hw','High water','Alarm wire'],['temp','Lithium temp','On battery 3']].map(([k,a,b],i)=>box(k,296,388+i*46,94,a,b,SIG,38,13)).join('')
+ +[[NET,'Motor and Garmin network',0],[USB,'Plain cable',0],[SIG,'Two thin wires',0],[RED,'12 V power',0],[BT,'Radio, no wire',1]].map(([c,a,d],i)=>{const x=i<3?16:146,y=i<3?556+i*20:i===3?576:596;return `<path d="M${x} ${y-4}h20" stroke="${c}" stroke-width="3.4" ${d?'stroke-dasharray="1.5 6" stroke-linecap="round"':''}/>`+T(x+27,y,a,12,MUT)}).join('')}
+/* ---------- words ---------- */
+const I={
+ comp:['Dash computer','A sealed boat computer that takes 12 V and has the network plug built in. It shuts itself down safely when you cut the power.','The screen goes blank. The Garmin, pumps, alarm and motor carry on.'],
+ hdmi:['HDMI cable','Carries the picture to the screen.','No picture. The computer is still running and counting.'],
+ touch:['Touch cable','A USB cable that tells the computer where you tapped.','Tapping does nothing, but PAGE still works.'],
+ gps:['Small GPS','A little GPS on a USB cable. It gives speed and the anchor watch with the Garmin off.','The Garmin’s own GPS takes over while the Garmin is on.'],
+ fuse:['Fuse 3','On the HOUSE block. It feeds the screen, the computer and the network.','Everything on this page goes dark. The Garmin still works as a chart, and so do the pumps, alarm and motor.'],
+ garmin:['Garmin','One cable to the network. It gives depth and water temperature, and keeps its own power on NAV fuse 4.','No depth or water temperature here. The Garmin itself still works.','Only some models have the plug. We need your exact model.'],
+ npow:['Network power','The network needs one 12 V feed on its own small fuse.','The network goes quiet, and so does the sensor board, which gets its power from it.'],
+ drop:['Computer’s network plug','One cable from the network to the computer.','The computer stops hearing the motor, Garmin and sensor board. GPS and Bluetooth still work.'],
+ cap:['End plugs','One small plug on each end of the network. It needs exactly two.','The network can get flaky or stop. This shows the worst case.'],
+ bt:['Bluetooth','The Victron parts send their numbers out by radio, so no wire has to run from the stern.','No battery or solar numbers. Your phone may still see them up close.','We must test that it reaches from the stern seat to the dash. If not, a cable does the same job.'],
+ c100:['Victron 100/30','Already in the plan for the 200 W panels. It also sends the solar watts.','No solar watts. The panels still charge.'],
+ shunt:['Shunt','Already in the plan. It counts what goes in and out of the lithium, and one spare input reads battery 1’s volts.','No lithium percent and no battery 1 volts.'],
+ vwire:['Thin wire to battery 1','One small fused wire from battery 1’s plus post to the shunt. That is how you get its volts with nothing extra to buy.','No battery 1 volts.'],
+ c75:['Victron 75/10','Already in the plan for the 50 W panel. It is wired to battery 2, so it knows its volts.','No battery 2 volts.'],
+ gw:['Yamaha gateway','Turns Yamaha’s own signal into the network’s language.','No RPM, engine temperature, fuel burned or range.','We still have to confirm which numbers your motor sends, and how the gateway gets power.'],
+ hub:['Yamaha hub','Where the motor’s data cable and the gateway plug together.','No motor numbers.','You may already have one behind your gauges. A photo of the gauges and the wiring behind them will tell us.'],
+ motor:['Yamaha 90’s data cable','Runs from the motor up to the dash.','No motor numbers. The motor itself does not care.','Your motor’s exact model decides if this works.'],
+ board:['Sensor board','A small board in a dry box under the dash. It turns plain wires into data. One network cable brings its power and carries its numbers.','No fuel level, pump counts, high water or lithium temperature, and PAGE stops. Touch still works.'],
+ fuel:['Fuel sender','Two wires from the new tank’s sender.','No fuel level.','Pick a tank whose sender the board can read.'],
+ p1:['Pump 1 wire','A thin fused wire off the pump’s red wire, after its switch. It is live only while the pump runs.','The Bilge page stops counting. The pump still works.'],
+ p2:['Pump 2 wire','The same as pump 1.','The Bilge page stops counting. The pump still works.'],
+ hw:['High-water wire','A thin fused wire off the main alarm.','No high-water notice on the screen. The real alarm still sounds.'],
+ temp:['Lithium temperature','A small sensor taped to battery 3, with a thin cable to the dash.','No lithium temperature.']};
+const back='Tap it again to plug it back in.';
+const SC=[['All working',{},{eng:true},'Underway','Tap any box or cable to unplug it and see what the screen loses. Tap the screen to see it big.'],
+ ['At anchor',{},{eng:false,garOff:true},'Anchor','Motor and Garmin off. The small GPS still watches the anchor, and the batteries come in by Bluetooth.'],
+ ['Skip the network',{skip:true},{eng:true},'Underway','No NMEA network. You lose <b>RPM, engine temperature, fuel burned, range, depth and water temperature</b>. Fuel level, batteries, pumps, speed and anchor still work, because the sensor board can use Wi-Fi.'],
+ ['Motor cable out',{motor:true},{eng:true},'Underway','The motor’s data cable came loose, so there are no motor numbers. The motor keeps running, and everything else still shows.',1],
+ ['End plug missing',{cap:true},{eng:true},'Underway','One end plug fell off. The network can get flaky or stop, so this shows the worst case. It is the first thing to check if numbers drop out.',1],
+ ['Bluetooth drops',{bt:true},{eng:false},'Anchor','The dash cannot hear the stern. The batteries are fine, but you can’t see their numbers here. If this happens often, we run a cable.',1],
+ ['Wet screen',{wet:true},{eng:true},'Underway','Water on the glass can confuse touch. Press PAGE to change pages.',1],
+ ['Sensor board dies',{board:true},{eng:true},'Bilge','No fuel, pump or high-water numbers, and PAGE stops too. The pumps and the real alarm never needed it.',1],
+ ['Computer dies',{comp:true},{eng:true},'Underway','The screen is blank. The Garmin, radio, pumps, alarm and motor all carry on without it.',1]];
+/* ---------- running it ---------- */
+const say=h=>$('#msg').innerHTML=h,hint=h=>$$('.din').forEach(e=>e.innerHTML=h||'<b>Tap a number</b> to see where it comes from.');
+function paint(){const f=flow();f.yes=true;$$('[data-w]').forEach(e=>{const on=!!f[e.dataset.w];e.classList.toggle('on',on);if(e.dataset.c)e.classList.toggle(e.dataset.c,e.dataset.c==='air'||on)});
+ $$('[data-t]').forEach(e=>e.classList.toggle('out',!!U[e.dataset.t]));$$('[data-net]').forEach(e=>e.classList.toggle('gone',f.skip));$$('[data-skip]').forEach(e=>e.style.display=f.skip?'':'none');
+ const g=f.pic?DASH.svg(data(),pg,{look:st.eng?'sun':'dark'}):'<rect width="800" height="480" fill="#000"/>'+(f.fuse?'<text x="400" y="250" font-size="34" fill="#9db7c4" text-anchor="middle">No signal</text>':'');
+ $$('[data-scr],[data-big]').forEach(e=>e.innerHTML=g);$('#sc').innerHTML='<a class="lk" href="../">‹ Batteries</a>'+SC.map((s,i)=>`<button data-sc="${i}" class="${s[4+1]?'bad':''}" aria-pressed="${i===cur}">${s[0]}</button>`).join('')+'<a class="lk" href="../screen/">Screen what-ifs ›</a>'}
+function scenario(i){const s=SC[i];cur=i;U={...s[1]};st={...s[2]};pg=s[3];paint();say(s[4]);hint()}
+function page(){const f=flow();if(!f.pic){say('The screen has no picture, so there is no page to turn.');return}if(!f.board||!f.pageb){const h='PAGE runs through the sensor board, and the board is not getting through. Tap the screen itself instead.';say(h);return hint(h)}pg=DASH.next(pg);paint();hint()}
+function tap(k){if(k==='page')return page();if(k==='open'){if(matchMedia('(min-width:900px),(orientation:landscape) and (max-height:500px)').matches)return say('The big one beside this is the same screen. Tap it there.');$('#dash').hidden=false;hint();return $('#dash [data-dx]').focus()}
+ if(U.skip&&['gw','hub','motor','garmin','npow','drop','cap'].includes(k))return say('This is not here if you skip the network.');
+ U[k]=!U[k];cur=-1;paint();const [a,b,c,d]=I[k];say(U[k]?`<b>${a}, unplugged.</b> ${c} ${back}`:`<b>${a}.</b> ${b}${d?` <i>${d}</i>`:''}`)}
+$('#v').onclick=e=>{const g=e.target.closest('[data-t]');if(g)tap(g.dataset.t)};$('#v').onkeydown=e=>{const g=e.target.closest('[data-t]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(g.dataset.t)}};
+$('#sc').onclick=e=>{const b=e.target.closest('[data-sc]');if(b){const x=$('#sc').scrollLeft;scenario(+b.dataset.sc);$('#sc').scrollLeft=x}};
+document.addEventListener('click',e=>{const t=e.target;if(t.id==='dash'||t.closest('[data-dx]'))return void($('#dash').hidden=true);if(t.closest('[data-dp]'))return page();if(!t.closest('[data-big]'))return;const f=flow(),p=t.closest('[data-p]'),k=t.closest('[data-k]');if(!f.pic)return;if(!f.touch)return hint(U.wet?'Touch is acting up in the wet. Use PAGE.':'Touch is unplugged. Use PAGE.');if(p){pg=p.dataset.p;paint();hint()}else if(k)hint(DASH.src(k.dataset.k))});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#dash').hidden=true});
+draw();scenario(0);
+</script></body></html>

@@ -34,7 +34,7 @@ const SRC={
  eng:['Engine temperature','From the motor, through the Yamaha gateway.','Not confirmed for your motor. It may only have an overheat alarm.'],
  sea:['Water temperature','From the Garmin’s transducer.','Only if your transducer measures it.'],
  v1:['Battery 1','Voltage only. The screen warns you under 12.4 V, because nothing should be draining this one. While the motor charges it reads about 14 V.',''],
- v2:['Battery 2','Voltage only. The screen warns you under 12.2 V. It reads a little low while the radio and lights are using it.',''],
+ v2:['Battery 2','Voltage only. The screen warns you under 12.2 V. It comes from the small solar controller that keeps this battery full. It reads a little low while the radio and lights are using it.',''],
  sun:['Solar','What the panels are making right now, from the Victron controllers.',''],
  q3:['Lithium','From the shunt. The line guesses the night from what you are using now, with solar fading out by 8 PM. It aims to keep 20%.','It is a guess, and clouds or a fridge will change it.'],
  drift:['Anchor','How far you have moved from where you dropped it, from the small GPS. You set the circle when you anchor. It works with the Garmin off.','Not a replacement for looking around.'],
@@ -47,7 +47,7 @@ const SRC={
 const num=v=>typeof v==='number';
 const clk=h=>{h=(h%24+24)%24;let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){M=0;H=(H+1)%24}return `${H%12||12}:${String(M).padStart(2,'0')} ${H<12?'AM':'PM'}`};
 /* walk the lithium forward to 7 AM: half of today's solar on average until 8 PM, none after */
-const ahead=d=>{const end=d.h<7?7:31,pts=[[d.h,d.q3]];let q=d.q3,low=q<=KEEP?d.h:0;for(let t=d.h;t<end-.01;t+=.25){const w=(t>=7&&t<20?d.solar*.5:0)+d.cord-d.out;q=Math.max(0,Math.min(100,q+w*.25/WH*100));pts.push([t+.25,q]);if(!low&&q<=KEEP)low=t+.25}return{pts,low,e:Math.round(q),end}};
+const ahead=d=>{const end=d.h<7?7:31,pts=[[d.h,d.q3]];let q=d.q3,low=q<=KEEP?d.h:0;for(let t=d.h;t<end-.01;t+=.25){const w=(t>=7&&t<20?(num(d.solar)?d.solar:0)*.5:0)+d.cord-d.out;q=Math.max(0,Math.min(100,q+w*.25/WH*100));pts.push([t+.25,q]);if(!low&&q<=KEEP)low=t+.25}return{pts,low,e:Math.round(q),end}};
 const rng=d=>Math.max(0,Math.round((d.fuel-KEEP)/100*TANK*d.mpg));
 /* worst first. 2 = red, 1 = yellow */
 function warns(d){const w=[],t=d.p1[6],u=d.p2[6];
@@ -56,7 +56,7 @@ function warns(d){const w=[],t=d.p1[6],u=d.p2[6];
  if(!d.crank){if(num(d.v1)&&d.v1<LOW1)w.push([1,`Battery 1 is low, ${d.v1.toFixed(1)} V. It may not start`,'Anchor']);if(!d.two&&num(d.v2)&&d.v2<LOW2)w.push([1,`Battery 2 is low, ${d.v2.toFixed(1)} V`,'Anchor'])}
  if(!num(d.q3)){if(d.q3!=='No data')w.push([1,`Lithium: ${d.q3.toLowerCase()}`,'Anchor'])}else if(!d.run){const l=ahead(d).low;if(l)w.push([1,l===d.h?`Lithium is down to ${d.q3}%`:`Lithium low by ${clk(l)}`,'Anchor'])}
  if(num(d.cell)&&d.cell<=32)w.push([1,'Lithium too cold to charge','Anchor']);if(!d.now2&&!u&&t>=5)w.push([1,`Pump 1 ran ${t} times today`,'Bilge']);if(num(d.fuel)&&d.fuel<=30)w.push([1,num(d.mpg)?`Low fuel, ${rng(d)} mi to reserve`:`Low fuel, ${d.fuel}%`,'Underway']);
- const gone=[[d.rpm,'the motor','Underway'],[d.q3,'the lithium','Anchor'],[d.v1,'battery 1','Anchor'],[d.two?0:d.v2,'battery 2','Anchor'],[d.fuel,'the fuel tank','Underway'],[d.spd,'the GPS','Underway'],[d.p1n||0,'the bilge','Bilge']].filter(q=>q[0]==='No data');if(gone.length)w.push([1,'No data from '+gone[0][1],gone[0][2]]);
+ const gone=[[d.rpm,'the motor','Underway'],[d.q3,'the lithium','Anchor'],[d.v1,'battery 1','Anchor'],[d.two?0:d.v2,'battery 2','Anchor'],[d.fuel,'the fuel tank','Underway'],[d.spd,'the GPS','Underway'],[d.depth,'the Garmin','Underway'],[d.p1n||0,'the bilge','Bilge']].filter(q=>q[0]==='No data');if(gone.length)w.push([1,'No data from '+gone[0][1],gone[0][2]]);
  return w.sort((a,b)=>b[0]-a[0])}
 /* drawing helpers */
 const t=(x,y,s,z,f='ink',a='start',w=700,e='')=>`<text x="${x}" y="${y}" font-size="${z}" fill="var(--${f})" text-anchor="${a}" style="font-weight:${w}" ${e}>${s}</text>`;
@@ -73,7 +73,7 @@ Underway(d){const f=num(d.fuel),r=f&&num(d.mpg);return grp('spd',24,54,340,170,v
  +hl(24,304,752,2)+cell('depth',24,320,170,'Depth',fx(d.depth),'ft',56,num(d.depth)&&d.depth<2.5)+cell('eng',214,320,190,'Engine',d.eng,'°F',56,num(d.eng)&&d.eng>=200)+cell('sea',424,320,160,'Water',d.sea,'°F',56)+cell('v1',604,320,180,'Battery 1',fx(d.v1),'V',56,low(d.v1))},
 Anchor(d){const has=num(d.q3);let g=t(24,78,'Lithium',24,'mut','start',600)+val(24,168,d.q3,'%',100,'ink',38);
  if(has){const a=ahead(d),W=420,y=q=>340-q*.96,X=h=>24+(h-d.h)/(a.end-d.h)*W,c=a.low?'bad':'b3',up=d.solar+d.cord-d.out,L=a.pts.map(p=>X(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('L');
-  g+=t(24,212,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,29,a.low?'bad':'ink','start',600)+`<path d="M24 340L${L}V340Z" fill="var(--${c})" opacity=".25"/><path d="M24 ${y(KEEP)}h${W}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 6"/><path d="M${L}" stroke="var(--${c})" stroke-width="6" fill="none"/>`+t(24,364,'Now',22,'mut','start',600)+t(444,364,'7 AM',22,'mut','end',600)+t(24,402,`Using ${d.out} W, solar ${d.solar} W`,24,'mut','start',600)}
+  g+=t(24,212,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,29,a.low?'bad':'ink','start',600)+`<path d="M24 340L${L}V340Z" fill="var(--${c})" opacity=".25"/><path d="M24 ${y(KEEP)}h${W}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 6"/><path d="M${L}" stroke="var(--${c})" stroke-width="6" fill="none"/>`+t(24,364,'Now',22,'mut','start',600)+t(444,364,'7 AM',22,'mut','end',600)+t(24,402,`Using ${d.out} W, solar ${num(d.solar)?d.solar+' W':'no data'}`,24,'mut','start',600)}
  else g+=t(24,216,d.q3==='No data'?'Check the Victron app':'It is not feeding anything',26,'ink','start',600);
  return grp('q3',24,56,440,350,g)+hl(484,64,2,338)+cell('drift',510,60,270,'Moved from anchor',d.drift,`of ${d.ring} ft`,60,num(d.drift)&&d.drift>d.ring)+hl(510,170,266,2)
  +cell('v1',510,184,130,'Battery 1',fx(d.v1),'V',46,low(d.v1))+(d.two?cell('sun',660,184,130,'Solar',d.solar,'W',46):cell('v2',660,184,130,'Battery 2',fx(d.v2),'V',46,low(d.v2,LOW2)))+hl(510,286,266,2)
