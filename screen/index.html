@@ -21,11 +21,11 @@ footer{font-size:14px;color:#a9bec5;margin:16px 2px 0;line-height:1.45}
 /* The dash screen, drawn once as an 800 x 480 picture. The wiring sims, the data sim and the mock-up all use it.
    Any value can be a word instead of a number ('Off', 'No data') when it is not available. */
 const DASH=(()=>{
-const P=['Underway','Anchor','Night','Bilge','Trip'],TITLE={Underway:'Underway',Anchor:'At anchor',Night:'Night',Bilge:'Bilge',Trip:'Trip and service'};
+const P=['Underway','Anchor','Sleep','Bilge','Trip'],TITLE={Underway:'Underway',Anchor:'At anchor',Sleep:'Sleep',Bilge:'Bilge',Trip:'Trip and service'};
 /* examples: 24 gal tank, 200 Ah lithium, 20% kept in reserve on both. LOW1 and LOW2 are the battery 1 and 2 warnings, in volts */
 const TANK=24,WH=2560,KEEP=20,LOW1=12.4,LOW2=12.2;
-const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:64,solar:0,cord:0,cell:72,p1:[1,0,2,1,1,0,2],p2:[0,0,0,0,0,0,0],now1:false,now2:false,high:false,long:'20 sec',last:'2:10 PM',trip:14.2,used:4.2,hrs:212,svc:38};
-const LOOK={sun:'--bg:#f6f8f7;--ink:#07161d;--mut:#3d535d;--line:#bfcccf;--b1:#0b62b4;--b3:#00705c;--bad:#b3180f;--badink:#fff;--warn:#ffcf4a;--tab:#dfe7e8',dark:'--bg:#050d11;--ink:#f3faf9;--mut:#a9bec5;--line:#29404b;--b1:#8ccbff;--b3:#78e8d0;--bad:#ff6b5c;--badink:#1c0300;--warn:#ffd45c;--tab:#10212a',night:'--bg:#000;--ink:#c8452f;--mut:#93301f;--line:#3a120b;--b1:#c8452f;--b3:#c8452f;--bad:#ff5a40;--badink:#000;--warn:#c8452f;--tab:#120402'};
+const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:64,solar:0,cord:0,cell:72,air:84,p1:[1,0,2,1,1,0,2],p2:[0,0,0,0,0,0,0],now1:false,now2:false,high:false,long:'20 sec',last:'2:10 PM',trip:14.2,used:4.2,hrs:212,svc:38};
+const LOOK={day:'--bg:#f6f8f7;--ink:#07161d;--mut:#3d535d;--line:#bfcccf;--b1:#0b62b4;--b3:#00705c;--bad:#b3180f;--badink:#fff;--warn:#ffcf4a;--tab:#dfe7e8',night:'--bg:#000;--ink:#c8452f;--mut:#93301f;--line:#3a120b;--b1:#c8452f;--b3:#c8452f;--bad:#ff5a40;--badink:#000;--warn:#c8452f;--tab:#120402'};
 const SRC={
  spd:['Speed','From the Garmin’s GPS, over the network. It goes away when the Garmin is off.','Needs a Garmin with the network port. Send me the model.'],
  rpm:['RPM','From the motor, through the Yamaha gateway.','Needs your exact motor model checked.'],
@@ -37,12 +37,13 @@ const SRC={
  v2:['Battery 2','Voltage only. The screen warns you under 12.2 V. It comes from the small solar controller that keeps this battery full. It reads a little low while the radio and lights are using it.',''],
  sun:['Solar','What the panels are making right now, from the Victron controllers.',''],
  q3:['Lithium','From the shunt. The line guesses the night from what you are using now, with solar fading out by 8 PM. It aims to keep 20%.','It is a guess, and clouds or a fridge will change it.'],
+ air:['Outside temperature','From a small sensor in the shade, wired to our sensor board. The Garmin does not measure air by itself.','One extra cheap sensor.'],
  cell:['Lithium temperature','Lithium must not be charged below freezing.','Needs a temperature sensor on the battery. The battery itself must also block cold charging.'],
  pump:['Pump runs','Our board watches each pump’s wire and counts every run. More runs each day is the early sign of a leak.','It only counts while the screen has power, unless we give the board its own small always-on feed.'],
  flt:['High water','Watches the main alarm’s float.','The real alarm has its own wiring and does not need this screen.'],
  trip:['This trip','Distance from the Garmin and fuel burned from the motor.','Fuel burn is not confirmed for your motor.'],
  svc:['Engine hours','Counted from the motor. You reset it after each service.','We can count hours ourselves if the motor does not send them.'],
- all:['Night check','One line that says all is well, or what is wrong. The screen goes black after a few seconds. Any tap or PAGE wakes it. A red warning wakes it by itself.','']};
+ all:['Sleep check','One line that says all is well, or what is wrong. The screen goes black after a few seconds. Any tap or PAGE wakes it. A red warning wakes it by itself.','']};
 const num=v=>typeof v==='number';
 const clk=h=>{h=(h%24+24)%24;let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){M=0;H=(H+1)%24}return `${H%12||12}:${String(M).padStart(2,'0')} ${H<12?'AM':'PM'}`};
 /* walk the lithium forward to 7 AM: half of today's solar on average until 8 PM, none after */
@@ -77,15 +78,17 @@ Anchor(d){const has=num(d.q3);let g=t(24,78,'Lithium',24,'mut','start',600)+val(
  return grp('q3',24,56,440,350,g)+hl(484,64,2,338)+cell('v1',510,58,270,'Battery 1',fx(d.v1),'V',60,low(d.v1))+hl(510,168,266,2)
  +(d.two?cell('sun',510,182,270,'Solar',d.solar,'W',60):cell('v2',510,182,270,'Battery 2',fx(d.v2),'V',60,low(d.v2,LOW2)))+hl(510,292,266,2)
  +cell('cell',510,306,270,'Lithium temperature',d.cell,'°F',46,num(d.cell)&&d.cell<=32)},
-Night(d){const w=warns(d);return grp('all',24,64,752,210,t(24,176,clk(d.h).replace(/ .M/,''),128)+t(24,250,w.length?w[0][1]:'All good',w.length?32:56,w.length?'bad':'ink'))+hl(24,290,752,2)+cell('q3',24,308,240,'Lithium',d.q3,'%',64)+(d.two?cell('v1',290,308,250,'Battery 1',fx(d.v1),'V',64,low(d.v1)):cell('v2',290,308,250,'Battery 2',fx(d.v2),'V',64,low(d.v2,LOW2)))+cell('pump',560,308,230,'Pump runs',d.p1n==='No data'?d.p1n:d.p1[6]+d.p2[6],'today',64)},
+Sleep(d){const w=warns(d);return grp('all',24,64,752,210,t(24,176,clk(d.h).replace(/ .M/,''),128)+t(24,250,w.length?w[0][1]:'All good',w.length?32:56,w.length?'bad':'ink'))+hl(24,290,752,2)+cell('q3',24,308,240,'Lithium',d.q3,'%',64)+(d.two?cell('v1',290,308,250,'Battery 1',fx(d.v1),'V',64,low(d.v1)):cell('v2',290,308,250,'Battery 2',fx(d.v2),'V',64,low(d.v2,LOW2)))+cell('pump',560,308,230,'Pump runs',d.p1n==='No data'?d.p1n:d.p1[6]+d.p2[6],'today',64)},
 Bilge(d){const n=d.p1n==='No data',c=d.p1[6],u=d.p2[6],m=Math.max(4,...d.p1),D=['Fri','Sat','Sun','Mon','Tue','Wed','Now'],hot=u||d.now2||c>=5,st=n?'No data':d.now2||u?'Water got to pump 2':d.now1?'Running now':c>=5?'More than usual':'Normal';
  return grp('pump',24,56,440,350,t(24,78,'Pump 1 runs each day',24,'mut','start',600)+t(24,124,st,42,n?'mut':hot?'bad':'ink')+(n?'':d.p1.map((q,i)=>{const h=Math.max(4,q/m*190),x=24+i*63;return `<rect x="${x}" y="${366-h}" width="46" height="${h}" rx="4" fill="var(--${i===6?c>=5?'bad':'b3':'mut'})" opacity="${i===6?1:.55}"/>`+t(x+23,358-h,q,24,'ink','middle')+t(x+23,394,D[i],22,'mut','middle',600)}).join('')))
  +hl(484,64,2,338)+cell('pump',510,58,270,'Last run',n?'No data':[d.now1?'Now':d.last],'',46)+cell('pump',510,148,270,'Longest today',n?'No data':[d.long],'',46)+hl(510,236,266,2)+cell('pump',510,250,270,'Pump 2 today',n?'No data':[d.now2?'Running':u?u+' runs':'Not needed'],'',42,u||d.now2)+cell('flt',510,336,270,'High water',n?'No data':[d.high?'Water is high':'Dry'],'',42,d.high)},
 Trip(d){return cell('trip',24,62,350,'Distance',d.trip,'miles',92)+cell('trip',410,62,370,'Fuel used',d.used,'gal',92)+hl(24,216,752,2)+cell('trip',24,236,230,'Average',d.mpg,'mpg',60)+cell('svc',280,236,240,'Engine hours',d.hrs,'',60)+cell('svc',540,236,240,'Service in',d.svc,'hours',60)+t(24,382,'Left the ramp at 11:05 AM',24,'mut','start',600)}};
 const red=d=>warns(d).some(q=>q[0]===2);
-/* o.look: 'sun' or 'dark'. o.black: night page asleep */
-function svg(d,pg,o={}){const n=pg==='Night',w=warns(d);if(o.black&&!red(d))return '<rect width="800" height="480" fill="#000"/>';
- return `<g style="${LOOK[n?'night':o.look||'sun']}"><rect width="800" height="480" fill="var(--bg)"/>`+(w.length&&!n?`<g data-p="${w[0][2]}"><rect width="800" height="50" fill="var(--${w[0][0]===2?'bad':'warn'})"/>`+`<text x="20" y="35" font-size="26" style="font-weight:700" fill="${w[0][0]===2?'var(--badink)':'#1d1400'}">${w[0][1]}</text>`+(w.length>1?`<text x="780" y="35" font-size="26" text-anchor="end" style="font-weight:700" fill="${w[0][0]===2?'var(--badink)':'#1d1400'}">+${w.length-1}</text>`:'')+'</g>':t(20,35,TITLE[pg],25,'ink','start',600)+t(780,35,clk(d.h),25,'mut','end',600))
+/* the day and night button, top right on every page but Sleep */
+const moon=(n,c,x)=>`<g data-n="1"><rect x="${x}" width="${800-x}" height="58" fill="transparent"/>`+(n?`<circle cx="768" cy="25" r="7" fill="${c}"/><path d="M768 9v5M768 36v5M752 25h5M779 25h5M757 14l3.500 3.500M775.500 32.500l3.500 3.500M757 36l3.500-3.500M775.500 17.500l3.500-3.500" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`:`<path d="M772 11a14.500 14.500 0 1 0 10 20a12 12 0 0 1-10-20z" fill="${c}"/>`)+'</g>';
+/* o.night: red on black. o.black: Sleep page gone dark */
+function svg(d,pg,o={}){const z=pg==='Sleep',n=z||!!o.night,w=warns(d),hot=w.length&&w[0][0]===2,ban=w.length&&!z,bf=hot?'bad':n?'line':'warn',bi=hot?'var(--badink)':n?'var(--ink)':'#1d1400';if(o.black&&!red(d))return '<rect width="800" height="480" fill="#000"/>';
+ return `<g style="${LOOK[n?'night':'day']}"><rect width="800" height="480" fill="var(--bg)"/>`+(ban?`<g data-p="${w[0][2]}"><rect width="800" height="50" fill="var(--${bf})"/>`+`<text x="20" y="35" font-size="26" style="font-weight:700" fill="${bi}">${w[0][1]}</text>`+(w.length>1?`<text x="730" y="35" font-size="26" text-anchor="end" style="font-weight:700" fill="${bi}">+${w.length-1}</text>`:'')+'</g>':t(20,35,TITLE[pg],25,'ink','start',600)+(z?grp('air',480,0,300,50,t(780,35,num(d.air)?`Outside ${d.air}°F`:'Outside: no data',25,'mut','end',600)):t(730,35,clk(d.h),25,'mut','end',600)))+(z?'':moon(n,ban?bi:'var(--mut)',ban?700:590))
  +DRAW[pg](d)+'<rect y="416" width="800" height="64" fill="var(--tab)"/>'+P.map((p,i)=>`<g data-p="${p}"><rect x="${i*160}" y="416" width="160" height="64" fill="${p===pg?'var(--ink)':'transparent'}"/>${t(i*160+80,457,p,25,p===pg?'bg':'mut','middle',600)}</g>`).join('')+'</g>'}
 const src=(k,x)=>{const [a,b,c]=SRC[k];return `<b>${a}</b> ${b}${x?' '+x:''}${c?` <i>${c}</i>`:''}`};
 return{P,base,svg,warns,red,src,next:p=>P[(P.indexOf(p)+1)%P.length]}})();
@@ -93,16 +96,16 @@ return{P,base,svg,warns,red,src,next:p=>P[(P.indexOf(p)+1)%P.length]}})();
 const $=q=>document.querySelector(q),NO='No data';
 const WHAT={Normal:{},'Low fuel':{fuel:24,go:'Underway'},'Engine hot':{eng:212,go:'Underway'},'Shallow':{depth:1.8,spd:6,rpm:1400,go:'Underway'},'Low lithium':{q3:34,go:'Anchor'},'Low start battery':{v1:12.3,go:'Anchor'},'Low battery 2':{v2:12.1,go:'Anchor'},'Cold lithium':{cell:30,go:'Anchor'},
  'Slow leak':{p1:[1,1,2,4,7,11,16],long:'48 sec',last:'9:21 PM',go:'Bilge'},'Pump 2 ran':{p1:[1,0,2,1,1,0,9],p2:[0,0,0,0,0,0,3],long:'2 min',last:'9:26 PM',go:'Bilge'},'Motor data lost':{rpm:NO,eng:NO,mpg:NO,used:NO,hrs:NO,svc:NO,go:'Underway'},'Battery data lost':{q3:NO,v1:NO,v2:NO,go:'Anchor'}};
-let pg='Underway',look='Bright sun',wh='Normal',wake=1,wt=0;
-const data=()=>{const day=pg==='Underway'||pg==='Trip';return{...DASH.base,h:day?14.55:pg==='Night'?2.2:21.5,run:day,v1:day?14.1:12.7,...WHAT[wh]}};
-function paint(){const n=pg==='Night';$('#fit').innerHTML=DASH.svg(data(),pg,{look:look==='Dark'?'dark':'sun',black:n&&!wake});
- $('#sc').innerHTML=Object.keys(WHAT).map(k=>`<button data-w="${k}" aria-pressed="${k===wh}">${k}</button>`).join('');$('#lk').innerHTML=['Bright sun','Dark'].map(k=>`<button data-l="${k}" aria-pressed="${k===look}">${k}</button>`).join('')}
-const hint=()=>{$('#info').innerHTML=pg==='Night'?'<b>Night</b>Red on black so it does not ruin your night vision. It goes dark after 10 seconds. Tap it to wake it.':'<b>Tap a number</b>You will see where it comes from, and what we still have to confirm.'};
+let pg='Underway',look='Day',wh='Normal',wake=1,wt=0;
+const data=()=>{const day=pg==='Underway'||pg==='Trip',nt=look==='Night';return{...DASH.base,h:pg==='Sleep'?2.2:nt?21.5:14.55,solar:nt||pg==='Sleep'?0:150,air:nt||pg==='Sleep'?74:84,run:day,v1:day?14.1:12.7,...WHAT[wh]}};
+function paint(){const n=pg==='Sleep';$('#fit').innerHTML=DASH.svg(data(),pg,{night:look==='Night',black:n&&!wake});
+ $('#sc').innerHTML=Object.keys(WHAT).map(k=>`<button data-w="${k}" aria-pressed="${k===wh}">${k}</button>`).join('');$('#lk').innerHTML=['Day','Night'].map(k=>`<button data-l="${k}" aria-pressed="${k===look}">${k}</button>`).join('')}
+const hint=()=>{$('#info').innerHTML=pg==='Sleep'?'<b>Sleep</b>One quick look if you get up at night. It goes dark after 10 seconds. Tap it to wake it.':'<b>Tap a number</b>You will see where it comes from, and what we still have to confirm.'};
 function awake(){wake=1;clearTimeout(wt);wt=setTimeout(()=>{wake=0;paint()},10000)}
-const asleep=()=>pg==='Night'&&!wake&&!DASH.red(data()),go=p=>{pg=p;if(p==='Night')awake();hint();paint()};
-$('#fit').onclick=e=>{if(asleep()){awake();return paint()}if(pg==='Night')awake();const p=e.target.closest('[data-p]'),k=e.target.closest('[data-k]');if(p)return go(p.dataset.p);if(k)$('#info').innerHTML=DASH.src(k.dataset.k)};
+const asleep=()=>pg==='Sleep'&&!wake&&!DASH.red(data()),go=p=>{pg=p;if(p==='Sleep')awake();hint();paint()};
+$('#fit').onclick=e=>{if(asleep()){awake();return paint()}if(pg==='Sleep')awake();if(e.target.closest('[data-n]')){look=look==='Night'?'Day':'Night';return paint()}const p=e.target.closest('[data-p]'),k=e.target.closest('[data-k]');if(p)return go(p.dataset.p);if(k)$('#info').innerHTML=DASH.src(k.dataset.k)};
 $('#page').onclick=()=>{if(asleep()){awake();return paint()}go(DASH.next(pg))};
-$('#sc').onclick=e=>{const k=e.target.dataset.w;if(!k)return;wh=k;const g=WHAT[k].go;if(pg==='Night')awake();else if(g)pg=g;hint();paint()};
-$('#lk').onclick=e=>{const k=e.target.dataset.l;if(k){look=k;if(pg==='Night')pg='Anchor';hint();paint()}};
+$('#sc').onclick=e=>{const k=e.target.dataset.w;if(!k)return;wh=k;const g=WHAT[k].go;if(pg==='Sleep')awake();else if(g)pg=g;hint();paint()};
+$('#lk').onclick=e=>{const k=e.target.dataset.l;if(k){look=k;if(pg==='Sleep')pg='Anchor';hint();paint()}};
 hint();paint();
 </script></body></html>
