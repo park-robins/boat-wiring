@@ -57,7 +57,7 @@ const P=['Underway','Anchor','Sleep','Trip'],TITLE={Underway:'Underway',Anchor:'
 /* examples: 24 gal tank, 200 Ah lithium, 20% kept in reserve on both. LOW1 and LOW2 are the battery 1 and 2 warnings, in volts */
 const TANK=24,WH=2560,KEEP=20,LOW1=12.4,LOW2=12.2;
 const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:77,solar:0,cord:0,cell:72,air:84,trip:14.2,used:4.2,hrs:212,svc:38};
-const LOOK={day:'--bg:#f6f8f7;--ink:#07161d;--mut:#3d535d;--line:#bfcccf;--b1:#0b62b4;--b3:#00705c;--bad:#b3180f;--badink:#fff;--warn:#ffcf4a;--tab:#dfe7e8;--bolt:#ffc61a;--edge:#07161d',night:'--bg:#000;--ink:#c8452f;--mut:#93301f;--line:#3a120b;--b1:#c8452f;--b3:#c8452f;--bad:#ff5a40;--badink:#000;--warn:#c8452f;--tab:#120402;--bolt:#ff6a4d;--edge:#ff6a4d'};
+const LOOK={day:'--bg:#f2f2f7;--card:#fff;--ink:#000;--mut:#56565e;--line:#dcdce2;--b1:#007aff;--b3:#34c759;--sea:#0a9fc4;--hot:#ff7a00;--bad:#d70015;--badbg:#e3122a;--badink:#fff;--warn:#ffb020;--warnink:#1a1000;--tab:#fff;--sel:#007aff;--selink:#fff;--bolt:#28b34b;--boltink:#fff',night:'--bg:#000;--card:#170503;--ink:#e0523a;--mut:#a23a28;--line:#3d130c;--b1:#c8452f;--b3:#c8452f;--sea:#a23a28;--hot:#a23a28;--bad:#ff6a50;--badbg:#ff5a40;--badink:#000;--warn:#3d130c;--warnink:#ff6a50;--tab:#170503;--sel:#4a170e;--selink:#ff6a50;--bolt:#e0523a;--boltink:#000'};
 const SRC={
  spd:['Speed','From the Garmin’s GPS, over the network. It goes away when the Garmin is off.','Needs a Garmin with the network port. Send me the model.'],
  rpm:['RPM','From the motor, through the Yamaha gateway.','Needs your exact motor model checked.'],
@@ -82,43 +82,64 @@ const rng=d=>Math.max(0,Math.round((d.fuel-KEEP)/100*TANK*d.mpg));
 /* worst first. 2 = red, 1 = yellow */
 function warns(d){const w=[];
  if(num(d.eng)&&d.eng>=200)w.push([2,'Engine hot. Slow down and stop','Underway']);if(num(d.depth)&&d.depth<2.5)w.push([2,`Shallow, ${d.depth} ft`,'Underway']);
- if(!d.crank){if(num(d.v1)&&d.v1<LOW1)w.push([1,`Battery 1 is low, ${d.v1.toFixed(1)} V. It may not start`,'Anchor']);if(!d.two&&num(d.v2)&&d.v2<LOW2)w.push([1,`Battery 2 is low, ${d.v2.toFixed(1)} V`,'Anchor'])}
+ if(!d.crank){if(num(d.v1)&&d.v1<LOW1)w.push([1,`Battery 1 is low, ${d.v1.toFixed(1)} V. May not start`,'Anchor']);if(!d.two&&num(d.v2)&&d.v2<LOW2)w.push([1,`Battery 2 is low, ${d.v2.toFixed(1)} V`,'Anchor'])}
  if(!num(d.q3)){if(d.q3!=='No data')w.push([1,`Lithium: ${d.q3.toLowerCase()}`,'Anchor'])}else if(!d.run){const l=ahead(d).low;if(l)w.push([1,l===d.h?`Lithium is down to ${d.q3}%`:`Lithium low by ${clk(l)}`,'Anchor'])}
  if(num(d.cell)&&d.cell<=32)w.push([1,'Lithium too cold to charge','Anchor']);if(num(d.fuel)&&d.fuel<=30)w.push([1,num(d.mpg)?`Low fuel, ${rng(d)} mi to reserve`:`Low fuel, ${d.fuel}%`,'Underway']);
  const gone=[[d.rpm,'the motor','Underway'],[d.q3,'the lithium','Anchor'],[d.v1,'battery 1','Anchor'],[d.two?0:d.v2,'battery 2','Anchor'],[d.fuel,'the fuel tank','Underway'],[d.depth,'the Garmin','Underway']].filter(q=>q[0]==='No data');if(gone.length)w.push([1,'No data from '+gone[0][1],gone[0][2]]);
  return w.sort((a,b)=>b[0]-a[0])}
 /* drawing helpers */
-const t=(x,y,s,z,f='ink',a='start',w=700,e='')=>`<text x="${x}" y="${y}" font-size="${z}" fill="var(--${f})" text-anchor="${a}" style="font-weight:${w}" ${e}>${s}</text>`;
-const val=(x,y,v,u,z,f='ink',uz=Math.max(20,z*.4))=>num(v)||typeof v==='object'?t(x,y,`${typeof v==='object'?v[0]:v.toLocaleString()}${u?`<tspan font-size="${uz}" dx="${uz*.2}" fill="var(--mut)" style="font-weight:600">${u}</tspan>`:''}`,z,f):t(x,y,v,Math.min(z,z>60&&v.length<8?48:32),'mut');
+const FONT="-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,Inter,'Helvetica Neue',sans-serif";
+const t=(x,y,s,z,f='ink',a='start',w=600)=>`<text x="${x}" y="${y}" font-size="${z}" fill="var(--${f})" text-anchor="${a}" style="font-family:${FONT};font-weight:${w};letter-spacing:${z>60?'-.035em':z>30?'-.02em':'-.005em'}">${s}</text>`;
+const val=(x,y,v,u,z,f='ink',uz=Math.max(20,z*.42))=>num(v)||typeof v==='object'?t(x,y,`${typeof v==='object'?v[0]:v.toLocaleString()}${u?`<tspan font-size="${uz}" dx="${uz*.18}" fill="var(--mut)" style="font-weight:600;letter-spacing:0">${u}</tspan>`:''}`,z,f,'start',700):t(x,y-(z>60?z*.12:2),v,z>60?46:30,'mut','start',600);
 const grp=(k,x,y,w,h,s)=>`<g data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>${s}</g>`;
-const cell=(k,x,y,w,l,v,u,z,bad)=>grp(k,x,y,w,34+z,t(x,y+20,l,24,'mut','start',600)+val(x,y+28+z*.82,v,u,z,bad?'bad':'ink'));
-const bar=(x,y,w,p,c)=>`<rect x="${x}" y="${y}" width="${w}" height="16" rx="4" fill="var(--line)"/><rect x="${x}" y="${y}" width="${w*Math.max(0,Math.min(100,p))/100}" height="16" rx="4" fill="var(--${c})"/>`;
-const hl=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--line)"/>`;
-const fx=v=>num(v)?[v.toFixed(1)]:v,low=(v,n=LOW1)=>num(v)&&v<n;
+/* a rounded card */
+const card=(k,x,y,w,h,s)=>`<g data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="var(--card)"/>${s}</g>`;
+/* icons on a 24 grid. f: filled, otherwise a line drawing */
+const ICON={Underway:['M12 2.500l7.500 18.200-7.500-4.200-7.500 4.200z',1],Anchor:['M12 7.500V21M4.500 13a7.500 7.500 0 0 0 15 0M8.500 11h7M12 7.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z'],Sleep:['M20.500 14.500A8.700 8.700 0 1 1 9.500 3.500a7.200 7.200 0 0 0 11 11z',1],Trip:['M8.500 18.500H15a3.250 3.250 0 0 0 0-6.500H9a3.250 3.250 0 0 1 0-6.500h6.500M6 21a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM18 8a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z'],
+ depth:['M12 2.500v10.500M7.800 9.200l4.200 4.200 4.200-4.200M2.500 19c1.600-1.600 3.200-1.600 4.750 0s3.200 1.600 4.750 0 3.200-1.600 4.750 0 3.200 1.600 4.750 0'],heat:['M14.500 13.700V5a2.500 2.500 0 0 0-5 0v8.700a4.500 4.500 0 1 0 5 0zM12 9v8.500'],drop:['M12 2.500s6.800 7 6.800 12a6.800 6.800 0 0 1-13.600 0c0-5 6.800-12 6.800-12z',1],bat:['M5 7h11.500a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM22.300 10.800v2.400'],fuel:['M5 21V5.500A2.500 2.500 0 0 1 7.500 3h4A2.500 2.500 0 0 1 14 5.500V21M3.500 21h12M5 11h9M14 13h1.500a2 2 0 0 1 2 2v1.500a1.750 1.750 0 0 0 3.500 0V9l-3-3'],gauge:['M4.500 18.500a9.500 9.500 0 1 1 15 0M12 13.500l4-5'],clock:['M12 21.500a9.500 9.500 0 1 0 0-19 9.500 9.500 0 0 0 0 19zM12 7v5.300l3.500 2'],check:['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM7.500 12.300l3 3 6-6.300'],alert:['M12 3.500L22 20.500H2zM12 10v4.500M12 17.500v.1']};
+const icon=(n,x,y,z,c)=>{const [d,f]=ICON[n];return `<path transform="translate(${x} ${y}) scale(${z/24})" d="${d}" fill="${f?c:'none'}" stroke="${c}" stroke-width="${f?1.4:2.1}" stroke-linecap="round" stroke-linejoin="round"/>`};
 /* charging? 1, 2, 3 (3 is the lithium). The sims say so themselves (d.chg). Otherwise a lead battery over 13 V is being charged. */
 const chg=(d,n)=>{const v=[d.v1,d.v2,d.q3][n-1];return num(v)&&!!(d.chg?d.chg[n-1]:n<3?v>=13:(d.run||d.solar>0||d.cord>0)&&!(num(d.cell)&&d.cell<=32))};
-const bolt=(d,n,x,y)=>chg(d,n)?`<path data-bolt="${n}" transform="translate(${x} ${y}) scale(1.35)" d="M9 0l-9 11h6l-3 9 11-13h-6l4-7z" fill="var(--bolt)" stroke="var(--edge)" stroke-width="1.3" stroke-linejoin="round"/>`:'';
+/* the corner of a battery card: a round charging badge, or a quiet battery */
+const corner=(d,n,x,y,z=1)=>chg(d,n)?`<g data-bolt="${n}" transform="translate(${x} ${y}) scale(${z})"><circle r="15" fill="var(--bolt)"/><path d="${BOLT}" fill="var(--boltink)" stroke="var(--boltink)" stroke-width="1.500" stroke-linejoin="round"/></g>`:icon('bat',x-13*z,y-13*z,26*z,'var(--mut)');
+const BOLT='M1.700-9.300L-5.700 1.300H-.7L-1.700 9.300 5.700-1.500H.7z';
+/* a small card: name, value, and something in the corner */
+const mini=(k,x,y,w,h,l,v,u,z,bad,c='')=>card(k,x,y,w,h,t(x+18,y+34,l,22,'mut')+val(x+18,y+h-22,v,u,z,bad?'bad':'ink')+c);
+const cap=(x,y,w,p,c)=>`<rect x="${x}" y="${y}" width="${w}" height="12" rx="6" fill="var(--line)"/><rect x="${x}" y="${y}" width="${Math.max(12,w*Math.max(0,Math.min(100,p))/100)}" height="12" rx="6" fill="var(--${c})"/>`;
+/* a dial, open at the bottom. p: 0 to 1 */
+const dial=(x,y,r,p,c)=>{const at=a=>`${(x+r*Math.cos(a)).toFixed(1)} ${(y+r*Math.sin(a)).toFixed(1)}`,A=Math.PI*.75,B=Math.PI*1.5,arc=(q,k)=>`<path d="M${at(A)}A${r} ${r} 0 ${q>2/3?1:0} 1 ${at(A+B*q)}" fill="none" stroke="var(--${k})" stroke-width="14" stroke-linecap="round"/>`;return arc(1,'line')+(p>0?arc(Math.min(1,p),c):'')};
+const fx=v=>num(v)?[v.toFixed(1)]:v,low=(v,n=LOW1)=>num(v)&&v<n;
 const DRAW={
-Underway(d){const f=num(d.fuel),r=f&&num(d.mpg);return grp('spd',24,54,340,170,val(20,206,d.spd,'mph',num(d.spd)?176:90,'ink',36))
- +grp('rpm',24,232,350,66,val(24,266,d.rpm,'rpm',42)+(num(d.rpm)?bar(24,280,340,d.rpm/60,'b1'):''))+hl(392,64,2,226)
- +grp('fuel',420,60,356,230,t(420,80,r?'Range to reserve':'Fuel',24,'mut','start',600)+val(420,180,r?rng(d):d.fuel,r?'miles':'%',104,'ink',34)+(f?bar(420,206,356,d.fuel,d.fuel<=30?'bad':'b3'):'')+t(420,258,!f?'':r?`${d.fuel}% fuel, ${d.mpg} mpg`:'Level only, no range',24,'ink','start',600))
- +hl(24,304,752,2)+cell('depth',24,320,170,'Depth',fx(d.depth),'ft',56,num(d.depth)&&d.depth<2.5)+cell('eng',214,320,190,'Engine',d.eng,'°F',56,num(d.eng)&&d.eng>=200)+cell('sea',424,320,160,'Water',d.sea,'°F',56)+cell('v1',604,320,180,'Battery 1',fx(d.v1),'V',56,low(d.v1))+bolt(d,1,720,318)},
-Anchor(d){const has=num(d.q3);let g=t(24,78,'Lithium',24,'mut','start',600)+bolt(d,3,120,56)+val(24,168,d.q3,'%',100,'ink',38);
- if(has){const a=ahead(d),W=420,y=q=>340-q*.96,X=h=>24+(h-d.h)/(a.end-d.h)*W,c=a.low?'bad':'b3',up=d.solar+d.cord-d.out,L=a.pts.map(p=>X(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('L');
-  g+=t(24,212,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,29,a.low?'bad':'ink','start',600)+`<path d="M24 340L${L}V340Z" fill="var(--${c})" opacity=".25"/><path d="M24 ${y(KEEP)}h${W}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 6"/><path d="M${L}" stroke="var(--${c})" stroke-width="6" fill="none"/>`+t(24,364,'Now',22,'mut','start',600)+t(444,364,'7 AM',22,'mut','end',600)+t(24,402,`Using ${d.out} W, solar ${num(d.solar)?d.solar+' W':'no data'}`,24,'mut','start',600)}
- else g+=t(24,216,d.q3==='No data'?'Check the Victron app':'It is not feeding anything',26,'ink','start',600);
- return grp('q3',24,56,440,350,g)+hl(484,64,2,338)+cell('v1',510,58,270,'Battery 1',fx(d.v1),'V',60,low(d.v1))+bolt(d,1,626,56)+hl(510,168,266,2)
- +(d.two?cell('sun',510,182,270,'Solar',d.solar,'W',60):cell('v2',510,182,270,'Battery 2',fx(d.v2),'V',60,low(d.v2,LOW2))+bolt(d,2,626,180))+hl(510,292,266,2)
- +cell('cell',510,306,270,'Lithium temperature',d.cell,'°F',46,num(d.cell)&&d.cell<=32)},
-Sleep(d){const w=warns(d);return grp('all',24,64,752,210,t(24,176,clk(d.h).replace(/ .M/,''),128)+t(24,250,w.length?w[0][1]:'All good',w.length?32:56,w.length?'bad':'ink'))+hl(24,290,752,2)+cell('q3',24,308,240,'Lithium',d.q3,'%',64)+bolt(d,3,120,306)+cell('v1',290,308,250,'Battery 1',fx(d.v1),'V',64,low(d.v1))+bolt(d,1,406,306)+(d.two?cell('cell',560,308,230,'Lithium temp',d.cell,'°F',64,num(d.cell)&&d.cell<=32):cell('v2',560,308,230,'Battery 2',fx(d.v2),'V',64,low(d.v2,LOW2))+bolt(d,2,676,306))},
-Trip(d){return cell('trip',24,62,350,'Distance',d.trip,'miles',92)+cell('trip',410,62,370,'Fuel used',d.used,'gal',92)+hl(24,216,752,2)+cell('trip',24,236,230,'Average',d.mpg,'mpg',60)+cell('svc',280,236,240,'Engine hours',d.hrs,'',60)+cell('svc',540,236,240,'Service in',d.svc,'hours',60)+t(24,382,'Left the ramp at 11:05 AM',24,'mut','start',600)}};
+Underway(d){const f=num(d.fuel),r=f&&num(d.mpg),R=num(d.rpm),ic=(n,x,c)=>icon(n,x+144,286,24,`var(--${c})`);
+ return card('spd',16,64,440,194,t(36,98,'Speed',22,'mut')+val(32,226,d.spd,'mph',150,'ink',30))
+ +grp('rpm',296,70,156,182,dial(368,164,64,R?d.rpm/6000:0,'b1')+(R?t(368,170,d.rpm.toLocaleString(),32,'ink','middle',700):t(368,170,d.rpm,24,'mut','middle'))+t(368,196,'rpm',20,'mut','middle'))
+ +card('fuel',468,64,316,194,t(488,98,r?'Range to reserve':'Fuel',22,'mut')+icon('fuel',740,78,25,'var(--mut)')+val(486,180,r?rng(d):d.fuel,r?'mi':'%',82,d.fuel<=30?'bad':'ink',30)+(f?cap(488,200,276,d.fuel,d.fuel<=30?'bad':'b3'):'')+t(488,240,!f?'':r?`${d.fuel}% fuel, ${d.mpg} mpg`:'Level only, no range',21,'mut'))
+ +mini('depth',16,270,183,126,'Depth',fx(d.depth),'ft',50,num(d.depth)&&d.depth<2.5,ic('depth',16,'b1'))+mini('eng',211,270,183,126,'Engine',d.eng,'°F',50,num(d.eng)&&d.eng>=200,ic('heat',211,'hot'))+mini('sea',406,270,183,126,'Water',d.sea,'°F',50,0,ic('drop',406,'sea'))+mini('v1',601,270,183,126,'Battery 1',fx(d.v1),'V',50,low(d.v1),corner(d,1,757,297))},
+Anchor(d){const has=num(d.q3);let g=t(36,98,'Lithium',22,'mut')+corner(d,3,449,93)+val(33,184,d.q3,'%',96,has&&d.q3<=KEEP?'bad':'ink',36);
+ if(has){const a=ahead(d),W=420,y=q=>352-q*.98,X=h=>36+(h-d.h)/(a.end-d.h)*W,c=a.low?'bad':'b3',L=a.pts.map(p=>X(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('L');
+  g+=t(36,226,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,26,a.low?'bad':'ink')
+   +`<path d="M36 352L${L}V352Z" fill="var(--${c})" opacity=".18"/><path d="M36 ${y(KEEP)}h${W}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/><path d="M${L}" stroke="var(--${c})" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${36+W}" cy="${y(a.pts[a.pts.length-1][1]).toFixed(1)}" r="7" fill="var(--${c})" stroke="var(--card)" stroke-width="3"/>`+t(36,381,'Now',20,'mut')+t(456,381,'7 AM',20,'mut','end')}
+ else g+=t(36,226,d.q3==='No data'?'Check the Victron app':'It is not feeding anything',26);
+ const w=(v,y,l)=>t(288,y,l,22,'mut')+t(456,y,num(v)?v+' W':v,num(v)?26:22,num(v)?'ink':'mut','end'),h=d.two?161:103.300,k=h+12;
+ g=card('q3',16,64,460,332,g)+(!has?'':grp('sun',280,116,184,76,w(d.solar,144,'Solar')+w(d.out,182,'Using')));
+ const R=[['v1','Battery 1',fx(d.v1),'V',low(d.v1),1],...(d.two?[]:[['v2','Battery 2',fx(d.v2),'V',low(d.v2,LOW2),2]]),['cell','Lithium temperature',d.cell,'°F',num(d.cell)&&d.cell<=32,0]];
+ return g+R.map(([id,l,v,u,b,n],i)=>mini(id,488,+(64+i*k).toFixed(1),296,h,l,v,u,d.two?64:46,b,n?corner(d,n,757,91+i*k):icon('heat',745,79+i*k,24,'var(--hot)'))).join('')},
+Sleep(d){const w=warns(d),ok=!w.length;return grp('all',16,60,768,210,t(400,206,clk(d.h).replace(/ .M/,''),176,'ink','middle',700))+(ok?icon('check',326,229,30,'var(--ink)')+t(366,254,'All good',30):t(400,254,w[0][1],28,'bad','middle'))
+ +mini('q3',16,284,248,112,'Lithium',d.q3,'%',50,num(d.q3)&&d.q3<=KEEP,corner(d,3,237,311))+mini('v1',276,284,248,112,'Battery 1',fx(d.v1),'V',50,low(d.v1),corner(d,1,497,311))
+ +(d.two?mini('cell',536,284,248,112,'Lithium temp',d.cell,'°F',50,num(d.cell)&&d.cell<=32,icon('heat',745,299,24,'var(--mut)')):mini('v2',536,284,248,112,'Battery 2',fx(d.v2),'V',50,low(d.v2,LOW2),corner(d,2,757,311)))},
+Trip(d){const big=(x,l,v,u,n,c,e)=>card('trip',x,64,378,194,t(x+20,98,l,22,'mut')+icon(n,x+332,78,25,`var(--${c})`)+val(x+18,190,v,u,92,'ink',30)+t(x+20,236,e,21,'mut'));
+ return big(16,'Distance',d.trip,'miles','Trip','b1','Left the ramp at 11:05 AM')+big(406,'Fuel used',d.used,'gal','fuel','hot',num(d.mpg)?'This trip':'')
+ +mini('trip',16,270,248,126,'Average',d.mpg,'mpg',50,0,icon('gauge',225,285,25,'var(--b1)'))+mini('svc',276,270,248,126,'Engine hours',d.hrs,'hours',50,0,icon('clock',485,285,25,'var(--mut)'))+mini('svc',536,270,248,126,'Service in',d.svc,'hours',50,num(d.svc)&&d.svc<=0,icon('check',745,285,25,'var(--b3)'))}};
 const red=d=>warns(d).some(q=>q[0]===2);
 /* the day and night button, top right on every page but Sleep */
-const moon=(n,c,x)=>`<g data-n="1"><rect x="${x}" width="${800-x}" height="58" fill="transparent"/>`+(n?`<circle cx="768" cy="25" r="7" fill="${c}"/><path d="M768 9v5M768 36v5M752 25h5M779 25h5M757 14l3.500 3.500M775.500 32.500l3.500 3.500M757 36l3.500-3.500M775.500 17.500l3.500-3.500" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`:`<path d="M772 11a14.500 14.500 0 1 0 10 20a12 12 0 0 1-10-20z" fill="${c}"/>`)+'</g>';
+const moon=n=>`<g data-n="1"><rect x="736" width="64" height="60" fill="transparent"/><circle cx="764" cy="32" r="20" fill="var(--card)"/>`+(n?`<path d="M764 27a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM764 20.500v1M764 42.500v1M752.500 32h1M774.500 32h1M755.900 23.900l.7.7M771.400 39.400l.7.7M755.900 40.100l.7-.7M771.400 24.600l.7-.7" fill="var(--ink)" stroke="var(--ink)" stroke-width="2.600" stroke-linecap="round"/>`:icon('Sleep',753,21,22,'var(--mut)'))+'</g>';
 /* o.night: red on black. o.black: Sleep page gone dark */
-function svg(d,pg,o={}){const z=pg==='Sleep',n=z||!!o.night,w=warns(d),hot=w.length&&w[0][0]===2,ban=w.length&&!z,bf=hot?'bad':n?'line':'warn',bi=hot?'var(--badink)':n?'var(--ink)':'#1d1400';if(o.black&&!red(d))return '<rect width="800" height="480" fill="#000"/>';
- return `<g style="${LOOK[n?'night':'day']}"><rect width="800" height="480" fill="var(--bg)"/>`+(ban?`<g data-p="${w[0][2]}"><rect width="800" height="50" fill="var(--${bf})"/>`+`<text x="20" y="35" font-size="26" style="font-weight:700" fill="${bi}">${w[0][1]}</text>`+(w.length>1?`<text x="730" y="35" font-size="26" text-anchor="end" style="font-weight:700" fill="${bi}">+${w.length-1}</text>`:'')+'</g>':t(20,35,TITLE[pg],25,'ink','start',600)+grp('air',z?640:480,0,z?160:125,50,t(z?780:596,35,num(d.air)?`${d.air}°F`:'–°F',25,'mut','end',600))+(z?'':t(730,35,clk(d.h),25,'mut','end',600)))+(z?'':moon(n,ban?bi:'var(--mut)',ban?700:608))
- +DRAW[pg](d)+'<rect y="416" width="800" height="64" fill="var(--tab)"/>'+P.map((p,i)=>`<g data-p="${p}"><rect x="${i*200}" y="416" width="200" height="64" fill="${p===pg?'var(--ink)':'transparent'}"/>${t(i*200+100,457,p,25,p===pg?'bg':'mut','middle',600)}</g>`).join('')+'</g>'}
+function svg(d,pg,o={}){const z=pg==='Sleep',n=z||!!o.night,w=warns(d),hot=w.length&&w[0][0]===2,ban=w.length&&!z,bi=hot?'badink':'warnink';if(o.black&&!red(d))return '<rect width="800" height="480" fill="#000"/>';
+ return `<g style="${LOOK[n?'night':'day']}"><rect width="800" height="480" fill="var(--bg)"/>`
+ +(ban?`<g data-p="${w[0][2]}"><rect x="16" y="10" width="506" height="44" rx="22" fill="var(--${hot?'badbg':'warn'})"/>${icon('alert',30,20,23,`var(--${bi})`)}${t(62,39.500,w[0][1],21,bi)}${w.length>1?t(506,39.500,'+'+(w.length-1),20,bi,'end'):''}</g>`:z?'':t(20,44,TITLE[pg],32,'ink','start',700))
+ +grp('air',z?660:530,0,z?140:84,56,t(z?780:606,40,num(d.air)?`${d.air}°F`:'–°F',23,'mut','end'))+(z?'':t(730,40,clk(d.h),23,'ink','end')+moon(n))
+ +DRAW[pg](d)+'<rect x="16" y="408" width="768" height="62" rx="31" fill="var(--tab)"/>'
+ +P.map((p,i)=>{const on=p===pg,c=on?'selink':'mut',x=20+i*190,W=p==='Underway'?95:p==='Anchor'?72:p==='Sleep'?55:41,s=x+95-(W+32)/2;return `<g data-p="${p}"><rect x="${x}" y="404" width="190" height="76" fill="transparent"/>${on?`<rect x="${x}" y="412" width="190" height="54" rx="27" fill="var(--sel)"/>`:''}${icon(p,s,427,24,`var(--${c})`)}${t(s+32,447,p,22,c)}</g>`}).join('')+'</g>'}
 const src=(k,x)=>{const [a,b,c]=SRC[k];return `<b>${a}</b> ${b}${x?' '+x:''}${c?` <i>${c}</i>`:''}`};
 return{P,base,svg,warns,red,src,next:p=>P[(P.indexOf(p)+1)%P.length]}})();
 /* what each data part is: name, what it does, what you lose without it, what we still have to check */
@@ -170,7 +191,7 @@ const seg3=(y,key,title,sub,opts,c)=>bx(X.main,y-54,WD.main,99,c)+T(X.main+11,y-
 const onoff=(y,k,n,c)=>{const x=X.sf,w=WD.sf;return G(`data-act="${k}"`,`Battery ${n} on/off switch`,bx(x,y-25,w,50,c)+`<circle cx="${x+11}" cy="${y}" r="4.5" style="fill:${c}"/><circle cx="${x+41}" cy="${y}" r="4.5" style="fill:${c}"/><path class="arm" data-arm="${k}" d="M${x+11} ${y}H${x+41}" style="stroke:${c};transform-origin:${x+11}px ${y}px" stroke-width="4" stroke-linecap="round"/>`+T(x+49,y-2,'',Z1,INK,'start',`data-st="${k}"`)+T(x+49,y+18,'Bat '+n,Z2-1,MUT))};
 const box=(col,y,id,a,b,c,h=50)=>G(`data-info="${id}"`,a,bx(X[col],y-h/2,WD[col],h,c)+T(X[col]+10,y-2,a,/^Victron/.test(a)?21:Z1)+T(X[col]+10,y+18,b,Z2,MUT));
 /* bolt on a battery: shown while a charger is feeding it, even if more is being used */
-const bolt=(x,y,k,n)=>`<path data-chg="${n}" display="none" transform="translate(${x} ${y}) scale(${k})" d="M9 0l-9 11h6l-3 9 11-13h-6l4-7z" fill="${CHG}"/>`;
+const bolt=(x,y,k,n)=>`<g data-chg="${n}" display="none" transform="translate(${x+7.5*k} ${y+10*k}) scale(${k*.7})"><circle r="15" fill="#30d158"/><path d="M1.700-9.300L-5.700 1.300H-.7L-1.700 9.300 5.700-1.500H.7z" fill="#06240f" stroke="#06240f" stroke-width="1.500" stroke-linejoin="round"/></g>`;
 const bat=(y,id,a,b,c)=>G(`data-act="${id}"`,a,bx(X.bat,y-48,WD.bat,96,c)+`<circle class="lamp" cx="${X.bat+16}" cy="${y-24}" r="7" style="--c:${c}" data-on="${id}"/>`+T(X.bat+28,y-16,a,20.5)+T(X.bat+11,y+11,b,Z2,MUT)+T(X.bat+11,y+36,'',21,INK,'start',`data-st="${id}"`)+bolt(X.bat+WD.bat-32,y+15,1.3,id[1]));
 /* ---------- black side: every load has a short gray stub to one bar, and the bar loops back to the batteries ---------- */
 const RET='#b9c6cd';let RT=[];
