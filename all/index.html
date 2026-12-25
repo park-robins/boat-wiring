@@ -177,7 +177,7 @@ Underway(d){const f=num(d.fuel),b=burn(d),go=num(d.spd)&&d.spd>0;
  +sea(322)+(go?'<path d="M292 330q-26 8-52 3M296 340q-40 12-86 5" stroke="var(--deckw)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>':'')+skiff(300,322,232)
  +'<path d="M0 407q100-9 200-2t200-3 200 1 200-3V412H0z" fill="var(--sand)"/><path d="M408 338V396M401 345l7-8 7 8M401 389l7 8 7-8" stroke="var(--tint)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 298H296" stroke="var(--mut)" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>'
  +stat('eng',24,266,170,'Engine',d.eng,'°F',50,num(d.eng)&&d.eng>=200)+stat('v1',610,266,176,'Battery 1',fx(d.v1),'V',50,low(d.v1),0,flag(d,1,696,266))
- +stat('sea',24,350,170,'Water',d.sea,'°F',50,0,1)+stat('depth',430,350,170,'Depth',fx(d.depth),'ft',50,num(d.depth)&&d.depth<2.5,1)+stat('net',610,350,180,'Lithium'+(num(d.q3)?` ${d.q3}%`:''),sg(net(d)),'W',50,0,1,flag(d,3,726,350))},
+ +stat('sea',24,350,170,'Water',d.sea,'°F',50,0,1)+stat('depth',430,350,170,'Depth',fx(d.depth),'ft',50,num(d.depth)&&d.depth<2.5,1)},
 /* the lithium is the water level, from now to 7 AM. The sand is the 20% we keep. */
 Anchor(d){const has=num(d.q3),cold=num(d.cell)&&d.cell<=32,n=net(d),y=q=>Math.min(386,386-(q-18)*.96),Y=y(KEEP);let g=t(24,84,'Lithium',22,'mut')+flag(d,3,96,84)+val(20,192,d.q3,'%',128,has&&d.q3<=KEEP?'bad':'ink','mut',44),s='';
  if(has){const a=ahead(d),X=h=>(h-d.h)/(a.end-d.h)*800,pt=a.pts.map(p=>X(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)),L=pt.join('L'),q=y(a.pts[a.pts.length-1][1]),az=Math.max(.6,Math.min(1,(386-y(d.q3))/45)),bw=Math.min(192,(y(d.q3)-231)/.474),c=a.low?'bad':'bar';let k='';
