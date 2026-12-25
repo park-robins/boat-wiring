@@ -22,7 +22,7 @@ const DASH=(()=>{
 const P=['Underway','Anchor','Sleep','Bilge','Trip'],TITLE={Underway:'Underway',Anchor:'At anchor',Sleep:'Sleep',Bilge:'Bilge',Trip:'Trip and service'};
 /* examples: 24 gal tank, 200 Ah lithium, 20% kept in reserve on both. LOW1 and LOW2 are the battery 1 and 2 warnings, in volts */
 const TANK=24,WH=2560,KEEP=20,LOW1=12.4,LOW2=12.2;
-const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:64,solar:0,cord:0,cell:72,air:84,p1:[1,0,2,1,1,0,2],p2:[0,0,0,0,0,0,0],now1:false,now2:false,high:false,long:'20 sec',last:'2:10 PM',trip:14.2,used:4.2,hrs:212,svc:38};
+const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:77,solar:0,cord:0,cell:72,air:84,p1:[1,0,2,1,1,0,2],p2:[0,0,0,0,0,0,0],now1:false,now2:false,high:false,long:'20 sec',last:'2:10 PM',trip:14.2,used:4.2,hrs:212,svc:38};
 const LOOK={day:'--bg:#f6f8f7;--ink:#07161d;--mut:#3d535d;--line:#bfcccf;--b1:#0b62b4;--b3:#00705c;--bad:#b3180f;--badink:#fff;--warn:#ffcf4a;--tab:#dfe7e8',night:'--bg:#000;--ink:#c8452f;--mut:#93301f;--line:#3a120b;--b1:#c8452f;--b3:#c8452f;--bad:#ff5a40;--badink:#000;--warn:#c8452f;--tab:#120402'};
 const SRC={
  spd:['Speed','From the Garmin’s GPS, over the network. It goes away when the Garmin is off.','Needs a Garmin with the network port. Send me the model.'],
@@ -141,12 +141,14 @@ function draw(){const n='<g data-net>',e='</g>';$('#v').innerHTML=
  +[['fuel','Fuel tank','Its sender'],['p1','Pump 1','Its red wire'],['p2','Pump 2','Its red wire'],['hw','High water','Alarm wire'],['temp','Lithium temp','On battery 3']].map(([k,a,b],i)=>box(k,296,388+i*46,94,a,b,SIG,38,13)).join('')
  +[[NET,'Motor and Garmin network',0],[USB,'Plain cable',0],[SIG,'Two thin wires',0],[RED,'12 V power',0],[BT,'Radio, no wire',1]].map(([c,a,d],i)=>{const x=i<3?16:146,y=i<3?556+i*20:i===3?576:596;return `<path d="M${x} ${y-4}h20" stroke="${c}" stroke-width="3.4" ${d?'stroke-dasharray="1.5 6" stroke-linecap="round"':''}/>`+T(x+27,y,a,12,MUT)}).join('')}
 /* ---------- words ---------- */
-const I={
+/* what each data part is: name, what it does, what you lose without it, what we still have to check */
+const PARTS={
  comp:['Dash computer','A sealed boat computer that takes 12 V and has the network plug built in. It shuts itself down safely when you cut the power.','The screen goes blank. The Garmin, pumps, alarm and motor carry on.'],
  hdmi:['HDMI cable','Carries the picture to the screen.','No picture. The computer is still running and counting.'],
  touch:['Touch cable','A USB cable that tells the computer where you tapped.','Tapping does nothing, but PAGE still works.'],
  fuse:['Fuse 3','On the HOUSE block. It feeds the screen, the computer and the network.','Everything on this page goes dark. The Garmin still works as a chart, and so do the pumps, alarm and motor.'],
  garmin:['Garmin','One cable to the network. It gives speed, depth and water temperature, and keeps its own power on NAV fuse 4.','No speed, depth or water temperature here. The Garmin itself still works.','Only some models have the plug. We need your exact model.'],
+ garcab:['Garmin cable','One cable from the Garmin to the network. It gives speed, depth and water temperature.','No speed, depth or water temperature here. The Garmin itself still works.','Only some models have the plug. We need your exact model.'],
  npow:['Network power','The network needs one 12 V feed on its own small fuse.','The network goes quiet, and so does the sensor board, which gets its power from it.'],
  drop:['Computer’s network plug','One cable from the network to the computer.','The computer stops hearing the motor, Garmin and sensor board. Bluetooth still works.'],
  cap:['End plugs','One small plug on each end of the network. It needs exactly two.','The network can get flaky or stop. This shows the worst case.'],
@@ -165,6 +167,8 @@ const I={
  hw:['High-water wire','A thin fused wire off the main alarm.','No high-water notice on the screen. The real alarm still sounds.'],
  air:['Outside air','A small temperature sensor somewhere shaded. It shows in the top right of every page.','No outside temperature.','The sun will make it read high if it is not shaded.'],
  temp:['Lithium temperature','A small sensor taped to battery 3, with a thin cable to the dash.','No lithium temperature.']};
+
+const I=PARTS;
 const back='Tap it again to plug it back in.';
 const SC=[['All working',{},{eng:true},'Underway','Tap any box or cable to unplug it and see what the screen loses. Tap the screen to see it big.'],
  ['At anchor',{},{eng:false,garOff:true},'Anchor','Motor and Garmin off. The batteries still come in by Bluetooth.'],
