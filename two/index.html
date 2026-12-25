@@ -402,7 +402,7 @@ function dataPart(tx,dy){/* wide: right of all the gear, fed from the left. tall
  /* power inside the dash: one feed, three branches */
  +L('M112 338H146V219H160',HC,'net')+L('M146 219V79H160',HC,'net')
  +L('M196 152V198',USB,'hdmi')+L('M258 152V198',USB,'touch')+thin(P('M231 240V250'),BLU,'bt','ctl')
- +dw(P('M361 240V430H130V420'),SIG,'s_page')+dw(P('M166 347H153V385H140'),SIG,'s_fuel')+dw(P('M166 397H140'),SIG,'s_air')+dw(P('M62 440V420'),SIG,'s_temp')
+ +dw(P('M361 240V374'),SIG,'s_page')+dw(P('M203 440V420'),SIG,'s_fuel')+dw(P('M338 440V420'),SIG,'s_air')+dw(P('M68 440V420'),SIG,'s_temp')
  +[30,74,100,130,180].map(tee).join('')+tag('cap',-18,280,34,'End',NET)+tag('cap',206,280,34,'End',NET)
  +b('hub',6,68,120,'Yamaha hub','Motor data',NET)+b('gw',6,128,120,'Gateway','Translates it',NET)
  +G('data-act="dash"','Dash screen, open it big',`<rect class="bx" x="${px(160,240)}" y="${py(6)}" width="360" height="219" rx="13" fill="#02070a" style="stroke:${B3}" stroke-width="2"/><g transform="translate(${px(160,240)+9} ${py(6)+7}) scale(.4275)" data-scr></g>`)
@@ -411,8 +411,8 @@ function dataPart(tx,dy){/* wide: right of all the gear, fed from the left. tall
  +G('data-act="page"','Next page on the dash screen',`<rect class="bx" x="${px(322,78)}" y="${py(198)}" width="117" height="63" rx="31" fill="#12303c" style="stroke:${SIG}" stroke-width="2"/>`+T(px(361),py(224),'PAGE',21,INK,'middle'))
  +tag('bt',196,249,72,'Bluetooth',BLU)+tag('garcab',2,250,56,'Garmin',NET)+T(px(250,90),py(297),'NMEA 2000',18,NET)
  +G('data-info="net"','Fuse 3 power',bb(6,319,106,38,'From Fuse 3','12 V, splits',HC))
- +b('board',6,374,134,'Sensor board','In a dry box',SIG,46)+b('temp',6,440,112,'Lithium temp','On battery 3',SIG)
- +b('fuel',166,328,112,'Fuel tank','Its sender',SIG)+b('air',166,378,112,'Outside','Air temperature',SIG)
+ +b('board',6,374,394,'Sensor board','In a dry box',SIG,46)+b('temp',6,440,124,'Lithium temp','On battery 3',SIG)
+ +b('fuel',141,440,124,'Fuel tank','Its sender',SIG)+b('air',276,440,124,'Outside','Air temperature',SIG)
  /* these talk by radio */
  +[[534,340],[534,846],[176,702]].map(([x,y])=>blue(x,y)).join('')+blue(px(160,146)+209,py(198)+8);
  const kx=wide?2400:20,ky=wide?830:1300;
