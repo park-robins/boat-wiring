@@ -39,6 +39,7 @@ html.map.fail.solo #msg{min-height:2.6em}
 .phone.solo .hd{display:none}
 .map #bar.zoomed #other,.map #bar.zoomed [data-big]{display:none}.map #bar button:disabled{opacity:1;color:#4d6470}
 .all.wide #wrap,.all:not(.map):not(.wide) #wrap{overflow:auto}.all.wide #wrap{max-height:calc(100vh - var(--th,100px) + 10px)}
+.all.wide #sc{gap:6px}.all.wide #sc button,.all.wide #sc .lnk{padding:5px 12px;min-height:36px;font-size:15px}
 .lnk{font-weight:600;border-radius:999px;border:1px solid #294755;background:#12303c;color:#e6f0f4;text-decoration:none;padding:6px 14px;min-height:38px;white-space:nowrap}.map .lnk,.phone .lnk{flex:none;min-height:36px;padding:5px 13px;font-size:14px}
 #dash{position:fixed;inset:0;z-index:20;background:#02090df0;display:flex;padding:calc(12px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:auto}#dbox{width:min(100%,960px,max(300px,(100vh - 230px)*1.667));margin:auto}#dbox>div{display:flex;align-items:center;gap:12px}#dbox .dh{justify-content:space-between;font-size:19px;font-weight:700;padding:0 4px 8px}#dbox button{min-height:44px;padding:0 18px}#dscr{border:8px solid #02070a;outline:2px solid #38505c;border-radius:12px;background:#000;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#dbox .db{margin-top:12px;align-items:flex-start}#dinfo{margin:0;font-size:15px;line-height:1.4;min-height:5.6em}#dinfo i{font-style:normal;color:#ffd08a}
 @media(max-height:500px){#dbox{width:min(100%,(100vh - 130px)*1.667 + 0px)}#dbox .dh{padding:0 4px 4px}#dbox .dh button{min-height:32px}#dbox .db{margin-top:6px}#dinfo{font-size:13px;min-height:3.9em}#dbox .db button{min-height:36px}}
@@ -316,7 +317,7 @@ const classT=y=>G('data-fuse="classt"','Class T main fuse',bx(56,y-21,129,42,B3)
 const shunt=y=>thin(`M192 ${y+13}H186`,B3,TWO?'fz':'b3')+box('bat',y,'shunt','Shunt','Counts lithium',RET)+T(X.bat,y+45,'Small fused red wire too',15.5,B3);
 const solo=y=>box('bat',y,'solo','Backup alarm','Own battery',MUT)+`<circle class="lamp" cx="172" cy="${y+9}" r="6" style="--c:#ff8d78" data-on="solo"/>`;
 function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';document.documentElement.classList.toggle('map',/^map/.test(mode));document.documentElement.classList.toggle('phone',mode==='phone');if(mode==='phone'){document.documentElement.classList.remove('wide');return drawPhone()}
- const tx=ALL?1460:1150,dy=wide?0:TWO?1048:ALL?1850:1000,bot=dy+(wide?1052:986),rx=wide?1106:1104;$('#v').setAttribute('viewBox',wide?`-26 -24 ${tx+1142} 1126`:`-24 12 ${ALL?1196:1138} ${bot+2}`);document.documentElement.classList.toggle('wide',mode==='wide');let s='',bars='';const bus=(...a)=>{bars+=busbar(...a);return''};
+ const tx=ALL?840:1150,dy=wide?0:TWO?1048:ALL?1850:1000,bot=dy+(wide?1052:986),rx=wide?1106:1104;$('#v').setAttribute('viewBox',wide?(ALL?'-26 -24 2690 1182':`-26 -24 ${tx+1142} 1126`):`-24 12 ${ALL?1226:1138} ${bot+2}`);document.documentElement.classList.toggle('wide',mode==='wide');let s='',bars='';const bus=(...a)=>{bars+=busbar(...a);return''};
  const PB=TWO?B1:B2,HEAD=[['bat','Battery'],['sf','Battery fuse'],['main',TWO?'Main switch':'Stern switch'],['sw','Switch'],['ld','What it runs']];for(const [k,t] of HEAD)s+=T(X[k],30,t,Z3,MUT);
  /* motor. Black: the motor goes to battery 1's minus post, the small controller to the battery it charges */
  s+=post('M1000 256V287H22V204',8)+(TWO?post('M440 350V360H38V204',4)+post('M54 320H38',4):post('M440 350V360H30V428',4)+post('M54 320H38V204',4));
@@ -375,8 +376,8 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
  s+=W('M566 496H596',HC,'house','screen')+W('M704 496H912',HC,'screen','screen')+fuse('wf',496,'screen','Fuse 3',HC)+(ALL?load(496,'lights','Switch lights','On fuse 3 too',HC):W('M800 496V552H912',HC,'screen','net')+load(496,'screen','Dash screen','And switch lights',HC)+load(552,'net','NMEA','Network power',HC));
  s+=W('M704 944H728',HC,'w_ham','ham')+W('M890 944H912',HC,'ham','ham')+fuse('wf',944,'ham','Own',HC)+sw('sw',944,'ham','Own button',HC)+load(944,'ham','Ham radio','Later',HC)+stubs(1090,1104);
  const m=TWO?'M-14 659H6':'M-14 476H6M-14 687H6',c={x:1158,w:312,k:.97},sy2=TWO?392:286;
- if(ALL)return void($('#v').innerHTML=left+dataPart(tx,dy)+`<g transform="translate(${wide?tx:0} ${dy})">${s+bars}</g>`+(wide?loop(`M${tx+1104} 308V-4H1106V56`,6)+loop(`M1106 56V1076M${tx+1104} 384V1076H-14V156H6${m}`,8,'M1106 670V690M1106 940V960')+wireChip(1400,-4,'gN')+wireChip(1480,1076,'gH')
-  :loop(`M1104 ${dy+308}V1006H980V962`,6)+loop(`M1104 80V962H606V1037H-14V156H6${m}M1104 ${dy+384}V${bot}H-14V1037`,8,'M566 1037H586M552 1037H572')+wireChip(930,1006,'gN')+wireChip(700,bot,'gH'))+T(wide?tx+570:20,wide?1062:bot-14,'Black wires: every load back to the batteries',19,RET));
+ if(ALL)return void($('#v').innerHTML=left+dataPart(tx,dy)+`<g transform="translate(${wide?tx:0} ${dy})">${s+bars}</g>`+(wide?loop(`M${tx+1104} 308V-4H1106V56`,6)+loop(`M1106 56V1076M${tx+1104} 384V1076H-14V156H6${m}`,8,'M1106 670V690M1106 940V960')+wireChip(1400,-4,'gN')+wireChip(1330,1076,'gH')
+  :loop(`M1104 ${dy+308}V1006H980V962`,6)+loop(`M1104 80V962H606V1037H-14V156H6${m}M1104 ${dy+384}V${bot}H-14V1037`,8,'M566 1037H586M552 1037H572')+wireChip(930,1006,'gN')+wireChip(700,bot,'gH'))+T(wide?1460:20,wide?1062:bot-14,'Black wires: every load back to the batteries',19,RET));
  $('#v').innerHTML=left+`<g transform="translate(${wide?1150:0} ${dy})">${s+bars}</g>`+(wide?sunBox(c.x,TWO?802:40,c.w,108,20)+scr(1154,sy2,1.64,.95)+T(1677,sy2+372,'Dash screen',Z3,'#fff','end')+`<g transform="translate(${c.x-1376} ${TWO?-762:-101})">${KEY}</g>`
    /* three black runs: the stern bar, house along the bottom, NAV/Safety on its own along the top */
    +loop('M2254 308V-4H1106V56',6)+loop(`M1106 56V1076M2254 384V1076H-14V156H6${m}`,8,TWO?'M1106 380V400M1106 956V976M1106 1012V1032':'M1106 670V690M1106 940V960')+wireChip(1400,-4,'gN')+wireChip(1580,1076,'gH')+T(1720,1056,'Black wires: every load back to the batteries',19,RET)
@@ -386,44 +387,45 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
 /* ---------- the everything page: the data gear sits between the stern and the helm ---------- */
 const NET='#ff86dc',USB='#ffe08a',SIG='#cdf073',BLU='#86a8ff';
 function bigFeeds(dy){return W('M206 680H230',B2,'b2','n2')+W('M206 950H230',B3,'bm','feed3')+fuse('sf',680,'fn','NAV',B2)+fuse('sf',950,'fh','House',B3)
- +(wide?W('M342 950H1132V1050H1822V674',B3,'hin','feed3')+W('M342 680H1120V1034H1810V572',B2,'nin','n2')+W('M1810 572V226H1834',B2,'nin','e2')+W('M1810 572H1860V600',B2,'nin','h2')+W('M1822 674H1834',B3,'hin','h3')+W('M1822 674V280H1940V241',B3,'hin','e3')
+ +(wide?W('M342 950H1194V674',B3,'hin','feed3')+W('M342 680H1182V572',B2,'nin','n2')+W('M1182 572V226H1214',B2,'nin','e2')+W('M1182 572H1240V600',B2,'nin','h2')+W('M1194 674H1214',B3,'hin','h3')+W('M1194 674V280H1320V241',B3,'hin','e3')
  :W(`M342 680H576V1066H394V${dy+66}H440V${dy+100}`,B2,'nin','n2')+W(`M440 ${dy+100}V${dy+142}`,B2,'nin','e2')+W(`M342 950H562V1052H380V${dy+52}H350V${dy+280}`,B3,'hin','feed3')+W(`M350 ${dy+280}V${dy+634}H374`,B3,'hin','h3')+W(`M350 ${dy+280}H480V${dy+241}`,B3,'hin','e3')+W(`M440 ${dy+100}H362V${dy+530}H400V${dy+560}`,B2,'nin','h2'))}
-function dataPart(tx,dy){const ox=wide?1168:484,oy=wide?45:1150,u=1.5,px=x=>+(ox+x*u).toFixed(1),py=y=>+(oy+y*u).toFixed(1);
+function dataPart(tx,dy){/* wide: right of all the gear, fed from the left. tall: between stern and helm, mirrored, fed from the right. */
+ const mir=!wide,ox=wide?2040:456,oy=wide?45:1090,u=1.5,mx=(x,w=0)=>mir?406-x-w:x,px=(x,w)=>+(ox+mx(x,w)*u).toFixed(1),py=y=>+(oy+y*u).toFixed(1);
  const P=d=>d.replace(/([MHV])([-\d.]+)(?: ([-\d.]+))?/g,(q,c,a,b)=>c==='M'?`M${px(+a)} ${py(+b)}`:c==='H'?`H${px(+a)}`:`V${py(+a)}`);
  const L=(d,c,on,cl='')=>W(P(d),c,on,on,cl),dw=(d,c,on)=>thin(d,c,on),cut=(k,body,n)=>G(`data-cut="${k}"`,n||PARTS[k][0],body);
- const b=(k,x,y,w,a,q,c,h=38)=>cut(k,bx(px(x),py(y),w*u,h*u,c)+T(px(x)+11,py(y)+h*u/2-3,a,21)+T(px(x)+11,py(y)+h*u/2+18,q,17.5,MUT),a);
- const tag=(k,x,y,w,a,c)=>cut(k,`<rect class="bx" x="${px(x)}" y="${py(y)}" width="${w*u}" height="36" rx="18" fill="#14262f" style="stroke:${c}" stroke-width="2"/>`+T(px(x+w/2),py(y)+24.5,a,18.5,INK,'middle'));
- const tee=x=>`<rect class="bus" x="${px(x)-9}" y="${py(292)-9}" width="18" height="18" rx="4" style="--c:${NET}" data-on="nbus"/>`,pin=[475,498,543,683].map(n=>oy+n),src=[464,543,588,728],hub=oy+131,bl=ox+9;
+ const bb=(x,y,w,h,a,q,c)=>bx(px(x,w),py(y),w*u,h*u,c)+T(px(x,w)+11,py(y)+h*u/2-3,a,21)+T(px(x,w)+11,py(y)+h*u/2+18,q,17.5,MUT);
+ const b=(k,x,y,w,a,q,c,h=38)=>cut(k,bb(x,y,w,h,a,q,c),a);
+ const tag=(k,x,y,w,a,c)=>cut(k,`<rect class="bx" x="${px(x,w)}" y="${py(y)}" width="${w*u}" height="36" rx="18" fill="#14262f" style="stroke:${c}" stroke-width="2"/>`+T(px(x+w/2),py(y)+24.5,a,18.5,INK,'middle'));
+ const tee=x=>`<rect class="bus" x="${px(x)-9}" y="${py(292)-9}" width="18" height="18" rx="4" style="--c:${NET}" data-on="nbus"/>`,pin=[386,402,418,434].map(py),edge=px(6);
  let g='';
- /* from the stern: alarm, lithium temperature, two pumps, and the motor's data cable */
- const ks=['s_hw','s_temp','s_p2','s_p1'];
- if(wide){ks.forEach((k,i)=>g+=dw(`M${k==='s_temp'?'150 552V543':'1094 '+src[i]}H${i?bl:'1148V'+pin[0]+'H'+bl}`,SIG,k));g+=W(`M1094 176H${bl}`,NET,'hubw','hubw')}
- else{ks.forEach((k,i)=>g+=dw(`M${k==='s_temp'?'150 552V543':'1094 '+src[i]}H${1148-i*10}V${1115-i*11}H${ox-22-i*10}V${pin[i]}H${bl}`,SIG,k));g+=W(`M1094 176H1160V1128H${ox-10}V${hub}H${bl}`,NET,'hubw','hubw')}
+ /* from the stern, one bundle: motor data, alarm, lithium temperature, two pumps */
+ [['hubw',176,py(87)],['s_hw',464,pin[0]],['s_temp',543,pin[1]],['s_p2',588,pin[2]],['s_p1',728,pin[3]]].forEach(([k,y,to],i)=>{const st=k==='s_temp'?'150 552V543':'1094 '+y,d=wide?`M${st}H${1160-i*10}V${1102+i*11}H${1974+i*11}V${to}H${edge}`:`M${st}H${1172-i*10}V${to}H${edge}`;g+=k==='hubw'?W(d,NET,k,k):dw(d,SIG,k)});
  /* battery 1's volts, by one thin fused wire to the shunt */
  g+=dw('M185 178H192V533H2V673H8',B1,'volt');
  /* from the helm: Garmin's network cable, Fuse 3's power, and the black wire back */
- if(wide)g+=W(`M${tx+960} 332V340H${px(412)}V${py(262)}H${px(336)}V${py(285)}`,NET,'gard','gard')+W(`M${tx+800} 496V552H${px(400)}`,HC,'screen','net')+`<path class="w rt" d="M${px(394)} ${py(357)}V1076" style="--c:${RET}" data-on="net"/>`;
- else g+=W(`M800 ${dy+496}V${dy+552}H1130V${py(338)}H${px(400)}`,HC,'screen','net')+W(`M1094 ${dy+294}H1148V${py(262)}H${px(336)}V${py(285)}`,NET,'gard','gard')+`<path class="w rt" d="M${px(394)} ${py(357)}V${dy+16}H1117V${dy+392}H1104" style="--c:${RET}" data-on="net"/>`;
+ const hx=wide?tx:0,hy=wide?0:dy,ch=wide?1960:1186;
+ g+=W(`M${hx+1094} ${hy+294}H${ch}V${py(262)}H${px(30)}V${py(285)}`,NET,'gard','gard')+W(`M${hx+800} ${hy+496}V${hy+552}H${wide?edge:1200+`V${py(338)}H`+edge}`,HC,'screen','net')
+  +`<path class="w rt" d="${wide?`M${edge} ${py(338)+17}H${tx+1104}`:`M${edge} ${py(338)+17}H1116V${dy+392}H1104`}" style="--c:${RET}" data-on="net"/>`;
  /* the network */
- g+=`<path d="${P('M20 292H390')}" stroke="${NET}" class="w" style="--c:${NET};stroke-width:9" data-on="nbus"/>`+L('M60 106V128',NET,'gwy')+L('M60 166V285',NET,'gwy')+L('M90 299V310',NET,'brd')+L('M180 285V240',NET,'nc')+L('M356 319V299',HC,'net')
+ g+=`<path d="${P('M4 292H232')}" stroke="${NET}" class="w" style="--c:${NET};stroke-width:9" data-on="nbus"/>`+L('M100 106V128',NET,'gwy')+L('M100 166V285',NET,'gwy')+L('M130 299V386H120',NET,'brd')+L('M180 285V240',NET,'nc')+L('M74 319V299',HC,'net')
  /* power inside the dash: one feed, three branches */
- +L('M313 319V219H306',HC,'net')+L('M313 219V152',HC,'net')
+ +L('M112 338H146V219H160',HC,'net')+L('M146 219V79H160',HC,'net')
  +L('M196 152V198',USB,'hdmi')+L('M258 152V198',USB,'touch')+thin(P('M231 240V250'),BLU,'bt','ctl')
- +dw(P('M326 240V278H140V345H120'),SIG,'s_page')+dw(P('M160 391H120'),SIG,'s_fuel')+dw(P('M160 443H120'),SIG,'s_air')
- +[60,90,180,336,356].map(tee).join('')+tag('cap',0,280,36,'End',NET)+tag('cap',370,280,34,'End',NET)
+ +dw(P('M361 240V450H120'),SIG,'s_page')+dw(P('M166 347H148V404H120'),SIG,'s_fuel')+dw(P('M166 421H120'),SIG,'s_air')
+ +[30,74,100,130,180].map(tee).join('')+tag('cap',-18,280,34,'End',NET)+tag('cap',206,280,34,'End',NET)
  +b('hub',6,68,120,'Yamaha hub','Motor data',NET)+b('gw',6,128,120,'Gateway','Translates it',NET)
- +G('data-act="dash"','Dash screen, open it big',`<rect class="bx" x="${px(160)}" y="${py(6)}" width="360" height="219" rx="13" fill="#02070a" style="stroke:${B3}" stroke-width="2"/><g transform="translate(${px(160)+9} ${py(6)+7}) scale(.4275)" data-scr></g>`)
- +T(px(6),py(22),'Dash screen',Z3,'#fff')+T(px(6),py(36),'',16,MUT,'start','data-ph')
+ +G('data-act="dash"','Dash screen, open it big',`<rect class="bx" x="${px(160,240)}" y="${py(6)}" width="360" height="219" rx="13" fill="#02070a" style="stroke:${B3}" stroke-width="2"/><g transform="translate(${px(160,240)+9} ${py(6)+7}) scale(.4275)" data-scr></g>`)
+ +T(px(6,120),py(22),'Dash screen',Z3,'#fff')+T(px(6,120),py(36),'',16,MUT,'start','data-ph')
  +tag('hdmi',168,163,56,'HDMI',USB)+tag('touch',230,163,56,'Touch',USB)+b('comp',160,198,146,'Dash computer','Under the dash',INK,42)
- +G('data-act="page"','Next page on the dash screen',`<rect class="bx" x="${px(322)}" y="${py(198)}" width="117" height="63" rx="31" fill="#12303c" style="stroke:${SIG}" stroke-width="2"/>`+T(px(361),py(224),'PAGE',21,INK,'middle'))
- +tag('bt',196,249,72,'Bluetooth',BLU)+tag('garcab',348,250,56,'Garmin',NET)+T(px(208),py(314),'NMEA 2000',18,NET)
- +cut('board',bx(px(6),py(310),171,240,SIG)+[['High water',0],['Lithium temp',1],['Pump 2',2],['Pump 1',3]].map(([t,i])=>T(bl+10,pin[i]+6,t,16,SIG)).join('')+T(bl+10,oy+598,'Sensor board',21)+T(bl+10,oy+620,'In a dry box',17.5,MUT))
- +G('data-info="net"','Fuse 3 power',bx(px(296),py(319),156,57,HC)+T(px(296)+11,py(338)-3,'From Fuse 3',21)+T(px(296)+11,py(338)+18,'12 V, splits here',17.5,MUT))
- +b('fuel',160,372,112,'Fuel tank','Its sender',SIG)+b('air',160,424,112,'Outside','Air temperature',SIG)
+ +G('data-act="page"','Next page on the dash screen',`<rect class="bx" x="${px(322,78)}" y="${py(198)}" width="117" height="63" rx="31" fill="#12303c" style="stroke:${SIG}" stroke-width="2"/>`+T(px(361),py(224),'PAGE',21,INK,'middle'))
+ +tag('bt',196,249,72,'Bluetooth',BLU)+tag('garcab',2,250,56,'Garmin',NET)+T(px(250,90),py(297),'NMEA 2000',18,NET)
+ +G('data-info="net"','Fuse 3 power',bb(6,319,106,38,'From Fuse 3','12 V, splits',HC))
+ +cut('board',bx(px(6,114),py(374),171,162,SIG)+['High water','Lithium temp','Pump 2','Pump 1'].map((t,i)=>T(mir?px(6)-10:edge+10,pin[i]+5.500,t,16,SIG,mir?'end':'start')).join('')+T(px(6,114)+11,py(462),'Sensor board',21)+T(px(6,114)+11,py(476),'In a dry box',17.5,MUT))
+ +b('fuel',166,328,112,'Fuel tank','Its sender',SIG)+b('air',166,402,112,'Outside','Air temperature',SIG)
  /* these talk by radio */
- +[[534,340],[534,846],[176,702]].map(([x,y])=>blue(x,y)).join('')+blue(px(306)-10,py(198)+8);
- const kx=wide?1512:20,ky=wide?800:1320;
- return g+(wide?sunBox(1180,800,310,112,20):sunBox(20,1150,340,118,21))+[[NET,'NMEA network',0],[USB,'HDMI and USB cables',0],[SIG,'Thin sensor wires',0],[BLU,'Bluetooth, no wire',1],[HC,'Colored: 12 V power',0],[RET,'Gray: black (negative)',0]].map(([c,t,k],i)=>(k?blue(kx+18,ky+i*29-7):`<path d="M${kx} ${ky+i*29-6}h38" style="stroke:${c}" stroke-width="5"/>`)+T(kx+50,ky+i*29,t,18.5,MUT)).join('')+T(kx,ky+6*29,'Tap a data part to unplug it.',18.5,INK)}
+ +[[534,340],[534,846],[176,702]].map(([x,y])=>blue(x,y)).join('')+blue(px(160,146)+209,py(198)+8);
+ const kx=wide?2400:20,ky=wide?830:1300;
+ return g+(wide?sunBox(2049,812,320,116,20.5):sunBox(20,1130,340,118,21))+[[NET,'NMEA network',0],[USB,'HDMI and USB cables',0],[SIG,'Thin sensor wires',0],[BLU,'Bluetooth, no wire',1],[HC,'Colored: 12 V power',0],[RET,'Gray: black (negative)',0]].map(([c,t,k],i)=>(k?blue(kx+18,ky+i*29-7):`<path d="M${kx} ${ky+i*29-6}h38" style="stroke:${c}" stroke-width="5"/>`)+T(kx+50,ky+i*29,t,18.5,MUT)).join('')+T(kx,ky+6*29,'Tap a data part to unplug it.',18.5,INK)}
 /* a small Bluetooth badge */
 const blue=(x,y)=>`<g data-blue transform="translate(${x} ${y})" pointer-events="none"><circle r="12" fill="#17306e" stroke="${BLU}" stroke-width="2"/><path d="M-4 -4L4 4L0 8V-8L4 -4L-4 4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></g>`;
 /* ---------- electrical logic ---------- */
