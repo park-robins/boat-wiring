@@ -214,7 +214,7 @@ function stats(){const sum=o=>Object.entries(o).reduce((a,[k,w])=>a+(D[k]?w:0),0
 function dash(){const q=stats(),b=q.b,O='Off',NO='No data',bt=D.bt,f=n=>F['s'+n]||!bt?NO:0,li=!bt?NO:b[N-1].on?S.qL:S.tL==='Empty'?'Empty':O;
  const gar=v=>!D.gps?O:D.gard&&D.nc?v:NO,mo=D.nc&&!F.gw&&!F.hub,bd=D.brd&&D.nc,ml=v=>mo?v:NO;
  return{...DASH.base,two:TWO,chg:[b[0],TWO?0:b[1],b[N-1]].map(q=>!!(q&&q.chg&&!q.crank)),h:S.sun?14.55:2.2,run:S.eng,crank:S.go==='crank',spd:gar(S.eng?22:0),rpm:ml(S.eng?3400:0),eng:ml(S.eng?150:O),mpg:ml(3.4),used:ml(4.2),hrs:ml(212),svc:ml(38),depth:gar(6.4),sea:gar(81),fuel:bd&&!F.fuel?68:NO,
-  v1:TWO?f(2)||b[0].v:S.b3&&bt?b[0].v:NO,v2:TWO?0:f(2)||b[1].v,q3:li,out:q.use,solar:bt?q.sun:NO,cord:q.cord,cell:!bd?NO:S[LB]?72:O,air:bd&&!F.air?S.sun?84:74:NO}}
+  v1:TWO?f(2)||b[0].v:S.b3&&bt?b[0].v:NO,v2:TWO?0:f(2)||b[1].v,q3:li,out:q.use,solar:bt?q.sun:NO,cord:q.cord,cell:!bd||F.temp?NO:S[LB]?72:O,air:bd&&!F.air?S.sun?84:74:NO}}
 /* red on black after dark, or when you tap the moon */
 const nite=()=>S.nite??!S.sun;
 const asleep=()=>S.page==='Sleep'&&!S.wake&&!DASH.red(dash());
@@ -387,7 +387,7 @@ function dataPart(tx,dy){/* wide: right of all the gear, fed from the left. tall
  const bb=(x,y,w,h,a,q,c)=>bx(px(x,w),py(y),w*u,h*u,c)+T(px(x,w)+11,py(y)+h*u/2-3,a,21)+T(px(x,w)+11,py(y)+h*u/2+18,q,17.5,MUT);
  const b=(k,x,y,w,a,q,c,h=38)=>cut(k,bb(x,y,w,h,a,q,c),a);
  const tag=(k,x,y,w,a,c)=>cut(k,`<rect class="bx" x="${px(x,w)}" y="${py(y)}" width="${w*u}" height="36" rx="18" fill="#14262f" style="stroke:${c}" stroke-width="2"/>`+T(px(x+w/2),py(y)+24.5,a,18.5,INK,'middle'));
- const tee=x=>`<rect class="bus" x="${px(x)-9}" y="${py(292)-9}" width="18" height="18" rx="4" style="--c:${NET}" data-on="nbus"/>`,pin=py(396),edge=px(6);
+ const tee=x=>`<rect class="bus" x="${px(x)-9}" y="${py(292)-9}" width="18" height="18" rx="4" style="--c:${NET}" data-on="nbus"/>`,pin=py(459),edge=px(6);
  let g='';
  /* from the stern, one bundle: motor data and lithium temperature */
  [['hubw',176,py(87)],['s_temp',543,pin]].forEach(([k,y,to],i)=>{const st=k==='s_temp'?'150 552V543':'1094 '+y,d=wide?`M${st}H${1160-i*10}V${1102+i*11}H${1974+i*11}V${to}H${edge}`:`M${st}H${1172-i*10}V${to}H${edge}`;g+=k==='hubw'?W(d,NET,k,k):dw(d,SIG,k)});
@@ -398,11 +398,11 @@ function dataPart(tx,dy){/* wide: right of all the gear, fed from the left. tall
  g+=W(`M${hx+1094} ${hy+294}H${ch}V${py(262)}H${px(30)}V${py(285)}`,NET,'gard','gard')+W(`M${hx+800} ${hy+496}V${hy+552}H${wide?edge:1200+`V${py(338)}H`+edge}`,HC,'screen','net')
   +`<path class="w rt" d="${wide?`M${edge} ${py(338)+17}H${tx+1104}`:`M${edge} ${py(338)+17}H1116V${dy+392}H1104`}" style="--c:${RET}" data-on="net"/>`;
  /* the network */
- g+=`<path d="${P('M4 292H232')}" stroke="${NET}" class="w" style="--c:${NET};stroke-width:9" data-on="nbus"/>`+L('M100 106V128',NET,'gwy')+L('M100 166V285',NET,'gwy')+L('M130 299V386H120',NET,'brd')+L('M180 285V240',NET,'nc')+L('M74 319V299',HC,'net')
+ g+=`<path d="${P('M4 292H232')}" stroke="${NET}" class="w" style="--c:${NET};stroke-width:9" data-on="nbus"/>`+L('M100 106V128',NET,'gwy')+L('M100 166V285',NET,'gwy')+L('M130 299V374',NET,'brd')+L('M180 285V240',NET,'nc')+L('M74 319V299',HC,'net')
  /* power inside the dash: one feed, three branches */
  +L('M112 338H146V219H160',HC,'net')+L('M146 219V79H160',HC,'net')
  +L('M196 152V198',USB,'hdmi')+L('M258 152V198',USB,'touch')+thin(P('M231 240V250'),BLU,'bt','ctl')
- +dw(P('M361 240V446H120'),SIG,'s_page')+dw(P('M166 347H148V404H120'),SIG,'s_fuel')+dw(P('M166 421H120'),SIG,'s_air')
+ +dw(P('M361 240V430H130V420'),SIG,'s_page')+dw(P('M166 347H153V385H140'),SIG,'s_fuel')+dw(P('M166 397H140'),SIG,'s_air')+dw(P('M62 440V420'),SIG,'s_temp')
  +[30,74,100,130,180].map(tee).join('')+tag('cap',-18,280,34,'End',NET)+tag('cap',206,280,34,'End',NET)
  +b('hub',6,68,120,'Yamaha hub','Motor data',NET)+b('gw',6,128,120,'Gateway','Translates it',NET)
  +G('data-act="dash"','Dash screen, open it big',`<rect class="bx" x="${px(160,240)}" y="${py(6)}" width="360" height="219" rx="13" fill="#02070a" style="stroke:${B3}" stroke-width="2"/><g transform="translate(${px(160,240)+9} ${py(6)+7}) scale(.4275)" data-scr></g>`)
@@ -411,8 +411,8 @@ function dataPart(tx,dy){/* wide: right of all the gear, fed from the left. tall
  +G('data-act="page"','Next page on the dash screen',`<rect class="bx" x="${px(322,78)}" y="${py(198)}" width="117" height="63" rx="31" fill="#12303c" style="stroke:${SIG}" stroke-width="2"/>`+T(px(361),py(224),'PAGE',21,INK,'middle'))
  +tag('bt',196,249,72,'Bluetooth',BLU)+tag('garcab',2,250,56,'Garmin',NET)+T(px(250,90),py(297),'NMEA 2000',18,NET)
  +G('data-info="net"','Fuse 3 power',bb(6,319,106,38,'From Fuse 3','12 V, splits',HC))
- +cut('board',bx(px(6,114),py(374),171,126,SIG)+T(mir?px(6)-10:edge+10,pin+5.500,'Lithium temp',16,SIG,mir?'end':'start')+T(px(6,114)+11,py(432),'Sensor board',21)+T(px(6,114)+11,py(446),'In a dry box',17.5,MUT))
- +b('fuel',166,328,112,'Fuel tank','Its sender',SIG)+b('air',166,402,112,'Outside','Air temperature',SIG)
+ +b('board',6,374,134,'Sensor board','In a dry box',SIG,46)+b('temp',6,440,112,'Lithium temp','On battery 3',SIG)
+ +b('fuel',166,328,112,'Fuel tank','Its sender',SIG)+b('air',166,378,112,'Outside','Air temperature',SIG)
  /* these talk by radio */
  +[[534,340],[534,846],[176,702]].map(([x,y])=>blue(x,y)).join('')+blue(px(160,146)+209,py(198)+8);
  const kx=wide?2400:20,ky=wide?830:1300;
@@ -446,7 +446,7 @@ function derive(){const d={},s=S,ok=f=>!F[f];
  for(const [id,src,f,h] of [['alarm',pb,'fa','test'],['pump2',pb,'f2','p2'],['pump1',d.fz,'f1','p1']]){d['w_'+id]=src&&ok(id);d['k_'+id]=d['w_'+id];d[id+'_f']=d['k_'+id]&&s[f];d[id+'_h']=!!h&&d['k_'+id]&&s[h];d[id]=d[id+'_f']||d[id+'_h']}
  /* data side: what still gets through to the dash screen */
  d.net=d.lights=d.screen;d.comp=d.screen&&ok('comp');d.hdmi=d.comp&&ok('hdmi');d.touch=d.comp&&ok('touch');d.nbus=d.net&&ok('cap');d.nc=d.nbus&&d.comp&&ok('drop');d.hubw=s.eng&&ok('hub');d.gwy=d.nbus&&d.hubw&&ok('gw');d.gard=d.nbus&&d.gps&&ok('garcab');d.brd=d.nbus&&ok('board');d.bt=d.comp&&ok('bt');d.volt=d.b1&&li;
- d.s_temp=d.brd&&li;d.s_fuel=d.brd&&ok('fuel');d.s_air=d.brd&&ok('air');d.s_page=d.brd;
+ d.s_temp=d.brd&&li&&ok('temp');d.s_fuel=d.brd&&ok('fuel');d.s_air=d.brd&&ok('air');d.s_page=d.brd;
  d.solo=s.fa;d.vm=s.vm;d.ret=true;d.sup=d.blkany||d.sb;D=d;
  /* solar alone cannot hold the auto link closed if battery 2 is using more than the panel makes */if(d.link&&!s.eng&&stats().spare<=0)d.link=false;
  /* which way power moves: rev = into the battery */const q=stats(),cr=s.go==='crank'&&d.start,c1=cr&&(TWO?d.p1:s.sel===1),c2=cr&&s.sel===2&&(TWO?d.p2:true),own=d.pump1||d.cs3||d.cchg;
