@@ -27,8 +27,8 @@ const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,gph:6.5,depth:6.4,e
 const LOOK={light:'--bg:#f5efdf;--ink:#0d2a33;--mut:#4a6068;--line:#d5ccb4;--sea:#a5d5d6;--tint:#25484f;--sand:#e0c287;--go:#0b7a50;--goink:#fff;--bar:#0d2a33;--bad:#b3200f;--badbg:#c4290f;--badink:#fff;--warn:#f5b52e;--warnink:#1d1300;--deck:#0d2a33;--off:#b9cbc9;--on:#f5efdf;--onink:#0d2a33;--hull:#f0d49b;--deckw:#fffdf6;--edge:#0d2a33;--canvas:#1c2427;--canvas2:#0d1214;--alu:#74858b;--cowl:#3a444b;--shine:#b9c4c9;--net:#0d2a33;--fr:#c3342b;--fw:#fffdf6;--fb:#26386b;--rope:#8a6a35',dark:'--bg:#0a171c;--ink:#f5efdf;--mut:#9fb3b4;--line:#2b4047;--sea:#114049;--tint:#b5d0cf;--sand:#8a6d39;--go:#37c98b;--goink:#04210f;--bar:#7fd0cf;--bad:#ff8a70;--badbg:#d2391d;--badink:#fff;--warn:#f0ae2a;--warnink:#1d1300;--deck:#050c0f;--off:#8fa5a6;--on:#f5efdf;--onink:#0d2a33;--hull:#f0d9a8;--deckw:#fffdf6;--edge:#07110f;--canvas:#46565d;--canvas2:#2c393f;--alu:#b9c6c9;--cowl:#66757d;--shine:#d5dee0;--net:#b9c6c9;--fr:#d8473c;--fw:#fffdf6;--fb:#4a63a8;--rope:#d6b77c',red:'--bg:#000;--ink:#e0523a;--mut:#a94130;--line:#3d130c;--sea:#260904;--tint:#b84a36;--sand:#4a170e;--go:#e0523a;--goink:#000;--bar:#c8452f;--bad:#ff7a60;--badbg:#ff5a40;--badink:#000;--warn:#4a170e;--warnink:#ff7a60;--deck:#000;--off:#a23a28;--on:#5a1c10;--onink:#ff7a60;--hull:#8f3120;--deckw:#b8442e;--edge:#000;--canvas:#6b2417;--canvas2:#451409;--alu:#a94130;--cowl:#6b2417;--shine:#c8452f;--net:#a94130;--fr:#b8442e;--fw:#e0523a;--fb:#6b2417;--rope:#a94130'};
 const SRC={
  spd:['Speed','From the Garmin’s GPS, over the network. It goes away when the Garmin is off.','Needs a Garmin with the network port. Send me the model.'],
- rpm:['RPM','From the motor, through the Yamaha gateway.','Needs your exact motor model checked.'],
- fuel:['Fuel','The tank sender gives the percent, and gallons is that percent of your 25 gallon tank. Time left is all the fuel in the tank at the rate the motor is burning it right now, so it changes with the throttle. The two sand blocks are the last 20%. Senders are not exact, so do not plan on using those.','Whether your motor sends fuel burn is not confirmed. Without it, this shows the level only.'],
+ rpm:['RPM','From the motor, through the Yamaha gateway. Under it is how much fuel the motor is burning right now.','Needs your exact motor model checked.'],
+ fuel:['Fuel','The tank sender gives the percent, and gallons is that percent of your 25 gallon tank. Time left is all the fuel in the tank at the rate the motor is burning it right now, so it changes with the throttle. The sand part of the bar is the last 20%. Senders are not exact, so do not plan on using those.','Whether your motor sends fuel burn is not confirmed. Without it, this shows the level only.'],
  rng:['Range to reserve','How far you can go before you are down to the last 20% of fuel, at the average mpg.','Fuel burn is not confirmed for your motor.'],
  net:['Lithium watts','What the lithium is gaining (+) or losing (−) right now, from the shunt. It is everything coming in minus everything going out. Hours left means down to 20%.',''],
  v3:['Lithium volts','From the shunt. Percent tells you more, because lithium volts barely move until it is nearly empty.',''],
@@ -80,8 +80,8 @@ const chg=(d,n)=>{const v=[d.v1,d.v2,d.q3][n-1];return num(v)&&!!(d.chg?d.chg[n-
 const flag=(d,n,x,y)=>chg(d,n)?`<g data-bolt="${n}" transform="translate(${x} ${y})"><path d="M7-21H37L30 3H0z" fill="var(--go)"/><path d="M21.500-18.500L12.500-7.500H18L15.500 .5 25-10.500H19.500z" fill="var(--goink)"/></g>`:'';
 /* a name over a number. sea: it sits in the water */
 const stat=(k,x,y,w,l,v,u,z,bad,sea,e='')=>grp(k,x,y-22,w,z+34,t(x,y,l,22,sea?'tint':'mut')+val(x,y+8+z*.76,v,u,z,bad?'bad':'ink',sea?'tint':'mut')+e);
-/* slanted segments. p: 0 to 1. keep: how many at the start are the reserve */
-const segs=(x,y,n,w,h,p,c,keep=0)=>Array.from({length:n},(q,i)=>{const on=p*n>i+.01,a=x+i*(w+5);return `<path d="M${a+6} ${y}h${w}l-6 ${h}h${-w}z" fill="var(--${on?i<keep?'sand':c:'line'})"/>`}).join('');
+/* one slanted bar: the part from a to b (0 to 1) of a bar w long */
+const bar=(x,y,w,h,a,b,c)=>b<=a?'':`<path d="M${(x+w*a+h*.25).toFixed(1)} ${y}H${(x+w*b+h*.25).toFixed(1)}l${-h*.25} ${h}H${(x+w*a).toFixed(1)}z" fill="var(--${c})"/>`;
 /* the top of the water, and everything under it down to the tabs */
 const sea=(y,b=412)=>`<path d="M0 ${y}${'q25-5 50 0t50 0'.repeat(8)}V${b}H0z" fill="var(--sea)"/>`;
 /* the flag, blowing aft. u: 0 at the pole to 1 at the free end. v: top to bottom */
@@ -136,10 +136,11 @@ const hr=h=>{h=Math.round(h)%24;return `${h%12||12} ${h<12?'AM':'PM'}`};
 const fx=v=>num(v)?[v.toFixed(1)]:v,low=(v,n=LOW1)=>num(v)&&v<n;
 const DRAW={
 /* everything sits where it lives: engine by the motor, depth under the hull */
-Underway(d){const f=num(d.fuel),b=burn(d),go=num(d.spd)&&d.spd>0;
+Underway(d){const f=num(d.fuel),b=burn(d),go=num(d.spd)&&d.spd>0,fc=f&&d.fuel<=30?'bad':'ink';
  return grp('spd',16,60,290,170,val(18,206,d.spd,'mph',190,'ink','mut',38))
- +grp('rpm',318,60,166,170,t(320,84,'RPM',22,'mut')+val(320,158,d.rpm,'',62)+segs(318,178,10,11,28,num(d.rpm)?d.rpm/6000:0,'bar'))
- +grp('fuel',508,60,280,174,t(510,84,'Fuel',22,'mut')+val(510,158,d.fuel,'%',84,d.fuel<=30?'bad':'ink')+(b?t(668,84,'Time left',22,'mut')+val(668,158,[b[0]],b[1],52,d.fuel<=30?'bad':'ink'):'')+segs(508,178,10,20,28,f?d.fuel/100:0,d.fuel<=30?'bad':'go',2)+t(510,233,!f?'':`${gal(d)} gal left`+(b?`, burning ${d.gph} an hour`:num(d.gph)?'':', no burn rate'),22,'mut'))
+ /* the motor and what it burns, then the tank and how long it lasts */
+ +grp('rpm',326,54,204,164,t(330,72,'RPM',22,'mut')+val(330,152,d.rpm,'',84)+bar(330,168,194,12,0,1,'line')+(num(d.rpm)?bar(330,168,194,12,0,Math.min(1,d.rpm/6000),'bar'):'')+t(330,206,num(d.gph)&&d.gph>0?`${d.gph} gal an hour`:'',24,'mut'))
+ +grp('fuel',556,54,234,164,t(560,72,'Fuel',22,'mut')+val(560,152,d.fuel,'%',84,fc)+bar(560,168,222,12,0,.19,'line')+bar(560,168,222,12,.207,1,'line')+(f?bar(560,168,222,12,0,Math.min(.19,d.fuel/100),'sand')+bar(560,168,222,12,.207,d.fuel/100,d.fuel<=30?'bad':'go')+(b?t(560,206,`${b[0]} ${b[1]} left`,24,fc):'')+t(b?784:560,206,`${gal(d)} gal`,24,'mut',b?'end':'start'):''))
  +sea(322)+(go?'<path d="M292 330q-26 8-52 3M296 340q-40 12-86 5" stroke="var(--deckw)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>':'')+skiff(300,322,232)
  +'<path d="M0 407q100-9 200-2t200-3 200 1 200-3V412H0z" fill="var(--sand)"/><path d="M408 338V396M401 345l7-8 7 8M401 389l7 8 7-8" stroke="var(--tint)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 298H296" stroke="var(--mut)" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>'
  +stat('eng',24,266,170,'Engine',d.eng,'°F',50,num(d.eng)&&d.eng>=200)+stat('v1',610,266,176,'Battery 1',fx(d.v1),'V',50,low(d.v1),0,flag(d,1,696,266))
