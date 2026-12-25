@@ -15,7 +15,7 @@ footer{font-size:14px;color:#a9bec5;margin:16px 2px 0;line-height:1.45}
 <div id="side"><button class="pb" id="page">PAGE</button><p>A real button beside the screen, for wet hands. Tap any number to see where it comes from.</p></div>
 <div id="info" aria-live="polite"></div>
 <h2>What if</h2><div class="row" id="sc"></div>
-<h2>Look</h2><div class="row" id="lk"></div>
+<h2>Time of day</h2><div class="row" id="lk"></div>
 <footer>Every number here is an example. The screen only shows things. It never controls a pump, a light or the motor, and the real alarms work without it.</footer>
 <script>
 /* The dash screen, drawn once as an 800 x 480 picture. The wiring sims, the data sim and the mock-up all use it.
@@ -25,7 +25,7 @@ const P=['Underway','Anchor','Sleep','Trip'],TITLE={Underway:'Underway',Anchor:'
 /* examples: 24 gal tank, 200 Ah lithium, 20% kept in reserve on both. LOW1 and LOW2 are the battery 1 and 2 warnings, in volts */
 const TANK=24,WH=2560,KEEP=20,LOW1=12.4,LOW2=12.2;
 const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:77,solar:0,cord:0,cell:72,air:84,trip:14.2,used:4.2,hrs:212,svc:38};
-const LOOK={day:'--bg:#f2f2f7;--card:#fff;--ink:#000;--mut:#56565e;--line:#dcdce2;--b1:#007aff;--b3:#34c759;--sea:#0a9fc4;--hot:#ff7a00;--bad:#d70015;--badbg:#e3122a;--badink:#fff;--warn:#ffb020;--warnink:#1a1000;--tab:#fff;--sel:#007aff;--selink:#fff;--bolt:#28b34b;--boltink:#fff',night:'--bg:#000;--card:#170503;--ink:#e0523a;--mut:#a23a28;--line:#3d130c;--b1:#c8452f;--b3:#c8452f;--sea:#a23a28;--hot:#a23a28;--bad:#ff6a50;--badbg:#ff5a40;--badink:#000;--warn:#3d130c;--warnink:#ff6a50;--tab:#170503;--sel:#4a170e;--selink:#ff6a50;--bolt:#e0523a;--boltink:#000'};
+const LOOK={light:'--bg:#f2f2f7;--card:#fff;--ink:#000;--mut:#56565e;--line:#dcdce2;--b1:#007aff;--b3:#34c759;--sea:#0a9fc4;--hot:#ff7a00;--bad:#d70015;--badbg:#e3122a;--badink:#fff;--warn:#ffb020;--warnink:#1a1000;--tab:#fff;--sel:#007aff;--selink:#fff;--bolt:#28b34b;--boltink:#fff',dark:'--bg:#000;--card:#1c1c1e;--ink:#fff;--mut:#a5a5ad;--line:#3a3a3e;--b1:#0a84ff;--b3:#30d158;--sea:#40c8e0;--hot:#ff9f0a;--bad:#ff6961;--badbg:#e3122a;--badink:#fff;--warn:#ff9f0a;--warnink:#1a1000;--tab:#1c1c1e;--sel:#0a6fe0;--selink:#fff;--bolt:#30d158;--boltink:#06240f',red:'--bg:#000;--card:#170503;--ink:#e0523a;--mut:#a23a28;--line:#3d130c;--b1:#c8452f;--b3:#c8452f;--sea:#a23a28;--hot:#a23a28;--bad:#ff6a50;--badbg:#ff5a40;--badink:#000;--warn:#3d130c;--warnink:#ff6a50;--tab:#170503;--sel:#4a170e;--selink:#ff6a50;--bolt:#e0523a;--boltink:#000'};
 const SRC={
  spd:['Speed','From the Garmin’s GPS, over the network. It goes away when the Garmin is off.','Needs a Garmin with the network port. Send me the model.'],
  rpm:['RPM','From the motor, through the Yamaha gateway.','Needs your exact motor model checked.'],
@@ -99,13 +99,15 @@ Trip(d){const big=(x,l,v,u,n,c,e)=>card('trip',x,64,378,194,t(x+20,98,l,22,'mut'
  return big(16,'Distance',d.trip,'miles','Trip','b1','Left the ramp at 11:05 AM')+big(406,'Fuel used',d.used,'gal','fuel','hot',num(d.mpg)?'This trip':'')
  +mini('trip',16,270,248,126,'Average',d.mpg,'mpg',50,0,icon('gauge',225,285,25,'var(--b1)'))+mini('svc',276,270,248,126,'Engine hours',d.hrs,'hours',50,0,icon('clock',485,285,25,'var(--mut)'))+mini('svc',536,270,248,126,'Service in',d.svc,'hours',50,num(d.svc)&&d.svc<=0,icon('check',745,285,25,'var(--b3)'))}};
 const red=d=>warns(d).some(q=>q[0]===2);
-/* the day and night button, top right on every page but Sleep */
-const moon=n=>`<g data-n="1"><rect x="736" width="64" height="60" fill="transparent"/><circle cx="764" cy="32" r="20" fill="var(--card)"/>`+(n?`<path d="M764 27a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM764 20.500v1M764 42.500v1M752.500 32h1M774.500 32h1M755.900 23.900l.7.7M771.400 39.400l.7.7M755.900 40.100l.7-.7M771.400 24.600l.7-.7" fill="var(--ink)" stroke="var(--ink)" stroke-width="2.600" stroke-linecap="round"/>`:icon('Sleep',753,21,22,'var(--mut)'))+'</g>';
-/* o.night: red on black. o.black: Sleep page gone dark */
-function svg(d,pg,o={}){const z=pg==='Sleep',n=z||!!o.night,w=warns(d),hot=w.length&&w[0][0]===2,ban=w.length&&!z,bi=hot?'badink':'warnink';if(o.black&&!red(d))return '<rect width="800" height="480" fill="#000"/>';
- return `<g style="${LOOK[n?'night':'day']}"><rect width="800" height="480" fill="var(--bg)"/>`
+/* by day the button swaps light and dark. After sunset it swaps dark and red. The Sleep page is always red. */
+const look=(sun,alt)=>sun?alt?'dark':'light':alt?'red':'dark';
+/* the button shows what you get next: moon, sun, red moon, or a half circle */
+const moon=(L,sun)=>`<g data-n="1"><rect x="736" width="64" height="60" fill="transparent"/><circle cx="764" cy="32" r="20" fill="var(--card)"/>`+(L==='light'?icon('Sleep',753,21,22,'var(--mut)'):L==='red'?'<circle cx="764" cy="32" r="9" fill="none" stroke="var(--ink)" stroke-width="2.200"/><path d="M764 23a9 9 0 0 1 0 18z" fill="var(--ink)"/>':sun?`<path d="M764 27a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM764 20.500v1M764 42.500v1M752.500 32h1M774.500 32h1M755.900 23.900l.7.7M771.400 39.400l.7.7M755.900 40.100l.7-.7M771.400 24.600l.7-.7" fill="var(--ink)" stroke="var(--ink)" stroke-width="2.600" stroke-linecap="round"/>`:icon('Sleep',753,21,22,'#ff453a'))+'</g>';
+/* o.sun: is it day. o.alt: the button was tapped. o.black: Sleep page gone dark */
+function svg(d,pg,o={}){const z=pg==='Sleep',L=z?'red':look(o.sun!==false,!!o.alt),w=warns(d),hot=w.length&&w[0][0]===2,ban=w.length&&!z,bi=hot?'badink':'warnink';if(o.black&&!red(d))return '<rect width="800" height="480" fill="#000"/>';
+ return `<g style="${LOOK[L]}" data-look="${L}"><rect width="800" height="480" fill="var(--bg)"/>`
  +(ban?`<g data-p="${w[0][2]}"><rect x="16" y="10" width="506" height="44" rx="22" fill="var(--${hot?'badbg':'warn'})"/>${icon('alert',30,20,23,`var(--${bi})`)}${t(62,39.500,w[0][1],21,bi)}${w.length>1?t(506,39.500,'+'+(w.length-1),20,bi,'end'):''}</g>`:z?'':t(20,44,TITLE[pg],32,'ink','start',700))
- +grp('air',z?660:530,0,z?140:84,56,t(z?780:606,40,num(d.air)?`${d.air}°F`:'–°F',23,'mut','end'))+(z?'':t(730,40,clk(d.h),23,'ink','end')+moon(n))
+ +grp('air',z?660:530,0,z?140:84,56,t(z?780:606,40,num(d.air)?`${d.air}°F`:'–°F',23,'mut','end'))+(z?'':t(730,40,clk(d.h),23,'ink','end')+moon(L,o.sun!==false))
  +DRAW[pg](d)+'<rect x="16" y="408" width="768" height="62" rx="31" fill="var(--tab)"/>'
  +P.map((p,i)=>{const on=p===pg,c=on?'selink':'mut',x=20+i*190,W=p==='Underway'?95:p==='Anchor'?72:p==='Sleep'?55:41,s=x+95-(W+32)/2;return `<g data-p="${p}"><rect x="${x}" y="404" width="190" height="76" fill="transparent"/>${on?`<rect x="${x}" y="412" width="190" height="54" rx="27" fill="var(--sel)"/>`:''}${icon(p,s,427,24,`var(--${c})`)}${t(s+32,447,p,22,c)}</g>`}).join('')+'</g>'}
 const src=(k,x)=>{const [a,b,c]=SRC[k];return `<b>${a}</b> ${b}${x?' '+x:''}${c?` <i>${c}</i>`:''}`};
@@ -114,16 +116,16 @@ return{P,base,svg,warns,red,src,next:p=>P[(P.indexOf(p)+1)%P.length]}})();
 const $=q=>document.querySelector(q),NO='No data';
 const WHAT={Normal:{},'Low fuel':{fuel:24,go:'Underway'},'Engine hot':{eng:212,go:'Underway'},'Shallow':{depth:1.8,spd:6,rpm:1400,go:'Underway'},'Low lithium':{q3:34,go:'Anchor'},'Low start battery':{v1:12.3,go:'Anchor'},'Low battery 2':{v2:12.1,go:'Anchor'},'Cold lithium':{cell:30,go:'Anchor'},
  'Motor data lost':{rpm:NO,eng:NO,mpg:NO,used:NO,hrs:NO,svc:NO,go:'Underway'},'Battery data lost':{q3:NO,v1:NO,v2:NO,go:'Anchor'}};
-let pg='Underway',look='Day',wh='Normal',wake=1,wt=0;
+let pg='Underway',look='Day',alt=false,wh='Normal',wake=1,wt=0;
 const data=()=>{const day=pg==='Underway'||pg==='Trip',nt=look==='Night';return{...DASH.base,h:pg==='Sleep'?2.2:nt?21.5:14.55,solar:nt||pg==='Sleep'?0:150,air:nt||pg==='Sleep'?74:84,run:day,v1:day?14.1:nt||pg==='Sleep'?12.7:13.4,v2:day?14.1:nt||pg==='Sleep'?12.6:13.4,...WHAT[wh]}};
-function paint(){const n=pg==='Sleep';$('#fit').innerHTML=DASH.svg(data(),pg,{night:look==='Night',black:n&&!wake});
- $('#sc').innerHTML=Object.keys(WHAT).map(k=>`<button data-w="${k}" aria-pressed="${k===wh}">${k}</button>`).join('');$('#lk').innerHTML=['Day','Night'].map(k=>`<button data-l="${k}" aria-pressed="${k===look}">${k}</button>`).join('')}
+function paint(){const n=pg==='Sleep';$('#fit').innerHTML=DASH.svg(data(),pg,{sun:look==='Day',alt,black:n&&!wake});
+ $('#sc').innerHTML=Object.keys(WHAT).map(k=>`<button data-w="${k}" aria-pressed="${k===wh}">${k}</button>`).join('');$('#lk').innerHTML=['Day','Night'].map(k=>`<button data-l="${k}" aria-pressed="${k===look}">${k==='Day'?k:'After sunset'}</button>`).join('')}
 const hint=()=>{$('#info').innerHTML=pg==='Sleep'?'<b>Sleep</b>One quick look if you get up at night. It goes dark after 10 seconds. Tap it to wake it.':'<b>Tap a number</b>You will see where it comes from, and what we still have to confirm.'};
 function awake(){wake=1;clearTimeout(wt);wt=setTimeout(()=>{wake=0;paint()},10000)}
 const asleep=()=>pg==='Sleep'&&!wake&&!DASH.red(data()),go=p=>{pg=p;if(p==='Sleep')awake();hint();paint()};
-$('#fit').onclick=e=>{if(asleep()){awake();return paint()}if(pg==='Sleep')awake();if(e.target.closest('[data-n]')){look=look==='Night'?'Day':'Night';return paint()}const p=e.target.closest('[data-p]'),k=e.target.closest('[data-k]');if(p)return go(p.dataset.p);if(k)$('#info').innerHTML=DASH.src(k.dataset.k)};
+$('#fit').onclick=e=>{if(asleep()){awake();return paint()}if(pg==='Sleep')awake();if(e.target.closest('[data-n]')){alt=!alt;return paint()}const p=e.target.closest('[data-p]'),k=e.target.closest('[data-k]');if(p)return go(p.dataset.p);if(k)$('#info').innerHTML=DASH.src(k.dataset.k)};
 $('#page').onclick=()=>{if(asleep()){awake();return paint()}go(DASH.next(pg))};
 $('#sc').onclick=e=>{const k=e.target.dataset.w;if(!k)return;wh=k;const g=WHAT[k].go;if(pg==='Sleep')awake();else if(g)pg=g;hint();paint()};
-$('#lk').onclick=e=>{const k=e.target.dataset.l;if(k){look=k;if(pg==='Sleep')pg='Anchor';hint();paint()}};
+$('#lk').onclick=e=>{const k=e.target.dataset.l;if(k){look=k;alt=false;if(pg==='Sleep')pg='Anchor';hint();paint()}};
 hint();paint();
 </script></body></html>
