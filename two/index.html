@@ -54,7 +54,7 @@ const DASH=(()=>{
 const P=['Underway','Anchor','Night','Bilge','Trip'],TITLE={Underway:'Underway',Anchor:'At anchor',Night:'Night',Bilge:'Bilge',Trip:'Trip and service'};
 /* examples: 24 gal tank, 200 Ah lithium, 20% kept in reserve on both. LOW1 and LOW2 are the battery 1 and 2 warnings, in volts */
 const TANK=24,WH=2560,KEEP=20,LOW1=12.4,LOW2=12.2;
-const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:64,solar:0,cord:0,cell:72,drift:18,ring:60,p1:[1,0,2,1,1,0,2],p2:[0,0,0,0,0,0,0],now1:false,now2:false,high:false,long:'20 sec',last:'2:10 PM',trip:14.2,used:4.2,hrs:212,svc:38};
+const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:64,solar:0,cord:0,cell:72,p1:[1,0,2,1,1,0,2],p2:[0,0,0,0,0,0,0],now1:false,now2:false,high:false,long:'20 sec',last:'2:10 PM',trip:14.2,used:4.2,hrs:212,svc:38};
 const LOOK={sun:'--bg:#f6f8f7;--ink:#07161d;--mut:#3d535d;--line:#bfcccf;--b1:#0b62b4;--b3:#00705c;--bad:#b3180f;--badink:#fff;--warn:#ffcf4a;--tab:#dfe7e8',dark:'--bg:#050d11;--ink:#f3faf9;--mut:#a9bec5;--line:#29404b;--b1:#8ccbff;--b3:#78e8d0;--bad:#ff6b5c;--badink:#1c0300;--warn:#ffd45c;--tab:#10212a',night:'--bg:#000;--ink:#c8452f;--mut:#93301f;--line:#3a120b;--b1:#c8452f;--b3:#c8452f;--bad:#ff5a40;--badink:#000;--warn:#c8452f;--tab:#120402'};
 const SRC={
  spd:['Speed','From the Garmin’s GPS, over the network. It goes away when the Garmin is off.','Needs a Garmin with the network port. Send me the model.'],
@@ -67,7 +67,6 @@ const SRC={
  v2:['Battery 2','Voltage only. The screen warns you under 12.2 V. It comes from the small solar controller that keeps this battery full. It reads a little low while the radio and lights are using it.',''],
  sun:['Solar','What the panels are making right now, from the Victron controllers.',''],
  q3:['Lithium','From the shunt. The line guesses the night from what you are using now, with solar fading out by 8 PM. It aims to keep 20%.','It is a guess, and clouds or a fridge will change it.'],
- drift:['Anchor','How far you have moved from where you dropped it, from the Garmin’s GPS. You set the circle when you anchor. The Garmin has to stay on for this.','Not a replacement for looking around.'],
  cell:['Lithium temperature','Lithium must not be charged below freezing.','Needs a temperature sensor on the battery. The battery itself must also block cold charging.'],
  pump:['Pump runs','Our board watches each pump’s wire and counts every run. More runs each day is the early sign of a leak.','It only counts while the screen has power, unless we give the board its own small always-on feed.'],
  flt:['High water','Watches the main alarm’s float.','The real alarm has its own wiring and does not need this screen.'],
@@ -82,7 +81,7 @@ const rng=d=>Math.max(0,Math.round((d.fuel-KEEP)/100*TANK*d.mpg));
 /* worst first. 2 = red, 1 = yellow */
 function warns(d){const w=[],t=d.p1[6],u=d.p2[6];
  if(d.high)w.push([2,'High water. Check the bilge now','Bilge']);if(d.now2||u)w.push([2,d.now2?'Pump 2 is running. Check the bilge':'Pump 2 ran today. Check the bilge','Bilge']);
- if(num(d.eng)&&d.eng>=200)w.push([2,'Engine hot. Slow down and stop','Underway']);if(num(d.drift)&&d.drift>d.ring)w.push([2,`Anchor dragging, ${d.drift} ft`,'Anchor']);if(num(d.depth)&&d.depth<2.5)w.push([2,`Shallow, ${d.depth} ft`,'Underway']);
+ if(num(d.eng)&&d.eng>=200)w.push([2,'Engine hot. Slow down and stop','Underway']);if(num(d.depth)&&d.depth<2.5)w.push([2,`Shallow, ${d.depth} ft`,'Underway']);
  if(!d.crank){if(num(d.v1)&&d.v1<LOW1)w.push([1,`Battery 1 is low, ${d.v1.toFixed(1)} V. It may not start`,'Anchor']);if(!d.two&&num(d.v2)&&d.v2<LOW2)w.push([1,`Battery 2 is low, ${d.v2.toFixed(1)} V`,'Anchor'])}
  if(!num(d.q3)){if(d.q3!=='No data')w.push([1,`Lithium: ${d.q3.toLowerCase()}`,'Anchor'])}else if(!d.run){const l=ahead(d).low;if(l)w.push([1,l===d.h?`Lithium is down to ${d.q3}%`:`Lithium low by ${clk(l)}`,'Anchor'])}
  if(num(d.cell)&&d.cell<=32)w.push([1,'Lithium too cold to charge','Anchor']);if(!d.now2&&!u&&t>=5)w.push([1,`Pump 1 ran ${t} times today`,'Bilge']);if(num(d.fuel)&&d.fuel<=30)w.push([1,num(d.mpg)?`Low fuel, ${rng(d)} mi to reserve`:`Low fuel, ${d.fuel}%`,'Underway']);
@@ -105,10 +104,10 @@ Anchor(d){const has=num(d.q3);let g=t(24,78,'Lithium',24,'mut','start',600)+val(
  if(has){const a=ahead(d),W=420,y=q=>340-q*.96,X=h=>24+(h-d.h)/(a.end-d.h)*W,c=a.low?'bad':'b3',up=d.solar+d.cord-d.out,L=a.pts.map(p=>X(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('L');
   g+=t(24,212,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,29,a.low?'bad':'ink','start',600)+`<path d="M24 340L${L}V340Z" fill="var(--${c})" opacity=".25"/><path d="M24 ${y(KEEP)}h${W}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 6"/><path d="M${L}" stroke="var(--${c})" stroke-width="6" fill="none"/>`+t(24,364,'Now',22,'mut','start',600)+t(444,364,'7 AM',22,'mut','end',600)+t(24,402,`Using ${d.out} W, solar ${num(d.solar)?d.solar+' W':'no data'}`,24,'mut','start',600)}
  else g+=t(24,216,d.q3==='No data'?'Check the Victron app':'It is not feeding anything',26,'ink','start',600);
- return grp('q3',24,56,440,350,g)+hl(484,64,2,338)+cell('drift',510,60,270,'Moved from anchor',d.drift,`of ${d.ring} ft`,60,num(d.drift)&&d.drift>d.ring)+hl(510,170,266,2)
- +cell('v1',510,184,130,'Battery 1',fx(d.v1),'V',46,low(d.v1))+(d.two?cell('sun',660,184,130,'Solar',d.solar,'W',46):cell('v2',660,184,130,'Battery 2',fx(d.v2),'V',46,low(d.v2,LOW2)))+hl(510,286,266,2)
- +cell('cell',510,300,270,'Lithium temperature',d.cell,'°F',46,num(d.cell)&&d.cell<=32)},
-Night(d){const w=warns(d);return grp('all',24,64,752,210,t(24,176,clk(d.h).replace(/ .M/,''),128)+t(24,250,w.length?w[0][1]:'All good',w.length?32:56,w.length?'bad':'ink'))+hl(24,290,752,2)+cell('q3',24,308,240,'Lithium',d.q3,'%',64)+cell('drift',290,308,250,'Moved',d.drift,'ft',64)+cell('pump',560,308,230,'Pump runs',d.p1n==='No data'?d.p1n:d.p1[6]+d.p2[6],'today',64)},
+ return grp('q3',24,56,440,350,g)+hl(484,64,2,338)+cell('v1',510,58,270,'Battery 1',fx(d.v1),'V',60,low(d.v1))+hl(510,168,266,2)
+ +(d.two?cell('sun',510,182,270,'Solar',d.solar,'W',60):cell('v2',510,182,270,'Battery 2',fx(d.v2),'V',60,low(d.v2,LOW2)))+hl(510,292,266,2)
+ +cell('cell',510,306,270,'Lithium temperature',d.cell,'°F',46,num(d.cell)&&d.cell<=32)},
+Night(d){const w=warns(d);return grp('all',24,64,752,210,t(24,176,clk(d.h).replace(/ .M/,''),128)+t(24,250,w.length?w[0][1]:'All good',w.length?32:56,w.length?'bad':'ink'))+hl(24,290,752,2)+cell('q3',24,308,240,'Lithium',d.q3,'%',64)+(d.two?cell('v1',290,308,250,'Battery 1',fx(d.v1),'V',64,low(d.v1)):cell('v2',290,308,250,'Battery 2',fx(d.v2),'V',64,low(d.v2,LOW2)))+cell('pump',560,308,230,'Pump runs',d.p1n==='No data'?d.p1n:d.p1[6]+d.p2[6],'today',64)},
 Bilge(d){const n=d.p1n==='No data',c=d.p1[6],u=d.p2[6],m=Math.max(4,...d.p1),D=['Fri','Sat','Sun','Mon','Tue','Wed','Now'],hot=u||d.now2||c>=5,st=n?'No data':d.now2||u?'Water got to pump 2':d.now1?'Running now':c>=5?'More than usual':'Normal';
  return grp('pump',24,56,440,350,t(24,78,'Pump 1 runs each day',24,'mut','start',600)+t(24,124,st,42,n?'mut':hot?'bad':'ink')+(n?'':d.p1.map((q,i)=>{const h=Math.max(4,q/m*190),x=24+i*63;return `<rect x="${x}" y="${366-h}" width="46" height="${h}" rx="4" fill="var(--${i===6?c>=5?'bad':'b3':'mut'})" opacity="${i===6?1:.55}"/>`+t(x+23,358-h,q,24,'ink','middle')+t(x+23,394,D[i],22,'mut','middle',600)}).join('')))
  +hl(484,64,2,338)+cell('pump',510,58,270,'Last run',n?'No data':[d.now1?'Now':d.last],'',46)+cell('pump',510,148,270,'Longest today',n?'No data':[d.long],'',46)+hl(510,236,266,2)+cell('pump',510,250,270,'Pump 2 today',n?'No data':[d.now2?'Running':u?u+' runs':'Not needed'],'',42,u||d.now2)+cell('flt',510,336,270,'High water',n?'No data':[d.high?'Water is high':'Dry'],'',42,d.high)},
@@ -187,9 +186,9 @@ function stats(){const sum=o=>Object.entries(o).reduce((a,[k,w])=>a+(D[k]?w:0),0
  const s1=D.cs2,s2=D.cs3||D.cchg;if(TWO){b[0].chg=S.b1&&!!(al[0]||s1||D.joined&&s2);b[1].chg=S.b2&&!!(al[1]||D.dc||s2||D.joined&&s1)}else{b[0].chg=S.b1&&!!(al[0]||D.link);b[1].chg=S.b2&&!!(al[1]||s1||D.link);b[2].chg=!!(D.dc||s2)}
  const net=w[N-1];return{b,sun,net,small,dc,cord,mot,x1,x2,in1,in2,thru,spare,use,add:sun+cord+mot,hrs:net<0?Math.max(0,Math.round((S.qL-20)/100*2560/-net)):0}}
 /* what the dash screen would know right now. Pieces that lose their power or their fuse go to a word. */
-function dash(){const q=stats(),b=q.b,gps=!!D.gps,anchored=S.nav===2&&!S.eng,O='Off',NO='No data',f=n=>F['s'+n]?NO:0,li=b[N-1].on?S.qL:S.tL==='Empty'?'Empty':O,r1=S.r1||0,r2=S.r2||0;
+function dash(){const q=stats(),b=q.b,gps=!!D.gps,O='Off',NO='No data',f=n=>F['s'+n]?NO:0,li=b[N-1].on?S.qL:S.tL==='Empty'?'Empty':O,r1=S.r1||0,r2=S.r2||0;
  return{...DASH.base,two:TWO,h:S.sun?14.55:2.2,run:S.eng,crank:S.go==='crank',spd:gps?S.eng?22:0:O,rpm:S.eng?3400:0,eng:S.eng?150:O,depth:gps?6.4:O,sea:gps?81:O,
-  v1:TWO?f(2)||b[0].v:S.b3?b[0].v:NO,v2:TWO?0:f(2)||b[1].v,q3:li,out:q.use,solar:q.sun,cord:q.cord,cell:S[LB]?72:O,drift:!gps?'Garmin off':anchored?18:'Not set',
+  v1:TWO?f(2)||b[0].v:S.b3?b[0].v:NO,v2:TWO?0:f(2)||b[1].v,q3:li,out:q.use,solar:q.sun,cord:q.cord,cell:S[LB]?72:O,
   p1:[1,0,2,1,1,0,2+r1],p2:[0,0,0,0,0,0,r2],now1:!!D.pump1,now2:!!D.pump2,high:!!(S.fa&&D.alarm),last:r1?'Just now':'2:10 PM'}}
 /* every time a pump starts, the screen counts it */
 function runs(){for(const [k,n,o] of [['pump1','r1','o1'],['pump2','r2','o2']]){if(D[k]&&!S[o])S[n]=(S[n]||0)+1;S[o]=!!D[k]}}
