@@ -170,7 +170,7 @@ const vmBtn=(x,y,w,h,f)=>G('data-act="vm"','Voltmeter button, press and hold to 
 const CX=650,mech=d=>thin(d,INK,'vm','ctl mech');
 const meter=(y,n,c)=>W(`M${X.bus} ${y}H${X.sf}`,c,'b'+n,'m'+n)+W(`M${X.sf+WD.sf} ${y}H${CX-15}`,c,'w_m'+n,'m'+n)+W(`M${CX+15} ${y}H${X.ld}`,c,'m'+n,'m'+n)+fuse('sf',y,'m'+n,'Meter',c)+contact(CX,y,c)+load(y,'m'+n,'Voltmeter','',c);
 /* the dash screen: tap it for the big one, PAGE turns the page. It follows the switches. */
-const scr=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">`+G('data-act="dash"','Dash screen, open it big',`<rect class="bx" width="320" height="200" rx="12" fill="#02070a" style="stroke:${B3}" stroke-width="2"/><g transform="translate(9 9.4) scale(.3775)" data-scr></g>`)+G('data-act="page"','Next page on the dash screen',`<rect class="bx" y="210" width="112" height="44" rx="22" fill="#12303c" stroke="${B3}" stroke-width="2"/>`+T(56,239,'PAGE',20,INK,'middle'))+T(124,229,'',17,INK,'start','data-ph')+T(124,250,'Example numbers',15,MUT)+'</g>';
+const scr=(x,y,k,r=k)=>`<g transform="translate(${x} ${y}) scale(${k})">`+G('data-act="dash"','Dash screen, open it big',`<rect class="bx" width="320" height="200" rx="12" fill="#02070a" style="stroke:${B3}" stroke-width="2"/><g transform="translate(9 9.4) scale(.3775)" data-scr></g>`)+`</g><g transform="translate(${x} ${y+210*k-210*r}) scale(${r})">`+G('data-act="page"','Next page on the dash screen',`<rect class="bx" y="210" width="112" height="44" rx="22" fill="#12303c" stroke="${B3}" stroke-width="2"/>`+T(56,239,'PAGE',20,INK,'middle'))+T(124,229,'',17,INK,'start','data-ph')+T(124,250,'Example numbers',15,MUT)+'</g>';
 const WATT={star:37,stereo:15,usb:10,deck:12,ttop:12,live:45,wash:80,bow:60,ham:20,screen:2},EWATT={white:4,navrg:3,vhf:6,gps:20},ALT=300,DC=200,LAP=35;
 /* example watts from the big and small panels at each sun setting */
 const SUN={3:[150,38],2:[80,20],1:[25,6],0:[0,0]};
@@ -305,9 +305,9 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
   s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 Lithium','12 V, 200 Ah',B3);
   {const x=X.sf;s+=W('M96 975V955',B3,'plug','cchg')+W('M96 905V881',B3,'cchg','cchg')+W('M152 860H206',B3,'cchg','cchg')+stub('M8 930H-14','ret');X.sf=40;s+=fuse('sf',860,'chg','Charger',B3);X.sf=x;s+=box('bat',930,'chg','Charger','Lithium only',B3)+sw('bat',1000,'plug','House outlet',B3)}
   /* one feed leaves the main switch for the whole helm */
-  const n1=wide?966:904;s+=W(`M543 262H554V${n1}H596`,MC,'hl','e2')+W(wide?`M704 966H1512V280H1608V241`:`M704 ${n1}H734V${dy+30}H440V${dy+142}`,MC,'nin','e2')+fuse('wf',n1,'fn','Helm',MC);
+  const n1=wide?966:904;s+=W(`M543 262H554V${n1}H596`,MC,'hl','e2')+W(wide?`M704 966H1132V304H1608V241`:`M704 ${n1}H734V${dy+30}H440V${dy+142}`,MC,'nin','e2')+fuse('wf',n1,'fn','Helm',MC);
   /* backup: battery 1 straight to the helm switch, on its own fuse */
-  s+=W('M206 390H230',B1,'b1','e3')+W(wide?'M342 390H1500V226H1524':`M342 390H576V${dy+66}H480V${dy+142}`,B1,'bin','e3')+fuse('sf',390,'fb','Backup',B1);
+  s+=W('M206 390H230',B1,'b1','e3')+W(wide?'M342 390H1120V290H1500V226H1524':`M342 390H576V${dy+66}H480V${dy+142}`,B1,'bin','e3')+fuse('sf',390,'fb','Backup',B1);
  }else{
   /* auto link: joins the two lead batteries only while one is being charged */
   s+=W('M118 204V230',B1,'b1','link')+W('M118 270V297',B1,'lk1','link')+W('M118 343V367',B2,'lk2','link')+W('M118 407V428',B2,'b2','link')+small(250,'r1','Fuse',B1)+small(387,'r2','Fuse',B2)+mid(320,'link','Auto link');
@@ -320,10 +320,10 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
   s+=W('M206 892H230',B3,'cchg','cchg')+W('M374 892H342',B3,'cchg','cchg')+W('M728 892H543',B3,'plug','cchg')+stub(`M458 917V925H${rx}`,'ret')+fuse('sf',892,'chg','Charger',B3)+box('main',892,'chg','Charger','Lithium only',B3)+(WD.sw=186,sw('sw',892,'plug','House outlet',B3));WD.sw=162;
   /* two feeds run to the helm: battery 2 to NAV/Safety, the lithium to HOUSE. A short jumper at the helm gives NAV/Safety its #3 choice. */
   s+=W('M206 680H230',B2,'b2','n2')+W('M206 950H230',B3,'bm','feed3')+fuse('sf',680,'fn','NAV',B2)+fuse('sf',950,'fh','House',B3)
-   +W(wide?'M342 680H1500V530':`M342 680H576V${dy+66}H440V${dy+100}`,B2,'nin','n2')+W(wide?'M1500 530V226H1524':`M440 ${dy+100}V${dy+142}`,B2,'nin','e2')
-   +W(wide?'M342 950H1512V634':`M342 950H562V${dy+52}H350V${dy+280}`,B3,'hin','feed3')+(wide?W('M1512 634H1524',B3,'hin','h3')+W('M1512 634V280H1630V241',B3,'hin','e3'):W(`M350 ${dy+280}V${dy+634}H374`,B3,'hin','h3')+W(`M350 ${dy+280}H480V${dy+241}`,B3,'hin','e3'));
+   +W(wide?'M342 680H1120':`M342 680H576V${dy+66}H440V${dy+100}`,B2,'nin','n2')+W(wide?'M1120 680V226H1524':`M440 ${dy+100}V${dy+142}`,B2,'nin','e2')
+   +W(wide?'M342 950H1132':`M342 950H562V${dy+52}H350V${dy+280}`,B3,'hin','feed3')+(wide?W('M1132 950H1512V820H1524',B3,'hin','h3')+W('M1132 950V270H1630V241',B3,'hin','e3'):W(`M350 ${dy+280}V${dy+634}H374`,B3,'hin','h3')+W(`M350 ${dy+280}H480V${dy+241}`,B3,'hin','e3'));
   /* HOUSE on #2: a short jumper at the helm from battery 2's NAV wire. The NAV fuse by battery 2 protects it, so it must be the same thickness */
-  s+=W(wide?'M1500 530H1550V560':`M440 ${dy+100}H362V${dy+530}H400V${dy+560}`,B2,'nin','h2');
+  s+=W(wide?'M1120 680H1550V746':`M440 ${dy+100}H362V${dy+530}H400V${dy+560}`,B2,'nin','h2');
  }
  bars+=`<path d="M197 278V296M215 278V296" stroke="#0a1c25" stroke-width="5"/>`;
  const left=s+stubs(1090,rx)+bars;s=bars='';
@@ -332,8 +332,8 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
  s+=T(X.wf,54,'NAV/Safety',Z2,MUT)+T(X.wf,354,'House',Z2,MUT);
  s+=W('M543 215H556V98H566',ESS,'ess','essany');
  if(TWO)s+=W('M520 241V330',ESS,'ess','houseany')+W('M542 351H556V398',HC,'house','houseany')+W('M556 398H566',HC,'house','blkany')+W('M556 398V896H566',HC,'house','upany')+W('M556 896V938H596',HC,'house','ham')+helmFuse(430,351,'fh','House',ESS)+seg3(196,'ess','Helm power','Helm',[['MAIN',2,6,50,16],['OFF',0,58,38,15],['BACKUP',3,98,66,14.5]],ESS);
- else s+=W('M543 634H556V398H566',HC,'house','blkany')+W('M556 634V896H566',HC,'house','upany')+W('M556 896V938H596',HC,'house','ham')
-  +seg3(196,'ess','NAV/Safety','Helm',[['#2',2,6,48,20],['OFF',0,58,52,18],['#3',3,114,48,20]],ESS)+seg3(614,'house','HOUSE','Helm',[['#2',2,6,48,20],['OFF',0,58,52,18],['#3',3,114,48,20]],HC);
+ else s+=W(`M543 ${wide?820:634}H556V398H566`,HC,'house','blkany')+W(`M556 ${wide?820:634}V896H566`,HC,'house','upany')+W('M556 896V938H596',HC,'house','ham')
+  +seg3(196,'ess','NAV/Safety','Helm',[['#2',2,6,48,20],['OFF',0,58,52,18],['#3',3,114,48,20]],ESS)+seg3(wide?800:614,'house','HOUSE','Helm',[['#2',2,6,48,20],['OFF',0,58,52,18],['#3',3,114,48,20]],HC);
  s+=bus(X.blk,84,308,ESS,'ess')+bus(X.blk,384,812,HC,'house')+bus(X.blk,882,882,HC,'house');
  s+=W('M566 84H596',ESS,'ess','white')+W('M704 84H728',ESS,'w_nav','white')+W('M890 84H912',ESS,'navrg','navrg')+W('M890 84H902V140H912',ESS,'white','white')+fuse('wf',84,'nav','Fuse 1',ESS)+sw('sw',84,'nav','Helm',ESS)+load(84,'navrg','Red + green','Underway',ESS)+load(140,'white','White light','Both settings',ESS);
  s+=way(196,'horn','Fuse 2','Helm','Horn','Hold to sound',ESS,'ess')+way(252,'vhf','Fuse 3','Own button','VHF radio','T-top box',ESS,'ess')+way(308,'gps','Fuse 4','Helm','Garmin','Chart and sonar',ESS,'ess')+T(X.sw,354,'4 more slots open',Z2-2,MUT);
@@ -341,8 +341,8 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
  [[384,'star','Fuse 1','Helm','Starlink Mini','T-top rails'],[440,'usb','Fuse 2','Helm','USB and 12 V','Phones, laptop'],[570,'deck','Fuse 4','Helm','Deck lights','Cockpit'],[626,'ttop','Fuse 5','Helm','T-top light','Work light'],[682,'bow','Fuse 6','Helm','Bow light bar','Under the lip'],[756,'live','Fuse 7','Helm','Livewell','Pump'],[812,'wash','Fuse 8','Helm','Washdown','Pump'],[882,'stereo','2 fuses','Own button','Fusion radio','Your speakers']].forEach(q=>s+=way(...q,HC,'house'));
  s+=W('M566 496H596',HC,'house','screen')+W('M704 496H912',HC,'screen','screen')+fuse('wf',496,'screen','Fuse 3',HC)+load(496,'screen','Dash screen','And switch lights',HC);
  s+=W('M704 938H728',HC,'w_ham','ham')+W('M890 938H912',HC,'ham','ham')+fuse('wf',938,'ham','Own',HC)+sw('sw',938,'ham','Own button',HC)+load(938,'ham','Ham radio','Later',HC)+stubs(1090,1104);
- const m=TWO?'M-14 659H6':'M-14 476H6M-14 687H6',c={x:1158,w:312,k:.97},sy2=TWO?418:194;
- $('#v').innerHTML=left+`<g transform="translate(${wide?1150:0} ${dy})">${s+bars}</g>`+(wide?sunBox(c.x,TWO?790:40,c.w,108,20)+T(c.x,sy2,'Dash screen',Z3,'#fff')+scr(c.x,sy2+12,c.k)+`<g transform="translate(${c.x-1376} ${TWO?-762:-106})">${KEY}</g>`
+ const m=TWO?'M-14 659H6':'M-14 476H6M-14 687H6',c={x:1158,w:312,k:.97},sy2=TWO?392:286;
+ $('#v').innerHTML=left+`<g transform="translate(${wide?1150:0} ${dy})">${s+bars}</g>`+(wide?sunBox(c.x,TWO?802:40,c.w,108,20)+scr(1154,sy2,1.64,.95)+T(1677,sy2+372,'Dash screen',Z3,'#fff','end')+`<g transform="translate(${c.x-1376} ${TWO?-762:-101})">${KEY}</g>`
    /* three black runs: the stern bar, house along the bottom, NAV/Safety on its own along the top */
    +loop('M2254 308V-4H1106V56',6)+loop(`M1106 56V1076M2254 384V1076H-14V156H6${m}`,8,TWO?'M1106 380V400M1106 956V976M1106 1012V1032':'M1106 670V690M1106 940V960')+wireChip(1400,-4,'gN')+wireChip(1580,1076,'gH')+T(1720,1056,'Black wires: every load back to the batteries',19,RET)
   :sunBox(30,dy+72,300,108,19)+T(30,dy+226,'Dash screen',Z3,'#fff')+scr(30,dy+238,.93)
