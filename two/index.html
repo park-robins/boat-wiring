@@ -143,9 +143,16 @@ const anchored=(x,y,w,ax,ay,z=1)=>{const k=w/1676,f=n=>n.toFixed(1),bx=x+1668*k,
  /* the sand she is dug into */
  +'<path d="M-40 4Q-30 1-25-3-20-8-12-5-6-8 0-4 6-5 11-1 18-1 24 2L32 4V7H-40z" fill="var(--sand)"/><path d="M-20-2.500h.1M-9-1.500h.1M3-.5h.1M-14 1h.1M13 2h.1" stroke="var(--rope)" stroke-width="1.500" stroke-linecap="round"/></g></g>'};
 /* the boat ramp: a sand bank, a concrete slab running down into the water, and your empty trailer waiting on it */
-const ramp=()=>{const sl='M0 249L104 296';
- return `<path d="${sl}V306H0z" fill="var(--sand)"/><path d="${sl}" stroke="var(--alu)" stroke-width="7"/>`+sea(290)+`<path d="M84 287L122 304" stroke="var(--alu)" stroke-width="7" opacity=".4"/>`
- +`<g data-ramp transform="translate(44 265.500) rotate(24.300)"><path d="M-40-9H32M-26-9V-20M-26-19L-20-9M-8-14H30M-4-14V-9M26-14V-9M31-9V-27" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="-8" r="7.500" fill="var(--ink)"/><circle cx="12" cy="-8" r="3" fill="var(--alu)"/><path d="M2-10Q4-19 12-19 20-19 22-10" fill="none" stroke="var(--ink)" stroke-width="2.500"/></g>`};
+const ramp=()=>{const sl='M0 240L130 296',l=(d,c,w)=>`<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ return `<path d="${sl}V306H0z" fill="var(--sand)"/><path d="${sl}" stroke="var(--alu)" stroke-width="7"/>`+sea(290)+`<path d="M112 288.200L150 304.600" stroke="var(--alu)" stroke-width="7" opacity=".4"/>`
+ /* single axle skiff trailer: coupler and jack, winch post with bow stop, one long flat bunk, fender, guide post */
+ +`<g data-ramp transform="translate(63.500 263.300) rotate(23.300)">`
+ +l('M-56-10H50','ink',3)+l('M-57-11.500H-53','ink',4.500)+l('M-47-17V-4','ink',2.200)+'<circle cx="-47" cy="-2.500" r="2.500" fill="var(--ink)"/>'
+ +l('M-36-10V-29M-27-10L-36-22','ink',2.600)+l('M-36-29H-31','ink',2.600)+'<circle cx="-29.500" cy="-29" r="3" fill="var(--ink)"/><circle cx="-38" cy="-23" r="3.400" fill="var(--ink)"/>'
+ +l('M-18-10V-18M2-10V-18M40-10V-18','ink',2.200)+l('M-25-19.500H48','rope',4)
+ +l('M46-10V-38','ink',2)+l('M46-23V-37','shine',4)
+ +'<circle cx="19" cy="-7" r="7" fill="var(--ink)"/><circle cx="19" cy="-7" r="2.800" fill="var(--alu)"/>'+l('M7.500-9Q9-16.500 19-16.500T30.500-9','ink',2.600)
+ +'<path d="M49-13.500h3.500v5H49z" fill="var(--bad)"/></g>'};
 const hr=h=>{h=Math.round(h)%24;return `${h%12||12} ${h<12?'AM':'PM'}`};
 const fx=v=>num(v)?[v.toFixed(1)]:v,low=(v,n=LOW1)=>num(v)&&v<n;
 const DRAW={
@@ -163,18 +170,18 @@ Anchor(d){const has=num(d.q3),y=q=>Math.min(386,386-(q-18)*.96),Y=y(KEEP);let g=
  if(has){const a=ahead(d),X=h=>(h-d.h)/(a.end-d.h)*800,pt=a.pts.map(p=>X(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)),L=pt.join('L'),q=y(a.pts[a.pts.length-1][1]),az=Math.max(.6,Math.min(1,(386-y(d.q3))/45)),bw=Math.min(192,(y(d.q3)-231)/.474),c=a.low?'bad':'bar';let k='';
   for(let h=Math.ceil(d.h/3)*3;h<a.end-.5;h+=3)if(X(h)>84&&X(h)<705)k+=t(+X(h).toFixed(1),405,hr(h),20,'sandink','middle');
   g+=t(24,219,a.low?a.low===d.h?'Below 20% now':`Low by ${clk(a.low)}`:`Lasts the night, ${a.e}% at 7 AM`,27,a.low?'bad':'ink');
-  s=`<path d="M${L}V412H0z" fill="var(--sea)"/><path d="M0 ${Y}q100-7 200 0t200 0 200 0 200 0V412H0z" fill="var(--sand)"/>`+`<path d="M${L}" stroke="var(--${c})" stroke-width="5" fill="none" stroke-linejoin="round"/>`+anchored(32,y(d.q3),bw,352,387,az)+skiff(32,y(d.q3)+1,bw)+t(24,405,'Now',20,'sandink')+k+t(780,405,'7 AM',20,'sandink','end')+(q<Y-8?t(780,+(q-12).toFixed(1),a.e+'%',26,'ink','end',700):'')}
+  s=`<path d="M${L}V412H0z" fill="var(--sea)"/><path d="M0 ${Y}q100-7 200 0t200 0 200 0 200 0V412H0z" fill="var(--sand)"/>`+`<path d="M${L}" stroke="var(--${c})" stroke-width="5" fill="none" stroke-linejoin="round"/>`+anchored(32,y(d.q3),bw,346,387,az*.8)+skiff(32,y(d.q3)+1,bw)+t(24,405,'Now',20,'sandink')+k+t(780,405,'7 AM',20,'sandink','end')+(q<Y-8?t(780,+(q-12).toFixed(1),a.e+'%',26,'ink','end',700):'')}
  else g+=t(24,219,d.q3==='No data'?'Check the Victron app':'It is not feeding anything',27);
  const w=v=>num(v)?v:v,T=(id,x,l,v,u,b)=>stat(id,x,190,118,l,w(v),u,36,b),cold=num(d.cell)&&d.cell<=32;
  return grp('q3',16,60,392,350,s+g)+stat('v1',428,84,170,'Battery 1',fx(d.v1),'V',62,low(d.v1),0,flag(d,1,514,84))
  +(d.two?stat('cell',620,84,170,'Lithium temp',d.cell,'°F',62,cold):stat('v2',620,84,170,'Battery 2',fx(d.v2),'V',62,low(d.v2,LOW2),0,flag(d,2,708,84)))
  +'<path d="M428 158H776" stroke="var(--line)" stroke-width="2"/>'+(has?T('sun',428,'Solar',d.solar,'W')+T('sun',546,'Using',d.out,'W'):'')+(d.two?'':T('cell',664,'Lithium temp',d.cell,'°F',cold))},
-Sleep(d){const w=warns(d);return grp('all',16,50,768,240,t(16,214,clk(d.h).replace(/ .M/,''),216,'ink','start',700)+t(24,264,w.length?w[0][1]:'All good',w.length?30:34,w.length?'bad':'ink'))+sea(296)+'<path d="M0 408q100-6 200-1t200-2 200 1 200-2V412H0z" fill="var(--sand)"/>'+anchored(500,296,206,764,406,1.100)+skiff(500,296,206)
+Sleep(d){const w=warns(d);return grp('all',16,50,768,240,t(16,214,clk(d.h).replace(/ .M/,''),216,'ink','start',700)+t(24,264,w.length?w[0][1]:'All good',w.length?30:34,w.length?'bad':'ink'))+sea(296)+'<path d="M0 408q100-6 200-1t200-2 200 1 200-2V412H0z" fill="var(--sand)"/>'+anchored(500,296,206,756,406,.880)+skiff(500,296,206)
  +stat('q3',24,342,220,'Lithium',d.q3,'%',58,num(d.q3)&&d.q3<=KEEP,1,flag(d,3,98,342))+stat('v1',290,342,220,'Battery 1',fx(d.v1),'V',58,low(d.v1),1,flag(d,1,378,342))
  +(d.two?stat('cell',556,342,220,'Lithium temp',d.cell,'°F',58,num(d.cell)&&d.cell<=32,1):stat('v2',556,342,220,'Battery 2',fx(d.v2),'V',58,low(d.v2,LOW2),1,flag(d,2,644,342)))},
 /* a dotted wake back to the ramp */
 Trip(d){return grp('trip',16,60,370,130,t(24,84,'Distance',22,'mut')+val(20,176,d.trip,'miles',116,'ink','mut',38))+grp('trip',420,60,370,130,t(424,84,'Fuel used',22,'mut')+val(420,176,d.used,'gal',116,'ink','mut',38))
- +ramp()+'<path d="M104 282H560" stroke="var(--mut)" stroke-width="4" stroke-dasharray="1 12" stroke-linecap="round"/>'+t(104,264,'Left the ramp at 11:05 AM',22,'mut')+skiff(576,290,204)
+ +ramp()+'<path d="M134 282H560" stroke="var(--mut)" stroke-width="4" stroke-dasharray="1 12" stroke-linecap="round"/>'+t(134,264,'Left the ramp at 11:05 AM',22,'mut')+skiff(576,290,204)
  +stat('trip',24,330,230,'Average',d.mpg,'mpg',62,0,1)+stat('svc',290,330,230,'Engine hours',d.hrs,'hours',62,0,1)+stat('svc',556,330,230,'Service in',d.svc,'hours',62,num(d.svc)&&d.svc<=0,1)}};
 const red=d=>warns(d).some(q=>q[0]===2);
 /* by day the button swaps light and dark. After sunset it swaps dark and red. The Sleep page is always red. */
