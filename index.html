@@ -54,8 +54,8 @@ html.map.fail.solo #msg{min-height:2.6em}
    Any value can be a word instead of a number ('Off', 'No data') when it is not available. */
 const DASH=(()=>{
 const P=['Underway','Anchor','Sleep','Trip'],TITLE={Underway:'Underway',Anchor:'At anchor',Sleep:'Sleep',Trip:'Trip and service'};
-/* 25 gal tank. Examples:, 200 Ah lithium, 20% kept in reserve on both. LOW1 and LOW2 are the battery 1 and 2 warnings, in volts */
-const TANK=25,WH=2560,KEEP=20,LOW1=12.4,LOW2=12.2;
+/* 25 gal tank. Examples:, 165 Ah lithium, 20% kept in reserve on both. LOW1 and LOW2 are the battery 1 and 2 warnings, in volts */
+const TANK=25,WH=2112,KEEP=20,LOW1=12.4,LOW2=12.2;
 const base={h:14.55,run:true,spd:22,rpm:3400,fuel:68,mpg:3.4,gph:6.5,depth:6.4,eng:150,sea:81,v1:12.7,v2:12.6,two:false,q3:82,out:77,solar:0,sol2:0,mot:0,cord:0,v3:13.2,cell:72,air:84,trip:14.2,used:4.2,hrs:212,svc:38};
 /* light is the skiff's cream hull over sound water. tint: text in the water. deck: the strip the tabs sit on */
 const LOOK={light:'--bg:#f5efdf;--ink:#0d2a33;--mut:#4a6068;--line:#d5ccb4;--sea:#a5d5d6;--tint:#25484f;--sand:#e0c287;--go:#0b7a50;--goink:#fff;--bar:#0d2a33;--bad:#b3200f;--badbg:#c4290f;--badink:#fff;--warn:#f5b52e;--warnink:#1d1300;--deck:#0d2a33;--off:#b9cbc9;--on:#f5efdf;--onink:#0d2a33;--hull:#f0d49b;--deckw:#fffdf6;--edge:#0d2a33;--canvas:#1c2427;--canvas2:#0d1214;--alu:#74858b;--cowl:#3a444b;--shine:#b9c4c9;--net:#0d2a33;--fr:#c3342b;--fw:#fffdf6;--fb:#26386b;--rope:#8a6a35',dark:'--bg:#0a171c;--ink:#f5efdf;--mut:#9fb3b4;--line:#2b4047;--sea:#114049;--tint:#b5d0cf;--sand:#8a6d39;--go:#37c98b;--goink:#04210f;--bar:#7fd0cf;--bad:#ff8a70;--badbg:#d2391d;--badink:#fff;--warn:#f0ae2a;--warnink:#1d1300;--deck:#050c0f;--off:#8fa5a6;--on:#f5efdf;--onink:#0d2a33;--hull:#f0d9a8;--deckw:#fffdf6;--edge:#07110f;--canvas:#46565d;--canvas2:#2c393f;--alu:#b9c6c9;--cowl:#66757d;--shine:#d5dee0;--net:#b9c6c9;--fr:#d8473c;--fw:#fffdf6;--fb:#4a63a8;--rope:#d6b77c',red:'--bg:#000;--ink:#e0523a;--mut:#a94130;--line:#3d130c;--sea:#260904;--tint:#b84a36;--sand:#4a170e;--go:#e0523a;--goink:#000;--bar:#c8452f;--bad:#ff7a60;--badbg:#ff5a40;--badink:#000;--warn:#4a170e;--warnink:#ff7a60;--deck:#000;--off:#a23a28;--on:#5a1c10;--onink:#ff7a60;--hull:#8f3120;--deckw:#b8442e;--edge:#000;--canvas:#6b2417;--canvas2:#451409;--alu:#a94130;--cowl:#6b2417;--shine:#c8452f;--net:#a94130;--fr:#b8442e;--fw:#e0523a;--fb:#6b2417;--rope:#a94130'};
@@ -306,7 +306,7 @@ function stats(){const sum=o=>Object.entries(o).reduce((a,[k,w])=>a+(D[k]?w:0),0
  const cr=[crank&&D.start&&(TWO?D.p1:S.sel===1),crank&&D.start&&S.sel===2&&(TWO?D.p2:true),false],on=[S.b1,S.b2,S.b3],nm=TWO?['1 Start','2 Lithium']:['1 Start','2 NAV/Safety','3 House'],pc=TWO?[S.q1,S.qL]:[S.q1,S.q2,S.qL];
  const b=w.map((p,i)=>({n:i+1,name:nm[i],pct:on[i]?pc[i]:0,w:p,c:BC[i],on:on[i],crank:cr[i],v:!on[i]?(i===N-1?0:9.8):cr[i]?10.9:i<2&&volts||(al[i]?14.2:p>0?(i===N-1?13.5:13.4):i===N-1?13.2:pc[i]<70?12.3:12.7)}));
  const s1=D.cs2,s2=D.cs3||D.cchg;if(TWO){b[0].chg=S.b1&&!!(al[0]||s1||D.joined&&s2);b[1].chg=S.b2&&!!(al[1]||D.dc||s2||D.joined&&s1)}else{b[0].chg=S.b1&&!!(al[0]||D.link);b[1].chg=S.b2&&!!(al[1]||s1||D.link);b[2].chg=!!(D.dc||s2)}
- const net=w[N-1];return{b,sun,net,small,dc,cord,mot,x1,x2,in1,in2,thru,spare,use,add:sun+cord+mot,hrs:net<0?Math.max(0,Math.round((S.qL-20)/100*2560/-net)):0}}
+ const net=w[N-1];return{b,sun,net,small,dc,cord,mot,x1,x2,in1,in2,thru,spare,use,add:sun+cord+mot,hrs:net<0?Math.max(0,Math.round((S.qL-20)/100*2112/-net)):0}}
 /* what the dash screen would know right now. Pieces that lose their power or their fuse go to a word. */
 function dash(){const q=stats(),b=q.b,O='Off',NO='No data',bt=D.bt,f=n=>F['s'+n]||!bt?NO:0,li=!bt?NO:b[N-1].on?S.qL:S.tL==='Empty'?'Empty':O;
  const gar=v=>!D.gps?O:D.gard&&D.nc?v:NO,mo=D.nc&&!F.gw&&!F.hub,bd=D.brd&&D.nc,ml=v=>mo?v:NO;
@@ -421,7 +421,7 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
   s+=bus(X.bus,80,602,B1,'b1')+W('M206 170H230',B1,'b1','f1')+W('M342 170H358V200H374',B1,'p1','f1')+W('M206 664H230',B3,'bm','f2')+W('M342 664H356V262H374',B3,'p2','f2')+onoff(170,'k1','#1',B1)+onoff(664,'k2','#2',B3);
   s+=seg3(231,'sel','Main switch','Under stern seat',[['ON',1,6,36,18],['OFF',0,45,41,18],['COMBINE',2,89,75,14.5]],INK);
   s+=W('M102 524V553',B3,'b2','clt')+W('M185 574H192V680H206',B3,'fz','main')+bus(X.bus,664,860,B3,'bm')+classT(574)+stub('M32 634V524','ret')+shunt(659)+solo(756);
-  s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 Lithium','12 V, 200 Ah',B3);
+  s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 Lithium','12 V, 165 Ah',B3);
   {const x=X.sf;s+=W('M96 975V955',B3,'plug','cchg')+W('M96 905V881',B3,'cchg','cchg')+W('M152 860H206',B3,'cchg','cchg')+stub('M8 930H-14','ret');X.sf=40;s+=fuse('sf',860,'chg','Charger',B3);X.sf=x;s+=box('bat',930,'chg','Charger','Lithium only',B3)+sw('bat',1000,'plug','House outlet',B3)}
   /* one feed leaves the main switch for the whole helm */
   const n1=wide?966:904;s+=W(`M543 262H554V${n1}H596`,MC,'hl','e2')+W(wide?`M704 966H1132V304H1608V241`:`M704 ${n1}H734V${dy+30}H440V${dy+142}`,MC,'nin','e2')+fuse('wf',n1,'fn','Helm',MC);
@@ -435,7 +435,7 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
   s+=W('M185 632H192V760H185',B3,'b3','main')+W('M118 781V812H206',B3,'fz','main')+stub('M32 662V648','ret')+shunt(687)+classT(760)+solo(860);
   /* DC-DC charger: battery 1 fills the lithium while the motor runs */
   s+=W('M206 140H230',B1,'b1','dc')+W(`M342 140H356V${wide?1056:1021}H118V1009`,B1,'dk1','dc')+W('M118 961V951',B3,'dk3','dc')+W('M170 930H206',B3,'bm','dc')+fuse('sf',140,'d1','DC-DC',B1)+small(930,'d3','To 3',B3)+W('M214 995H185',INK,'key','','ctl')+G('data-info="dc"','Key wire from the helm',bx(214,979,128,32,INK)+T(278,1002,'Key wire',20,INK,'middle'))+mid(985,'dc','DC-DC')+stub('M52 985H-14','ret');
-  s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 NAV/Safety','Lead, 12 V',B2)+bat(600,'b3','#3 House','Lithium, 200 Ah',B3);
+  s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 NAV/Safety','Lead, 12 V',B2)+bat(600,'b3','#3 House','Lithium, 165 Ah',B3);
   s+=W('M206 892H230',B3,'cchg','cchg')+W('M374 892H342',B3,'cchg','cchg')+W('M728 892H543',B3,'plug','cchg')+stub(`M458 917V925H${rx}`,'ret')+fuse('sf',892,'chg','Charger',B3)+box('main',892,'chg','Charger','Lithium only',B3)+(WD.sw=186,sw('sw',892,'plug','House outlet',B3));WD.sw=162;
   /* two feeds run to the helm: battery 2 to NAV/Safety, the lithium to HOUSE. A short jumper at the helm gives NAV/Safety its #3 choice. */
   if(ALL)s+=bigFeeds(dy);else{
@@ -712,8 +712,8 @@ const SC=[['On the trailer',{sel:0,ess:TWO?2:0,house:0,vhf:false,gps:false,star:
  ['Underway',{eng:true,nav:1,stereo:true},TWO?'The motor charges battery 1, and the DC-DC charger passes some on to the lithium.':'The motor charges both lead batteries, and the DC-DC charger passes some on to the lithium.','Tap a switch to flip it, a fuse to pull it, or a battery to kill it.',0,'motor'],
  ['At anchor',{nav:2,gps:false,stereo:true,page:'Anchor'},TWO?'The lithium runs the helm. Battery 1 is saved for the motor.':'Battery 2 runs the anchor light and VHF. The lithium runs the house. Battery 1 is saved for the motor.','Low lithium? Press START and the motor will fill it.',0,'ess'],
  ['Sleeping',{nav:2,gps:false,star:false,sun:false,page:'Sleep'},'The anchor light and VHF are on, both from '+(TWO?'the lithium.':'battery 2.')+' Solar is off because it is dark.','Tap the dash screen to check the batteries.',0,'ess'],
- ['Laptop on',{nav:2,gps:false,lap:true,page:'Anchor'},'A laptop is charging on USB-C, about 35 W.','Eight hours of that takes about 11% of the lithium.',0,'house'],
- ['Cloudy weekend',{...cloudy,qL:30},'Two days of little sun, and the lithium is down to 30%.','Press START. The DC-DC charger adds about 8% an hour. Turning Starlink off helps too.',0,'screen'],
+ ['Laptop on',{nav:2,gps:false,lap:true,page:'Anchor'},'A laptop is charging on USB-C, about 35 W.','Eight hours of that takes about 13% of the lithium.',0,'house'],
+ ['Cloudy weekend',{...cloudy,qL:30},'Two days of little sun, and the lithium is down to 30%.','Press START. The DC-DC charger adds about 9% an hour. Turning Starlink off helps too.',0,'screen'],
  ['#1 dies',{b1:false},'Battery 1 is dead, so the motor won’t start. The helm still works.',TWO?'Turn battery 1’s switch off. You need a jump pack to start, because Yamaha does not allow lithium starting.':'Turn the motor switch to 2, then press START.',1,'motor'],
  ...(TWO?[]:[['#2 dies',{b2:false,nav:1},'Battery 2 is dead, so the radio, GPS and running lights are out. The motor still starts.','Turn NAV/Safety to #3, then press START.',1,'ess']]),
  ['Lithium quits',{...quit,nav:1},TWO?'Everything at the helm is out. Pump 2 and the alarm still work.':'Only the house gear is out. The motor, radio and GPS never notice.',TWO?'Turn Helm power to BACKUP, then press START.':'Press START and head home. Really need Starlink? Turn HOUSE to #2.',1,TWO?'motor':'house'],
