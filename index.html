@@ -77,7 +77,7 @@ const SRC={
  sun2:['Small panel','What the small panel is putting into its battery right now. It comes from its own Victron controller. The watts drop off when that battery is full, so a low number on a sunny day can be normal.',''],
  q3:['Lithium','From the shunt. The water level guesses the night from what you are using now, with solar fading out by 8 PM. The sand is the last 20%, which we keep. The bolt means something is charging it, even if you are using more than that.','It is a guess, and clouds or a fridge will change it.'],
  air:['Outside temperature','From a small sensor in the shade, wired to our sensor board. The Garmin does not measure air by itself.','One extra cheap sensor.'],
- cell:['Lithium temperature','Lithium must not be charged below freezing.','Needs a temperature sensor on the battery. The battery itself must also block cold charging.'],
+ cell:['Lithium temperature','From the lithium battery’s own Bluetooth. Lithium must not be charged below freezing.','Needs a lithium whose Bluetooth we can read. The battery itself must also block cold charging.'],
  trip:['This trip','Distance from the Garmin and fuel burned from the motor.','Fuel burn is not confirmed for your motor.'],
  svc:['Engine hours','Counted from the motor. You reset it after each service.','We can count hours ourselves if the motor does not send them.'],
  all:['Sleep check','One line that says all is well, or what is wrong. The screen goes black after a few seconds. Any tap or PAGE wakes it. A red warning wakes it by itself.','']};
@@ -229,7 +229,7 @@ const PARTS={
  npow:['Network power','The network needs one 12 V feed on its own small fuse.','The network goes quiet, and so does the sensor board, which gets its power from it.'],
  drop:['Computer’s network plug','One cable from the network to the computer.','The computer stops hearing the motor, Garmin and sensor board. Bluetooth still works.'],
  cap:['End plugs','One small plug on each end of the network. It needs exactly two.','The network can get flaky or stop. This shows the worst case.'],
- bt:['Bluetooth','The Victron parts send their numbers out by radio, so no wire has to run from the stern.','No battery or solar numbers. Your phone may still see them up close.','We must test that it reaches from the stern seat to the dash. If not, a cable does the same job.'],
+ bt:['Bluetooth','The Victron parts and battery 3 send their numbers out by radio, so no wire has to run from the stern.','No battery or solar numbers. Your phone may still see them up close.','We must test that it reaches from the stern seat to the dash. If not, a cable does the same job.'],
  c100:['Victron 100/30','Already in the plan for the 200 W panels. It also sends the solar watts.','No solar watts. The panels still charge.'],
  shunt:['Shunt','Already in the plan. It counts what goes in and out of the lithium, and one spare input reads battery 1’s volts.','No lithium percent and no battery 1 volts.'],
  vwire:['Thin wire to battery 1','One small fused wire from battery 1’s plus post to the shunt. That is how you get its volts with nothing extra to buy.','No battery 1 volts.'],
@@ -237,10 +237,10 @@ const PARTS={
  gw:['Yamaha gateway','Turns Yamaha’s own signal into the network’s language.','No RPM, engine temperature, fuel burned or range.','We still have to confirm which numbers your motor sends, and how the gateway gets power.'],
  hub:['Yamaha hub','Where the motor’s data cable and the gateway plug together.','No motor numbers.','You may already have one behind your gauges. A photo of the gauges and the wiring behind them will tell us.'],
  motor:['Yamaha 90’s data cable','Runs from the motor up to the dash.','No motor numbers. The motor itself does not care.','Your motor’s exact model decides if this works.'],
- board:['Sensor board','A small board in a dry box under the dash. It turns plain wires into data. One network cable brings its power and carries its numbers.','No fuel level, lithium temperature or outside temperature, and PAGE stops. Touch still works.'],
+ board:['Sensor board','A small board in a dry box under the dash. It turns plain wires into data. One network cable brings its power and carries its numbers.','No fuel level or outside temperature, and PAGE stops. Touch still works.'],
  fuel:['Fuel sender','Two wires from the new tank’s sender.','No fuel level.','Pick a tank whose sender the board can read.'],
  air:['Outside air','A small temperature sensor somewhere shaded. It shows in the top right of every page.','No outside temperature.','The sun will make it read high if it is not shaded.'],
- temp:['Lithium temperature','A small sensor taped to battery 3, with a thin cable to the dash.','No lithium temperature.']};
+ temp:['Battery 3’s Bluetooth','The lithium measures its own temperature and sends it by radio. No wire to run.','No lithium temperature. The battery still protects itself from the cold.','Buy a lithium whose Bluetooth our computer can read, and that blocks cold charging by itself.']};
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 /* one source builds both pages: N is how many batteries. The lithium is always the last one. */
 const ALL=false,N=3,TWO=N===2,LB='b'+N;
@@ -311,7 +311,7 @@ function stats(){const sum=o=>Object.entries(o).reduce((a,[k,w])=>a+(D[k]?w:0),0
 function dash(){const q=stats(),b=q.b,O='Off',NO='No data',bt=D.bt,f=n=>F['s'+n]||!bt?NO:0,li=!bt?NO:b[N-1].on?S.qL:S.tL==='Empty'?'Empty':O;
  const gar=v=>!D.gps?O:D.gard&&D.nc?v:NO,mo=D.nc&&!F.gw&&!F.hub,bd=D.brd&&D.nc,ml=v=>mo?v:NO;
  return{...DASH.base,two:TWO,chg:[b[0],TWO?0:b[1],b[N-1]].map(q=>!!(q&&q.chg&&!q.crank)),h:S.sun?14.55:2.2,run:S.eng,crank:S.go==='crank',spd:gar(S.eng?22:0),rpm:ml(S.eng?3400:0),eng:ml(S.eng?150:O),mpg:ml(3.4),gph:ml(S.eng?6.5:0),used:ml(4.2),hrs:ml(212),svc:ml(38),depth:gar(6.4),sea:gar(81),fuel:bd&&!F.fuel?68:NO,
-  v1:TWO?f(2)||b[0].v:S.b3&&bt?b[0].v:NO,v2:TWO?0:f(2)||b[1].v,q3:li,v3:typeof li==='number'?b[N-1].v:li,net:q.net,mot:q.mot,out:q.use,solar:bt?q.sun:NO,sol2:f(2)||q.small,cord:q.cord,cell:!bd||F.temp?NO:S[LB]?72:O,air:bd&&!F.air?S.sun?84:74:NO}}
+  v1:TWO?f(2)||b[0].v:S.b3&&bt?b[0].v:NO,v2:TWO?0:f(2)||b[1].v,q3:li,v3:typeof li==='number'?b[N-1].v:li,net:q.net,mot:q.mot,out:q.use,solar:bt?q.sun:NO,sol2:f(2)||q.small,cord:q.cord,cell:!bt?NO:S[LB]?72:O,air:bd&&!F.air?S.sun?84:74:NO}}
 const asleep=()=>S.page==='Sleep'&&!S.wake&&!DASH.red(dash());
 function screenDraw(){const o={sun:!!S.sun,alt:!!S.alt,black:S.page==='Sleep'&&!S.wake},g=D.hdmi?DASH.svg(dash(),S.page,o):'<rect width="800" height="480" fill="#000"/>',hint=!D.screen?(TWO&&!S.sel?'Main switch is off':!TWO&&!S.house?'Off with HOUSE':'No power'):!D.hdmi?'No picture':asleep()?'Dark. Tap to wake':'Tap to see it big';
  $$('[data-scr]').forEach(e=>e.innerHTML=g);$$('[data-ph]').forEach(e=>e.textContent=hint)}
@@ -482,10 +482,10 @@ function dataPart(tx,dy){/* wide: right of all the gear, fed from the left. tall
  const bb=(x,y,w,h,a,q,c)=>bx(px(x,w),py(y),w*u,h*u,c)+T(px(x,w)+11,py(y)+h*u/2-3,a,21)+T(px(x,w)+11,py(y)+h*u/2+18,q,17.5,MUT);
  const b=(k,x,y,w,a,q,c,h=38)=>cut(k,bb(x,y,w,h,a,q,c),a);
  const tag=(k,x,y,w,a,c)=>cut(k,`<rect class="bx" x="${px(x,w)}" y="${py(y)}" width="${w*u}" height="36" rx="18" fill="#14262f" style="stroke:${c}" stroke-width="2"/>`+T(px(x+w/2),py(y)+24.5,a,18.5,INK,'middle'));
- const tee=x=>`<rect class="bus" x="${px(x)-9}" y="${py(292)-9}" width="18" height="18" rx="4" style="--c:${NET}" data-on="nbus"/>`,pin=py(459),edge=px(6);
+ const tee=x=>`<rect class="bus" x="${px(x)-9}" y="${py(292)-9}" width="18" height="18" rx="4" style="--c:${NET}" data-on="nbus"/>`,edge=px(6);
  let g='';
- /* from the stern, one bundle: motor data and lithium temperature */
- [['hubw',176,py(87)],['s_temp',543,pin]].forEach(([k,y,to],i)=>{const st=k==='s_temp'?'150 552V543':'1094 '+y,d=wide?`M${st}H${1160-i*10}V${1102+i*11}H${1974+i*11}V${to}H${edge}`:`M${st}H${1172-i*10}V${to}H${edge}`;g+=k==='hubw'?W(d,NET,k,k):dw(d,SIG,k)});
+ /* from the stern: motor data */
+ g+=W(wide?`M1094 176H1160V1102H1974V${py(87)}H${edge}`:`M1094 176H1172V${py(87)}H${edge}`,NET,'hubw','hubw');
  /* battery 1's volts, by one thin fused wire to the shunt */
  g+=dw('M185 178H192V533H2V673H8',B1,'volt');
  /* from the helm: Garmin's network cable, Fuse 3's power, and the black wire back */
@@ -497,7 +497,7 @@ function dataPart(tx,dy){/* wide: right of all the gear, fed from the left. tall
  /* power inside the dash: one feed, three branches */
  +L('M112 338H146V219H160',HC,'net')+L('M146 219V79H160',HC,'net')
  +L('M196 152V198',USB,'hdmi')+L('M258 152V198',USB,'touch')+thin(P('M231 240V250'),BLU,'bt','ctl')
- +dw(P('M361 240V374'),SIG,'s_page')+dw(P('M203 440V420'),SIG,'s_fuel')+dw(P('M338 440V420'),SIG,'s_air')+dw(P('M68 440V420'),SIG,'s_temp')
+ +dw(P('M361 240V374'),SIG,'s_page')+dw(P('M102 440V420'),SIG,'s_fuel')+dw(P('M304 440V420'),SIG,'s_air')
  +[30,74,100,130,180].map(tee).join('')+tag('cap',-18,280,34,'End',NET)+tag('cap',206,280,34,'End',NET)
  +b('hub',6,68,120,'Yamaha hub','Motor data',NET)+b('gw',6,128,120,'Gateway','Translates it',NET)
  +G('data-act="dash"','Dash screen, open it big',`<rect class="bx" x="${px(160,240)}" y="${py(6)}" width="360" height="219" rx="13" fill="#02070a" style="stroke:${B3}" stroke-width="2"/><g transform="translate(${px(160,240)+9} ${py(6)+7}) scale(.4275)" data-scr></g>`)
@@ -506,10 +506,10 @@ function dataPart(tx,dy){/* wide: right of all the gear, fed from the left. tall
  +G('data-act="page"','Next page on the dash screen',`<rect class="bx" x="${px(322,78)}" y="${py(198)}" width="117" height="63" rx="31" fill="#12303c" style="stroke:${SIG}" stroke-width="2"/>`+T(px(361),py(224),'PAGE',21,INK,'middle'))
  +tag('bt',196,249,72,'Bluetooth',BLU)+tag('garcab',2,250,56,'Garmin',NET)+T(px(250,90),py(297),'NMEA 2000',18,NET)
  +G('data-info="net"','Fuse 3 power',bb(6,319,106,38,'From Fuse 3','12 V, splits',HC))
- +b('board',6,374,394,'Sensor board','In a dry box',SIG,46)+b('temp',6,440,124,'Lithium temp','On battery 3',SIG)
- +b('fuel',141,440,124,'Fuel tank','Its sender',SIG)+b('air',276,440,124,'Outside','Air temperature',SIG)
- /* these talk by radio */
- +[[534,340],[534,846],[176,702]].map(([x,y])=>blue(x,y)).join('')+blue(px(160,146)+209,py(198)+8);
+ +b('board',6,374,394,'Sensor board','In a dry box',SIG,46)
+ +b('fuel',6,440,192,'Fuel tank','Its sender',SIG)+b('air',208,440,192,'Outside','Air temperature',SIG)
+ /* these talk by radio: both solar controllers, the shunt, and battery 3 itself */
+ +[[534,340],[534,846],[176,702],[170,569]].map(([x,y])=>blue(x,y)).join('')+blue(px(160,146)+209,py(198)+8);
  const kx=wide?2400:20,ky=wide?830:1300;
  return g+(wide?sunBox(2049,812,320,116,20.5):sunBox(20,1130,340,118,21))+[[NET,'NMEA network',0],[USB,'HDMI and USB cables',0],[SIG,'Thin sensor wires',0],[BLU,'Bluetooth, no wire',1],[HC,'Colored: 12 V power',0],[RET,'Gray: black (negative)',0]].map(([c,t,k],i)=>(k?blue(kx+18,ky+i*29-7):`<path d="M${kx} ${ky+i*29-6}h38" style="stroke:${c}" stroke-width="5"/>`)+T(kx+50,ky+i*29,t,18.5,MUT)).join('')+T(kx,ky+6*29,'Tap a data part to unplug it.',18.5,INK)}
 /* a small Bluetooth badge */
@@ -541,7 +541,7 @@ function derive(){const d={},s=S,ok=f=>!F[f];
  for(const [id,src,f,h] of [['alarm',pb,'fa','test'],['pump2',pb,'f2','p2'],['pump1',d.fz,'f1','p1']]){d['w_'+id]=src&&ok(id);d['k_'+id]=d['w_'+id];d[id+'_f']=d['k_'+id]&&s[f];d[id+'_h']=!!h&&d['k_'+id]&&s[h];d[id]=d[id+'_f']||d[id+'_h']}
  /* data side: what still gets through to the dash screen */
  d.net=d.lights=d.screen;d.comp=d.screen&&ok('comp');d.hdmi=d.comp&&ok('hdmi');d.touch=d.comp&&ok('touch');d.nbus=d.net&&ok('cap');d.nc=d.nbus&&d.comp&&ok('drop');d.hubw=s.eng&&ok('hub');d.gwy=d.nbus&&d.hubw&&ok('gw');d.gard=d.nbus&&d.gps&&ok('garcab');d.brd=d.nbus&&ok('board');d.bt=d.comp&&ok('bt');d.volt=d.b1&&li;
- d.s_temp=d.brd&&li&&ok('temp');d.s_fuel=d.brd&&ok('fuel');d.s_air=d.brd&&ok('air');d.s_page=d.brd;
+ d.s_fuel=d.brd&&ok('fuel');d.s_air=d.brd&&ok('air');d.s_page=d.brd;
  d.solo=s.fa;d.vm=s.vm;d.ret=true;d.sup=d.blkany||d.sb;D=d;
  /* solar alone cannot hold the auto link closed if battery 2 is using more than the panel makes */if(d.link&&!s.eng&&stats().spare<=0)d.link=false;
  /* which way power moves: rev = into the battery */const q=stats(),cr=s.go==='crank'&&d.start,c1=cr&&(TWO?d.p1:s.sel===1),c2=cr&&s.sel===2&&(TWO?d.p2:true),own=d.pump1||d.cs3||d.cchg;

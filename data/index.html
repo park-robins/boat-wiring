@@ -43,7 +43,7 @@ const SRC={
  sun2:['Small panel','What the small panel is putting into its battery right now. It comes from its own Victron controller. The watts drop off when that battery is full, so a low number on a sunny day can be normal.',''],
  q3:['Lithium','From the shunt. The water level guesses the night from what you are using now, with solar fading out by 8 PM. The sand is the last 20%, which we keep. The bolt means something is charging it, even if you are using more than that.','It is a guess, and clouds or a fridge will change it.'],
  air:['Outside temperature','From a small sensor in the shade, wired to our sensor board. The Garmin does not measure air by itself.','One extra cheap sensor.'],
- cell:['Lithium temperature','Lithium must not be charged below freezing.','Needs a temperature sensor on the battery. The battery itself must also block cold charging.'],
+ cell:['Lithium temperature','From the lithium battery’s own Bluetooth. Lithium must not be charged below freezing.','Needs a lithium whose Bluetooth we can read. The battery itself must also block cold charging.'],
  trip:['This trip','Distance from the Garmin and fuel burned from the motor.','Fuel burn is not confirmed for your motor.'],
  svc:['Engine hours','Counted from the motor. You reset it after each service.','We can count hours ourselves if the motor does not send them.'],
  all:['Sleep check','One line that says all is well, or what is wrong. The screen goes black after a few seconds. Any tap or PAGE wakes it. A red warning wakes it by itself.','']};
@@ -194,12 +194,12 @@ function flow(){const u=k=>!U[k],skip=!!U.skip,f={skip,not:!skip};
  f.npow=!skip&&f.fuse&&u('npow');f.net=f.npow&&u('cap');f.nc=f.net&&f.comp&&u('drop');
  f.gw=f.net&&u('gw')&&u('hub')&&u('motor')&&st.eng;f.motor=f.gw&&f.nc;f.gar=!skip&&f.net&&u('garmin')&&!st.garOff;f.garmin=f.gar&&f.nc;
  f.bpow=f.fuse&&u('board')&&(skip||f.npow);f.board=f.bpow&&f.comp&&(skip||f.nc);f.wifi=skip&&f.board;f.bnet=f.bpow&&f.net;f.bskip=skip&&f.fuse;
- for(const k of ['fuel','temp','air','pageb'])f[k]=f.bpow&&u(k);
- f.bt=f.comp&&u('bt');f.shunt=f.bt&&u('shunt');f.v1=f.shunt&&u('vwire');f.c100=f.bt&&u('c100');f.c75=f.bt&&u('c75');return f}
+ for(const k of ['fuel','air','pageb'])f[k]=f.bpow&&u(k);
+ f.bt=f.comp&&u('bt');f.temp=f.bt&&u('temp');f.shunt=f.bt&&u('shunt');f.v1=f.shunt&&u('vwire');f.c100=f.bt&&u('c100');f.c75=f.bt&&u('c75');return f}
 function data(){const f=flow(),b=f.board,x=(ok,v)=>ok?v:f.skip?'–':NO,pv=v=>st.garOff&&!f.skip?'Off':x(f.garmin,v),eoff=!st.eng&&f.nc&&!U.gw&&!U.hub&&!U.motor;
  return{...DASH.base,h:st.eng?14.55:21.5,run:st.eng,spd:pv(st.eng?22:0),rpm:eoff?'Off':x(f.motor,3400),eng:eoff?'Off':x(f.motor,150),gph:f.motor?6.5:eoff?0:f.skip?'–':NO,mpg:f.motor||eoff?3.4:f.skip?'–':NO,used:f.motor||eoff?4.2:f.skip?'–':NO,hrs:f.motor||eoff?212:f.skip?'–':NO,svc:f.motor||eoff?38:f.skip?'–':NO,
   depth:st.garOff&&!f.skip?'Off':x(f.garmin,6.4),sea:st.garOff&&!f.skip?'Off':x(f.garmin,81),fuel:b&&f.fuel?68:NO,trip:f.garmin||st.garOff&&!f.skip?14.2:f.skip?'–':NO,
-  q3:f.shunt?82:NO,v3:f.shunt?st.eng?13.4:13.2:NO,net:st.eng?273:-77,mot:st.eng?200:0,v1:f.v1?st.eng?14.2:12.7:NO,v2:f.c75?st.eng?14.2:12.6:NO,solar:f.c100?st.eng?150:0:NO,sol2:f.c75?st.eng?38:0:NO,cell:b&&f.temp?72:NO,air:b&&f.air?st.eng?84:74:NO}}
+  q3:f.shunt?82:NO,v3:f.shunt?st.eng?13.4:13.2:NO,net:st.eng?273:-77,mot:st.eng?200:0,v1:f.v1?st.eng?14.2:12.7:NO,v2:f.c75?st.eng?14.2:12.6:NO,solar:f.c100?st.eng?150:0:NO,sol2:f.c75?st.eng?38:0:NO,cell:f.temp?72:NO,air:b&&f.air?st.eng?84:74:NO}}
 /* ---------- drawing ---------- */
 const T=(x,y,s,z=13,c=INK,a='start')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${c}" text-anchor="${a}">${s}</text>`;
 const box=(k,x,y,w,a,b,c,h=38,z=13.5)=>`<g class="h" tabindex="0" role="button" data-t="${k}" aria-label="${a}"><rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#14262f" style="stroke:${c}" stroke-width="1.8"/>${T(x+8,y+(b?h/2-2.5:h/2+4.5),a,z)}${b?T(x+8,y+h/2+12,b,11.5,MUT):''}</g>`;
@@ -216,23 +216,23 @@ function draw(){const n='<g data-net>',e='</g>';$('#v').innerHTML=
  +n+W('M60 292H384',NET,'net',6,'')+W('M100 285V240',NET,'nc',3.4)+W('M235 285V240',NET,'gar',3.4)+W('M212 299V330',NET,'gw',3.4)+W('M212 368V388M212 426V446',NET,'gw',3.4)+W('M312 299V330',NET,'bnet',3.4)
  +tee(100,'net')+tee(212,'net')+tee(235,'net')+tee(312,'net')+tee(340,'net')+tag('cap',28,280,50,'End',NET)+tag('cap',352,280,34,'End',NET)+e
  /* bluetooth */
- +W('M16 357H7V240M16 407H7M16 515H7V350',BT,'bt',2.6,'air')
+ +W('M16 355H7V240M16 398H7M16 441H7M16 531H7V350',BT,'bt',2.6,'air')
  /* sensors: each has its own wire */
- +[['fuel',290],['temp',281],['air',272]].map(([k,x],i)=>W(`M296 ${407+i*58}H${x}V366`,SIG,k,1.8,'')).join('')+W('M390 25H395V349H390',SIG,'pageb',1.8,'')
- +W('M118 357H130M118 407H130',LI,'yes',2.6,'')+W('M67 426V442',ONE,'v1',2,'')+W('M118 461H130',ONE,'v1',2,'')+W('M118 515H130',NAV,'yes',2.6,'')
+ +[['fuel',290],['air',281]].map(([k,x],i)=>W(`M296 ${407+i*58}H${x}V366`,SIG,k,1.8,'')).join('')+W('M390 25H395V349H390',SIG,'pageb',1.8,'')
+ +W('M118 355H130M118 398H130M118 441H130',LI,'yes',2.6,'')+W('M67 460V468',ONE,'v1',2,'')+W('M118 487H130',ONE,'v1',2,'')+W('M118 531H130',NAV,'yes',2.6,'')
  /* boxes */
  +`<g class="h" tabindex="0" role="button" data-t="open" aria-label="Dash screen, open it big"><rect class="bx" x="6" y="6" width="240" height="146" rx="9" fill="#02070a" stroke="${BT}" stroke-width="1.8"/><g transform="translate(10 9.6) scale(.29)" data-scr></g></g>`
  +`<g class="h" tabindex="0" role="button" data-t="page" aria-label="PAGE button"><rect class="bx" x="268" y="6" width="122" height="38" rx="19" fill="#12303c" style="stroke:${SIG}" stroke-width="1.8"/>${T(329,30,'PAGE',15,INK,'middle')}</g>`
  +box('fuse',268,62,122,'Fuse 3','HOUSE, at helm',RED)
  +tag('hdmi',22,163,56,'HDMI',USB)+tag('touch',84,163,56,'Touch',USB)
  +box('comp',6,198,172,'Dash computer','Sealed, under the dash',INK,42,15)+n+box('garmin',188,198,102,'Garmin','NAV fuse 4',NAV,42)+tag('npow',300,226,80,'Net power',RED)+tag('drop',74,250,52,'Plug',NET)+T(388,318,'NMEA 2000',12,NET,'end')+e
- +tag('bt',4,310,76,'Bluetooth',BT)
- +box('c100',16,338,102,'Victron 100/30','Solar watts',BT,38,12.8)+box('shunt',16,388,102,'Shunt','Lithium % and W',BT)+box('vwire',16,442,102,'Thin wire','Volts, fused',ONE)+box('c75',16,496,102,'Victron 75/10','Volts and watts',BT,38,12.8)
- +chip(338,88,'#3','House',LI)+chip(442,38,'#1','',ONE)+chip(496,38,'#2','',NAV)
+ +tag('bt',4,307,76,'Bluetooth',BT)
+ +box('temp',16,336,102,'Battery 3','Its own temp',BT)+box('c100',16,379,102,'Victron 100/30','Solar watts',BT,38,12.8)+box('shunt',16,422,102,'Shunt','Lithium % and W',BT)+box('vwire',16,468,102,'Thin wire','Volts, fused',ONE)+box('c75',16,512,102,'Victron 75/10','Volts and watts',BT,38,12.8)
+ +chip(336,124,'#3','House',LI)+chip(468,38,'#1','',ONE)+chip(512,38,'#2','',NAV)
  +n+box('gw',174,330,82,'Gateway','Translates',NET)+box('hub',174,388,82,'Hub','Yamaha',NET)+box('motor',174,446,82,'Yamaha 90','Stern',INK)+e
  +box('board',264,330,126,'Sensor board','Dry box at dash',SIG)
- +[['fuel','Fuel tank','Its sender'],['temp','Lithium temp','On battery 3'],['air','Outside','Air temp']].map(([k,a,b],i)=>box(k,296,388+i*58,94,a,b,SIG,38,13)).join('')
- +[[NET,'Motor and Garmin network',0],[USB,'Plain cable',0],[SIG,'Two thin wires',0],[RED,'12 V power',0],[BT,'Radio, no wire',1]].map(([c,a,d],i)=>{const x=i<3?16:146,y=i<3?556+i*20:i===3?576:596;return `<path d="M${x} ${y-4}h20" stroke="${c}" stroke-width="3.4" ${d?'stroke-dasharray="1.5 6" stroke-linecap="round"':''}/>`+T(x+27,y,a,12,MUT)}).join('')}
+ +[['fuel','Fuel tank','Its sender'],['air','Outside','Air temp']].map(([k,a,b],i)=>box(k,296,388+i*58,94,a,b,SIG,38,13)).join('')
+ +[[NET,'Motor and Garmin network',0],[USB,'Plain cable',0],[SIG,'Two thin wires',0],[RED,'12 V power',0],[BT,'Radio, no wire',1]].map(([c,a,d],i)=>{const x=i<3?16:146,y=i<3?568+i*19:i===3?587:606;return `<path d="M${x} ${y-4}h20" stroke="${c}" stroke-width="3.4" ${d?'stroke-dasharray="1.5 6" stroke-linecap="round"':''}/>`+T(x+27,y,a,12,MUT)}).join('')}
 /* ---------- words ---------- */
 /* what each data part is: name, what it does, what you lose without it, what we still have to check */
 const PARTS={
@@ -245,7 +245,7 @@ const PARTS={
  npow:['Network power','The network needs one 12 V feed on its own small fuse.','The network goes quiet, and so does the sensor board, which gets its power from it.'],
  drop:['Computer’s network plug','One cable from the network to the computer.','The computer stops hearing the motor, Garmin and sensor board. Bluetooth still works.'],
  cap:['End plugs','One small plug on each end of the network. It needs exactly two.','The network can get flaky or stop. This shows the worst case.'],
- bt:['Bluetooth','The Victron parts send their numbers out by radio, so no wire has to run from the stern.','No battery or solar numbers. Your phone may still see them up close.','We must test that it reaches from the stern seat to the dash. If not, a cable does the same job.'],
+ bt:['Bluetooth','The Victron parts and battery 3 send their numbers out by radio, so no wire has to run from the stern.','No battery or solar numbers. Your phone may still see them up close.','We must test that it reaches from the stern seat to the dash. If not, a cable does the same job.'],
  c100:['Victron 100/30','Already in the plan for the 200 W panels. It also sends the solar watts.','No solar watts. The panels still charge.'],
  shunt:['Shunt','Already in the plan. It counts what goes in and out of the lithium, and one spare input reads battery 1’s volts.','No lithium percent and no battery 1 volts.'],
  vwire:['Thin wire to battery 1','One small fused wire from battery 1’s plus post to the shunt. That is how you get its volts with nothing extra to buy.','No battery 1 volts.'],
@@ -253,10 +253,10 @@ const PARTS={
  gw:['Yamaha gateway','Turns Yamaha’s own signal into the network’s language.','No RPM, engine temperature, fuel burned or range.','We still have to confirm which numbers your motor sends, and how the gateway gets power.'],
  hub:['Yamaha hub','Where the motor’s data cable and the gateway plug together.','No motor numbers.','You may already have one behind your gauges. A photo of the gauges and the wiring behind them will tell us.'],
  motor:['Yamaha 90’s data cable','Runs from the motor up to the dash.','No motor numbers. The motor itself does not care.','Your motor’s exact model decides if this works.'],
- board:['Sensor board','A small board in a dry box under the dash. It turns plain wires into data. One network cable brings its power and carries its numbers.','No fuel level, lithium temperature or outside temperature, and PAGE stops. Touch still works.'],
+ board:['Sensor board','A small board in a dry box under the dash. It turns plain wires into data. One network cable brings its power and carries its numbers.','No fuel level or outside temperature, and PAGE stops. Touch still works.'],
  fuel:['Fuel sender','Two wires from the new tank’s sender.','No fuel level.','Pick a tank whose sender the board can read.'],
  air:['Outside air','A small temperature sensor somewhere shaded. It shows in the top right of every page.','No outside temperature.','The sun will make it read high if it is not shaded.'],
- temp:['Lithium temperature','A small sensor taped to battery 3, with a thin cable to the dash.','No lithium temperature.']};
+ temp:['Battery 3’s Bluetooth','The lithium measures its own temperature and sends it by radio. No wire to run.','No lithium temperature. The battery still protects itself from the cold.','Buy a lithium whose Bluetooth our computer can read, and that blocks cold charging by itself.']};
 
 const I=PARTS;
 const back='Tap it again to plug it back in.';
@@ -267,7 +267,7 @@ const SC=[['All working',{},{eng:true},'Underway','Tap any box or cable to unplu
  ['End plug missing',{cap:true},{eng:true},'Underway','One end plug fell off. The network can get flaky or stop, so this shows the worst case. It is the first thing to check if numbers drop out.',1],
  ['Bluetooth drops',{bt:true},{eng:false},'Anchor','The dash cannot hear the stern. The batteries are fine, but you can’t see their numbers here. If this happens often, we run a cable.',1],
  ['Wet screen',{wet:true},{eng:true},'Underway','Water on the glass can confuse touch. Press PAGE to change pages.',1],
- ['Sensor board dies',{board:true},{eng:true},'Underway','No fuel level, lithium temperature or outside temperature, and PAGE stops too. The pumps and alarm never use this board.',1],
+ ['Sensor board dies',{board:true},{eng:true},'Underway','No fuel level or outside temperature, and PAGE stops too. The pumps and alarm never use this board.',1],
  ['Computer dies',{comp:true},{eng:true},'Underway','The screen is blank. The Garmin, radio, pumps, alarm and motor all carry on without it.',1]];
 /* ---------- running it ---------- */
 const say=h=>$('#msg').innerHTML=h,hint=h=>$$('.din').forEach(e=>e.innerHTML=h||'<b>Tap a number</b> to see where it comes from.');
