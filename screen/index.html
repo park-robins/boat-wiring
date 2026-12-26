@@ -43,16 +43,19 @@ const SRC={
  v2:['Battery 2','Voltage only. The screen warns you under 12.2 V. It comes from the small solar controller that keeps this battery full. It reads a little low while the radio and lights are using it. The bolt means it is charging.',''],
  sun:['Solar','What the two big panels are putting into the lithium right now, from their Victron controller.',''],
  sun2:['Small panel','What the small panel is putting into its battery right now. It comes from its own Victron controller. The watts drop off when that battery is full, so a low number on a sunny day can be normal.',''],
- q3:['Lithium','From the shunt. The water level guesses the night from what you are using now, with solar fading out by 8 PM. The sand is the last 20%, which we keep. The bolt means something is charging it, even if you are using more than that.','It is a guess, and clouds or a fridge will change it.'],
+ q3:['Lithium','From the shunt. The water level guesses the night: what you are using now until 10 PM, then house gear off until morning. If it is past 10 and things are still on, it counts them. The sand is the last 20%, which we keep. The bolt means something is charging it, even if you are using more than that.','It is a guess, and clouds or a fridge will change it.'],
  air:['Outside temperature','From a small sensor in the shade, wired to our sensor board. The Garmin does not measure air by itself.','One extra cheap sensor.'],
  cell:['Lithium temperature','From the lithium battery’s own Bluetooth. Lithium must not be charged below freezing.','Needs a lithium whose Bluetooth we can read. The battery itself must also block cold charging.'],
  trip:['This trip','Distance from the Garmin and fuel burned from the motor.','Fuel burn is not confirmed for your motor.'],
  svc:['Engine hours','Counted from the motor. You reset it after each service.','We can count hours ourselves if the motor does not send them.'],
- all:['Sleep check','One line that says all is well, or what is wrong. The screen goes black after a few seconds. Any tap or PAGE wakes it. A red warning wakes it by itself.','']};
+ all:['Sleep check','One line that says all is well, or what is wrong. It stays dim and red, and it stays on until you turn the power off.','']};
 const num=v=>typeof v==='number';
 const clk=h=>{h=(h%24+24)%24;let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){M=0;H=(H+1)%24}return `${H%12||12}:${String(M).padStart(2,'0')} ${H<12?'AM':'PM'}`};
-/* walk the lithium forward to 7 AM: half of today's solar on average until 8 PM, none after */
-const ahead=d=>{const end=d.h<7?7:31,pts=[[d.h,d.q3]];let q=d.q3,low=q<=KEEP?d.h:0;for(let t=d.h;t<end-.01;t+=.25){const w=(t>=7&&t<20?(num(d.solar)?d.solar:0)*.5:0)+d.cord-d.out;q=Math.max(0,Math.min(100,q+w*.25/WH*100));pts.push([t+.25,q]);if(!low&&q<=KEEP)low=t+.25}return{pts,low,e:Math.round(q),end}};
+/* walk the lithium forward to 7 AM: half of today's solar on average until 8 PM, none after.
+   Everything on the lithium is taken as off from 10 PM to 7 AM. If it is already past 10, the real draw counts, so gear left on still shows.
+   With two batteries the anchor light and VHF stay on it, about 10 W. */
+const BED=22,late=h=>(h+24)%24>=BED||(h+24)%24<7;
+const ahead=d=>{const end=d.h<7?7:31,pts=[[d.h,d.q3]];let q=d.q3,low=q<=KEEP?d.h:0;for(let t=d.h;t<end-.01;t+=.25){const w=(t>=7&&t<20?(num(d.solar)?d.solar:0)*.5:0)+d.cord-(late(t)&&!late(d.h)?d.two?Math.min(10,d.out):0:d.out);q=Math.max(0,Math.min(100,q+w*.25/WH*100));pts.push([t+.25,q]);if(!low&&q<=KEEP)low=t+.25}return{pts,low,e:Math.round(q),end}};
 const rng=d=>Math.max(0,Math.round((d.fuel-KEEP)/100*TANK*d.mpg));
 /* watts into the lithium (+) or out of it (-), and how long that can go on */
 const net=d=>!num(d.q3)?d.q3:num(d.net)?d.net:(num(d.solar)?d.solar:0)+d.mot+d.cord-d.out,sg=n=>num(n)?[(n>0?'+':n<0?'−':'')+Math.abs(n)]:n;
@@ -176,8 +179,8 @@ const look=(sun,alt)=>sun?alt?'dark':'light':alt?'red':'dark';
 /* the button shows what you get next: moon, sun, red moon, or a half circle */
 const MOON='M9.500-3.500A10 10 0 1 1-3-9.500 8 8 0 0 0 9.500-3.500z';
 const moon=(L,sun)=>`<g data-n="1"><rect x="736" width="64" height="58" fill="transparent"/><g transform="translate(766 31) scale(1.200)">`+(L==='light'||L==='dark'&&!sun?`<path d="${MOON}" transform="rotate(20)" fill="${sun?'var(--ink)':'#ff5a40'}"/>`:L==='red'?'<circle r="9" fill="none" stroke="var(--ink)" stroke-width="2.200"/><path d="M0-9a9 9 0 0 1 0 18z" fill="var(--ink)"/>':'<circle r="5" fill="var(--ink)"/><path d="M0-10.500v2M0 8.500v2M-10.500 0h2M8.500 0h2M-7.400-7.400l1.400 1.400M6 6l1.400 1.400M-7.400 7.400l1.400-1.400M6-6l1.400-1.400" stroke="var(--ink)" stroke-width="2.400" stroke-linecap="round"/>')+'</g></g>';
-/* o.sun: is it day. o.alt: the button was tapped. o.black: Sleep page gone dark */
-function svg(d,pg,o={}){const z=pg==='Sleep',L=z?'red':look(o.sun!==false,!!o.alt),w=warns(d),hot=w.length&&w[0][0]===2,ban=w.length&&!z,bi=hot?'badink':'warnink';if(o.black&&!red(d))return '<rect width="800" height="480" fill="#000"/>';
+/* o.sun: is it day. o.alt: the button was tapped. */
+function svg(d,pg,o={}){const z=pg==='Sleep',L=z?'red':look(o.sun!==false,!!o.alt),w=warns(d),hot=w.length&&w[0][0]===2,ban=w.length&&!z,bi=hot?'badink':'warnink';
  return `<g style="${LOOK[L]};--sandink:${L==='red'?'#ff7a60':L==='dark'?'#fff6e0':'#0d2a33'}" data-look="${L}"><rect width="800" height="480" fill="var(--bg)"/>`+DRAW[pg](d)
  +(ban?`<g data-p="${w[0][2]}"><path d="M0 8H526L513 52H0z" fill="var(--${hot?'badbg':'warn'})"/>${t(24,38,w[0][1],25,bi)}${w.length>1?t(504,38,'+'+(w.length-1),23,bi,'end'):''}</g>`:z?'':t(24,40,TITLE[pg],28,'ink','start',700))
  +grp('air',z?660:534,0,z?140:84,54,t(z?780:612,40,num(d.air)?`${d.air}°F`:'–°F',25,'mut','end'))+(z?'':t(732,40,clk(d.h),25,'ink','end')+moon(L,o.sun!==false))
@@ -188,18 +191,17 @@ const src=(k,x)=>{const [a,b,c]=SRC[k];return `<b>${a}</b> ${b}${x?' '+x:''}${c?
 return{P,base,svg,warns,red,src,next:p=>P[(P.indexOf(p)+1)%P.length]}})();
 
 const $=q=>document.querySelector(q),NO='No data';
-const WHAT={Normal:{},'Low fuel':{fuel:24,go:'Underway'},'Engine hot':{eng:212,go:'Underway'},'Shallow':{depth:1.8,spd:6,rpm:1400,gph:1.8,go:'Underway'},'Low lithium':{q3:34,go:'Anchor'},'Low start battery':{v1:12.3,go:'Anchor'},'Low battery 2':{v2:12.1,go:'Anchor'},'Cold lithium':{cell:30,solar:0,go:'Anchor'},
+const WHAT={Normal:{},'Low fuel':{fuel:24,go:'Underway'},'Engine hot':{eng:212,go:'Underway'},'Shallow':{depth:1.8,spd:6,rpm:1400,gph:1.8,go:'Underway'},'Low lithium':{q3:18,go:'Anchor'},'Low start battery':{v1:12.3,go:'Anchor'},'Low battery 2':{v2:12.1,go:'Anchor'},'Cold lithium':{cell:30,solar:0,go:'Anchor'},
  'Motor data lost':{rpm:NO,eng:NO,mpg:NO,gph:NO,used:NO,hrs:NO,svc:NO,go:'Underway'},'Battery data lost':{q3:NO,v3:NO,v1:NO,v2:NO,go:'Anchor'}};
-let pg='Underway',look='Day',alt=false,wh='Normal',wake=1,wt=0;
+let pg='Underway',look='Day',alt=false,wh='Normal';
 const data=()=>{const day=pg==='Underway'||pg==='Trip',nt=look==='Night';return{...DASH.base,h:pg==='Sleep'?2.2:nt?21.5:14.55,solar:nt||pg==='Sleep'?0:150,sol2:nt||pg==='Sleep'?0:38,air:nt||pg==='Sleep'?74:84,run:day,mot:day?200:0,v3:day||nt===false&&pg!=='Sleep'?13.4:13.2,v1:day?14.1:nt||pg==='Sleep'?12.7:13.4,v2:day?14.1:nt||pg==='Sleep'?12.6:13.4,...WHAT[wh]}};
-function paint(){const n=pg==='Sleep';$('#fit').innerHTML=DASH.svg(data(),pg,{sun:look==='Day',alt,black:n&&!wake});
+function paint(){$('#fit').innerHTML=DASH.svg(data(),pg,{sun:look==='Day',alt});
  $('#sc').innerHTML=Object.keys(WHAT).map(k=>`<button data-w="${k}" aria-pressed="${k===wh}">${k}</button>`).join('');$('#lk').innerHTML=['Day','Night'].map(k=>`<button data-l="${k}" aria-pressed="${k===look}">${k==='Day'?k:'After sunset'}</button>`).join('')}
-const hint=()=>{$('#info').innerHTML=pg==='Sleep'?'<b>Sleep</b>One quick look if you get up at night. It goes dark after 10 seconds. Tap it to wake it.':'<b>Tap a number</b>You will see where it comes from, and what we still have to confirm.'};
-function awake(){wake=1;clearTimeout(wt);wt=setTimeout(()=>{wake=0;paint()},10000)}
-const asleep=()=>pg==='Sleep'&&!wake&&!DASH.red(data()),go=p=>{pg=p;if(p==='Sleep')awake();hint();paint()};
-$('#fit').onclick=e=>{if(asleep()){awake();return paint()}if(pg==='Sleep')awake();if(e.target.closest('[data-n]')){alt=!alt;return paint()}const p=e.target.closest('[data-p]'),k=e.target.closest('[data-k]');if(p)return go(p.dataset.p);if(k)$('#info').innerHTML=DASH.src(k.dataset.k)};
-$('#page').onclick=()=>{if(asleep()){awake();return paint()}go(DASH.next(pg))};
-$('#sc').onclick=e=>{const k=e.target.dataset.w;if(!k)return;wh=k;const g=WHAT[k].go;if(pg==='Sleep')awake();else if(g)pg=g;hint();paint()};
+const hint=()=>{$('#info').innerHTML=pg==='Sleep'?'<b>Sleep</b>One quick look if you get up at night. It stays dim and red.':'<b>Tap a number</b>You will see where it comes from, and what we still have to confirm.'};
+const go=p=>{pg=p;hint();paint()};
+$('#fit').onclick=e=>{if(e.target.closest('[data-n]')){alt=!alt;return paint()}const p=e.target.closest('[data-p]'),k=e.target.closest('[data-k]');if(p)return go(p.dataset.p);if(k)$('#info').innerHTML=DASH.src(k.dataset.k)};
+$('#page').onclick=()=>{go(DASH.next(pg))};
+$('#sc').onclick=e=>{const k=e.target.dataset.w;if(!k)return;wh=k;const g=WHAT[k].go;if(g&&pg!=='Sleep')pg=g;hint();paint()};
 $('#lk').onclick=e=>{const k=e.target.dataset.l;if(k){look=k;alt=false;if(pg==='Sleep')pg='Anchor';hint();paint()}};
 hint();paint();
 </script></body></html>

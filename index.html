@@ -75,16 +75,19 @@ const SRC={
  v2:['Battery 2','Voltage only. The screen warns you under 12.2 V. It comes from the small solar controller that keeps this battery full. It reads a little low while the radio and lights are using it. The bolt means it is charging.',''],
  sun:['Solar','What the two big panels are putting into the lithium right now, from their Victron controller.',''],
  sun2:['Small panel','What the small panel is putting into its battery right now. It comes from its own Victron controller. The watts drop off when that battery is full, so a low number on a sunny day can be normal.',''],
- q3:['Lithium','From the shunt. The water level guesses the night from what you are using now, with solar fading out by 8 PM. The sand is the last 20%, which we keep. The bolt means something is charging it, even if you are using more than that.','It is a guess, and clouds or a fridge will change it.'],
+ q3:['Lithium','From the shunt. The water level guesses the night: what you are using now until 10 PM, then house gear off until morning. If it is past 10 and things are still on, it counts them. The sand is the last 20%, which we keep. The bolt means something is charging it, even if you are using more than that.','It is a guess, and clouds or a fridge will change it.'],
  air:['Outside temperature','From a small sensor in the shade, wired to our sensor board. The Garmin does not measure air by itself.','One extra cheap sensor.'],
  cell:['Lithium temperature','From the lithium battery’s own Bluetooth. Lithium must not be charged below freezing.','Needs a lithium whose Bluetooth we can read. The battery itself must also block cold charging.'],
  trip:['This trip','Distance from the Garmin and fuel burned from the motor.','Fuel burn is not confirmed for your motor.'],
  svc:['Engine hours','Counted from the motor. You reset it after each service.','We can count hours ourselves if the motor does not send them.'],
- all:['Sleep check','One line that says all is well, or what is wrong. The screen goes black after a few seconds. Any tap or PAGE wakes it. A red warning wakes it by itself.','']};
+ all:['Sleep check','One line that says all is well, or what is wrong. It stays dim and red, and it stays on until you turn the power off.','']};
 const num=v=>typeof v==='number';
 const clk=h=>{h=(h%24+24)%24;let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){M=0;H=(H+1)%24}return `${H%12||12}:${String(M).padStart(2,'0')} ${H<12?'AM':'PM'}`};
-/* walk the lithium forward to 7 AM: half of today's solar on average until 8 PM, none after */
-const ahead=d=>{const end=d.h<7?7:31,pts=[[d.h,d.q3]];let q=d.q3,low=q<=KEEP?d.h:0;for(let t=d.h;t<end-.01;t+=.25){const w=(t>=7&&t<20?(num(d.solar)?d.solar:0)*.5:0)+d.cord-d.out;q=Math.max(0,Math.min(100,q+w*.25/WH*100));pts.push([t+.25,q]);if(!low&&q<=KEEP)low=t+.25}return{pts,low,e:Math.round(q),end}};
+/* walk the lithium forward to 7 AM: half of today's solar on average until 8 PM, none after.
+   Everything on the lithium is taken as off from 10 PM to 7 AM. If it is already past 10, the real draw counts, so gear left on still shows.
+   With two batteries the anchor light and VHF stay on it, about 10 W. */
+const BED=22,late=h=>(h+24)%24>=BED||(h+24)%24<7;
+const ahead=d=>{const end=d.h<7?7:31,pts=[[d.h,d.q3]];let q=d.q3,low=q<=KEEP?d.h:0;for(let t=d.h;t<end-.01;t+=.25){const w=(t>=7&&t<20?(num(d.solar)?d.solar:0)*.5:0)+d.cord-(late(t)&&!late(d.h)?d.two?Math.min(10,d.out):0:d.out);q=Math.max(0,Math.min(100,q+w*.25/WH*100));pts.push([t+.25,q]);if(!low&&q<=KEEP)low=t+.25}return{pts,low,e:Math.round(q),end}};
 const rng=d=>Math.max(0,Math.round((d.fuel-KEEP)/100*TANK*d.mpg));
 /* watts into the lithium (+) or out of it (-), and how long that can go on */
 const net=d=>!num(d.q3)?d.q3:num(d.net)?d.net:(num(d.solar)?d.solar:0)+d.mot+d.cord-d.out,sg=n=>num(n)?[(n>0?'+':n<0?'−':'')+Math.abs(n)]:n;
@@ -208,8 +211,8 @@ const look=(sun,alt)=>sun?alt?'dark':'light':alt?'red':'dark';
 /* the button shows what you get next: moon, sun, red moon, or a half circle */
 const MOON='M9.500-3.500A10 10 0 1 1-3-9.500 8 8 0 0 0 9.500-3.500z';
 const moon=(L,sun)=>`<g data-n="1"><rect x="736" width="64" height="58" fill="transparent"/><g transform="translate(766 31) scale(1.200)">`+(L==='light'||L==='dark'&&!sun?`<path d="${MOON}" transform="rotate(20)" fill="${sun?'var(--ink)':'#ff5a40'}"/>`:L==='red'?'<circle r="9" fill="none" stroke="var(--ink)" stroke-width="2.200"/><path d="M0-9a9 9 0 0 1 0 18z" fill="var(--ink)"/>':'<circle r="5" fill="var(--ink)"/><path d="M0-10.500v2M0 8.500v2M-10.500 0h2M8.500 0h2M-7.400-7.400l1.400 1.400M6 6l1.400 1.400M-7.400 7.400l1.400-1.400M6-6l1.400-1.400" stroke="var(--ink)" stroke-width="2.400" stroke-linecap="round"/>')+'</g></g>';
-/* o.sun: is it day. o.alt: the button was tapped. o.black: Sleep page gone dark */
-function svg(d,pg,o={}){const z=pg==='Sleep',L=z?'red':look(o.sun!==false,!!o.alt),w=warns(d),hot=w.length&&w[0][0]===2,ban=w.length&&!z,bi=hot?'badink':'warnink';if(o.black&&!red(d))return '<rect width="800" height="480" fill="#000"/>';
+/* o.sun: is it day. o.alt: the button was tapped. */
+function svg(d,pg,o={}){const z=pg==='Sleep',L=z?'red':look(o.sun!==false,!!o.alt),w=warns(d),hot=w.length&&w[0][0]===2,ban=w.length&&!z,bi=hot?'badink':'warnink';
  return `<g style="${LOOK[L]};--sandink:${L==='red'?'#ff7a60':L==='dark'?'#fff6e0':'#0d2a33'}" data-look="${L}"><rect width="800" height="480" fill="var(--bg)"/>`+DRAW[pg](d)
  +(ban?`<g data-p="${w[0][2]}"><path d="M0 8H526L513 52H0z" fill="var(--${hot?'badbg':'warn'})"/>${t(24,38,w[0][1],25,bi)}${w.length>1?t(504,38,'+'+(w.length-1),23,bi,'end'):''}</g>`:z?'':t(24,40,TITLE[pg],28,'ink','start',700))
  +grp('air',z?660:534,0,z?140:84,54,t(z?780:612,40,num(d.air)?`${d.air}°F`:'–°F',25,'mut','end'))+(z?'':t(732,40,clk(d.h),25,'ink','end')+moon(L,o.sun!==false))
@@ -245,7 +248,7 @@ const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 /* one source builds both pages: N is how many batteries. The lithium is always the last one. */
 const ALL=false,N=3,TWO=N===2,LB='b'+N;
 const B1='#8bd1ff',B3='#80efd4',B2=TWO?B3:'#ffc575',PV='#d6a2ff',CHG='#ffe08a',INK='#deebf3',MUT='#9db7c4',AC='#ff9fb0',ESS='var(--ess)',MC='var(--hs)',HC=TWO?ESS:MC,BC=[B1,B2,B3];
-const base={sunlvl:3,sel:1,ess:2,house:3,eng:false,go:'',k1:true,k2:true,lap:false,nav:0,horn:false,vhf:true,gps:true,p1:false,p2:false,jam:false,f1:false,f2:false,fa:false,test:false,stk:false,star:true,stereo:false,usb:true,deck:false,ttop:false,live:false,wash:false,plug:false,bow:false,ham:false,screen:true,page:'Underway',wake:0,pvA:true,pvB:true,sun:true,vm:false,b1:true,b2:true,b3:true,q1:96,q2:88,qL:82,sh1:false,t1:'',t2:'',tL:'',mt:false,brk:false,gN:false,gH:false,rated:false};
+const base={sunlvl:3,sel:1,ess:2,house:3,eng:false,go:'',k1:true,k2:true,lap:false,nav:0,horn:false,vhf:true,gps:true,p1:false,p2:false,jam:false,f1:false,f2:false,fa:false,test:false,stk:false,star:true,stereo:false,usb:true,deck:false,ttop:false,live:false,wash:false,plug:false,bow:false,ham:false,screen:true,page:'Underway',pvA:true,pvB:true,sun:true,vm:false,b1:true,b2:true,b3:true,q1:96,q2:88,qL:82,sh1:false,t1:'',t2:'',tL:'',mt:false,brk:false,gN:false,gH:false,rated:false};
 let S={...base},F={},D={};
 /* columns */
 const X={bat:8,bus:206,sf:230,main:374,blk:566,wf:596,sw:728,ld:912},WD={bat:177,sf:112,main:169,wf:108,sw:162,ld:182};
@@ -312,10 +315,8 @@ function dash(){const q=stats(),b=q.b,O='Off',NO='No data',bt=D.bt,f=n=>F['s'+n]
  const gar=v=>!D.gps?O:D.gard&&D.nc?v:NO,mo=D.nc&&!F.gw&&!F.hub,bd=D.brd&&D.nc,ml=v=>mo?v:NO;
  return{...DASH.base,two:TWO,chg:[b[0],TWO?0:b[1],b[N-1]].map(q=>!!(q&&q.chg&&!q.crank)),h:S.sun?14.55:2.2,run:S.eng,crank:S.go==='crank',spd:gar(S.eng?22:0),rpm:ml(S.eng?3400:0),eng:ml(S.eng?150:O),mpg:ml(3.4),gph:ml(S.eng?6.5:0),used:ml(4.2),hrs:ml(212),svc:ml(38),depth:gar(6.4),sea:gar(81),fuel:bd&&!F.fuel?68:NO,
   v1:TWO?f(2)||b[0].v:S.b3&&bt?b[0].v:NO,v2:TWO?0:f(2)||b[1].v,q3:li,v3:typeof li==='number'?b[N-1].v:li,net:q.net,mot:q.mot,out:q.use,solar:bt?q.sun:NO,sol2:f(2)||q.small,cord:q.cord,cell:!bt?NO:S[LB]?72:O,air:bd&&!F.air?S.sun?84:74:NO}}
-const asleep=()=>S.page==='Sleep'&&!S.wake&&!DASH.red(dash());
-function screenDraw(){const o={sun:!!S.sun,alt:!!S.alt,black:S.page==='Sleep'&&!S.wake},g=D.hdmi?DASH.svg(dash(),S.page,o):'<rect width="800" height="480" fill="#000"/>',hint=!D.screen?(TWO&&!S.sel?'Main switch is off':!TWO&&!S.house?'Off with HOUSE':'No power'):!D.hdmi?'No picture':asleep()?'Dark. Tap to wake':'Tap to see it big';
+function screenDraw(){const o={sun:!!S.sun,alt:!!S.alt},g=D.hdmi?DASH.svg(dash(),S.page,o):'<rect width="800" height="480" fill="#000"/>',hint=!D.screen?(TWO&&!S.sel?'Main switch is off':!TWO&&!S.house?'Off with HOUSE':'No power'):!D.hdmi?'No picture':'Tap to see it big';
  $$('[data-scr]').forEach(e=>e.innerHTML=g);$$('[data-ph]').forEach(e=>e.textContent=hint)}
-const wake=()=>{const me=S,t=S.wake=Math.random()+1;timers.push(setTimeout(()=>{if(S===me&&S.wake===t){S.wake=0;screenDraw()}},8000))};
 /* START / STOP: cranks from whichever battery is selected */
 const start=(x,y,w,h,z)=>G('data-act="eng"','Start the motor',`<rect class="bx" x="${x}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" stroke-width="2"/>`+T(x+w/2,y+z*.08,'START',z,'#06231f','middle','data-go')+T(x+w/2,y+z*.08+z*.76,'Key at helm',z*.66,'#06231f','middle','style="letter-spacing:0"'),'go');
 /* ---------- phone: the same circuits, grouped by job, one short row each ---------- */
@@ -625,8 +626,8 @@ function act(a){
  if(a==='plug'&&!S.plug&&(S.eng||S.go==='crank'))return toast('Stop the motor before plugging in.');
  if(a==='eng'){if(S.go==='crank')return;if(S.plug&&!S.eng)return toast('Unplug the charger first.');if(S.eng)S.eng=false;else{const me=S,good=D.start;if(!good)toast(why('motor'));S.go=good?'crank':'bad';paint();
   timers.push(setTimeout(()=>{if(S!==me)return;S.go='';if(good){if(D.start)S.eng=true;else toast(why('motor'))}paint();guide()},good?1300:1500));return}}
- else if(a==='page'){if(!D.screen)return toast(why('screen'));if(!D.hdmi)return toast('The screen has no picture.');if(!D.brd||!D.nc)return toast('PAGE runs through the sensor board, and the board is not getting through. Tap the screen instead.');if(asleep())wake();else turn(DASH.next(S.page));return screenDraw()}
- else if(a==='dash'){if(!D.screen)return toast(why('screen'));if(!D.hdmi)return toast('The screen has no picture.');if(S.page==='Sleep')wake();return openDash()}
+ else if(a==='page'){if(!D.screen)return toast(why('screen'));if(!D.hdmi)return toast('The screen has no picture.');if(!D.brd||!D.nc)return toast('PAGE runs through the sensor board, and the board is not getting through. Tap the screen instead.');turn(DASH.next(S.page));return screenDraw()}
+ else if(a==='dash'){if(!D.screen)return toast(why('screen'));if(!D.hdmi)return toast('The screen has no picture.');return openDash()}
  else if(a==='nav')S.nav=(S.nav+1)%3;else if(a==='pvAs')S.pvA=!S.pvA;else if(a==='pvBs')S.pvB=!S.pvB;
  else S[a]=!S[a];
  if(a==='b1'){S.sh1=false;S.t1=''}if(a==='b2')S.t2='';if(a===LB)S.tL='';if(/^[bg]/.test(a)&&S[a]===true&&a===LB&&S.qL<20)S.qL=82;
@@ -635,10 +636,10 @@ function act(a){
  derive();if(S.eng&&!D.start)S.eng=false;
  paint();guide();const l={nav:'white',p1:'pump1',p2:'pump2'}[a]||a;if((l in I)&&S[a]&&!D[l]){const y=why(l);if(y)toast(y)}trip()}
 /* the big dash screen, over the diagram */
-const turn=p=>{S.page=p;S.wake=0;if(p==='Sleep')wake()},dashHint=()=>$('#dinfo').innerHTML='<b>Tap a number</b> to see where it comes from. It follows the switches. The top right button changes the look: light or dark by day, dark or red after sunset.';
+const turn=p=>{S.page=p},dashHint=()=>$('#dinfo').innerHTML='<b>Tap a number</b> to see where it comes from. It follows the switches. The top right button changes the look: light or dark by day, dark or red after sunset.';
 let dashBack=null;function openDash(){dashBack=document.activeElement;$('#dash').hidden=false;dashHint();screenDraw();$('#dash [data-dx]').focus({preventScroll:true})}
 const shutDash=()=>{$('#dash').hidden=true;dashBack?.focus?.({preventScroll:true})};
-$('#dash').onclick=e=>{const t=e.target;if(t.id==='dash'||t.closest('[data-dx]'))return shutDash();if(!D.screen)return;const pg=t.closest('[data-dp]'),scn=t.closest('#dscr');if(!pg&&!scn)return;if(scn&&!D.touch)return void($('#dinfo').textContent='Touch is unplugged. Use PAGE.');if(pg&&(!D.brd||!D.nc))return void($('#dinfo').textContent='PAGE runs through the sensor board, and the board is not getting through.');if(asleep()){wake();return screenDraw()}if(S.page==='Sleep')wake();
+$('#dash').onclick=e=>{const t=e.target;if(t.id==='dash'||t.closest('[data-dx]'))return shutDash();if(!D.screen)return;const pg=t.closest('[data-dp]'),scn=t.closest('#dscr');if(!pg&&!scn)return;if(scn&&!D.touch)return void($('#dinfo').textContent='Touch is unplugged. Use PAGE.');if(pg&&(!D.brd||!D.nc))return void($('#dinfo').textContent='PAGE runs through the sensor board, and the board is not getting through.');
  const p=t.closest('[data-p]'),k=t.closest('[data-k]');if(t.closest('[data-n]'))S.alt=!S.alt;else if(pg||p){turn(pg?DASH.next(S.page):p.dataset.p);dashHint()}else if(k)$('#dinfo').innerHTML=DASH.src(k.dataset.k);screenDraw()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dash').hidden)shutDash()});
 /* after a tap, say what is going on now and what usually comes next */
@@ -711,7 +712,7 @@ const quit={[LB]:false},empty0={[LB]:false,tL:'Empty',qL:0},short={b1:false,sh1:
 const SC=[['On the trailer',{sel:0,ess:TWO?2:0,house:0,vhf:false,gps:false,star:false,usb:false},'Everything is off. Only the pumps, the alarm and solar are live.',TWO?'Low lithium? Tap the charger cord. Heading out? Turn the main switch to ON.':'All three batteries still charge. Heading out? Turn the motor switch to 1.'],
  ['Underway',{eng:true,nav:1,stereo:true},TWO?'The motor charges battery 1, and the DC-DC charger passes some on to the lithium.':'The motor charges both lead batteries, and the DC-DC charger passes some on to the lithium.','Tap a switch to flip it, a fuse to pull it, or a battery to kill it.',0,'motor'],
  ['At anchor',{nav:2,gps:false,stereo:true,page:'Anchor'},TWO?'The lithium runs the helm. Battery 1 is saved for the motor.':'Battery 2 runs the anchor light and VHF. The lithium runs the house. Battery 1 is saved for the motor.','Low lithium? Press START and the motor will fill it.',0,'ess'],
- ['Sleeping',{nav:2,gps:false,star:false,sun:false,page:'Sleep'},'The anchor light and VHF are on, both from '+(TWO?'the lithium.':'battery 2.')+' Solar is off because it is dark.','Tap the dash screen to check the batteries.',0,'ess'],
+ ['Sleeping',{nav:2,gps:false,star:false,usb:TWO,house:TWO?3:0,sun:false,page:'Sleep'},TWO?'The anchor light and VHF are on, both from the lithium. Solar is off because it is dark.':'HOUSE is off, so the dash screen and all the house gear are off. Battery 2 runs the anchor light and VHF.',TWO?'Tap the dash screen to check the batteries.':'Need to check something? Turn HOUSE to #3 and the screen comes on.',0,'ess'],
  ['Laptop on',{nav:2,gps:false,lap:true,page:'Anchor'},'A laptop is charging on USB-C, about 35 W.','Eight hours of that takes about 13% of the lithium.',0,'house'],
  ['Cloudy weekend',{...cloudy,qL:30},'Two days of little sun, and the lithium is down to 30%.','Press START. The DC-DC charger adds about 9% an hour. Turning Starlink off helps too.',0,'screen'],
  ['#1 dies',{b1:false},'Battery 1 is dead, so the motor won’t start. The helm still works.',TWO?'Turn battery 1’s switch off. You need a jump pack to start, because Yamaha does not allow lithium starting.':'Turn the motor switch to 2, then press START.',1,'motor'],
