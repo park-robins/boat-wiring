@@ -404,7 +404,7 @@ const classT=y=>G('data-fuse="classt"','Class T main fuse',bx(56,y-21,129,42,B3)
 const shunt=y=>thin(`M192 ${y+13}H186`,B3,TWO?'fz':'b3')+box('bat',y,'shunt','Shunt','Counts lithium',RET)+T(X.bat,y+45,'Small fused red wire too',15.5,B3);
 const solo=y=>box('bat',y,'solo','Backup alarm','Own battery',MUT)+`<circle class="lamp" cx="172" cy="${y+9}" r="6" style="--c:#ff8d78" data-on="solo"/>`;
 function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';document.documentElement.classList.toggle('map',/^map/.test(mode));document.documentElement.classList.toggle('phone',mode==='phone');if(mode==='phone'){document.documentElement.classList.remove('wide');return drawPhone()}
- const tx=ALL?840:1150,dy=wide?0:TWO?1048:ALL?1850:1000,bot=dy+(wide?1052:986),rx=wide?1106:1104;$('#v').setAttribute('viewBox',wide?(ALL?'-26 -24 2690 1182':`-26 -24 ${tx+1142} 1126`):`-24 12 ${ALL?1226:1138} ${bot+2}`);document.documentElement.classList.toggle('wide',mode==='wide');let s='',bars='';const bus=(...a)=>{bars+=busbar(...a);return''};
+ const tx=ALL?840:1150,dy=wide?0:TWO?1048:1000,bot=dy+(wide?1052:986),rx=wide?1106:1104;$('#v').setAttribute('viewBox',wide?(ALL?'-26 -24 2690 1182':`-26 -24 ${tx+1142} 1126`):ALL?`-20 12 1180 ${bot+510}`:`-24 12 1138 ${bot+2}`);document.documentElement.classList.toggle('wide',mode==='wide');let s='',bars='';const bus=(...a)=>{bars+=busbar(...a);return''};
  const PB=TWO?B1:B2,HEAD=[['bat','Battery'],['sf','Battery fuse'],['main',TWO?'Main switch':'Stern switch'],['sw','Switch'],['ld','What it runs']];for(const [k,t] of HEAD)s+=T(X[k],30,t,Z3,MUT);
  /* motor. Black: the motor goes to battery 1's minus post, the small controller to the battery it charges */
  s+=post('M1000 256V287H22V204',8)+(TWO?post('M440 350V360H38V204',4)+post('M54 320H38',4):post('M440 350V360H30V428',4)+post('M54 320H38V204',4));
@@ -439,7 +439,7 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
   s+=bat(156,'b1','#1 Start','Lead, 12 V',B1)+bat(476,'b2','#2 NAV/Safety','Lead, 12 V',B2)+bat(600,'b3','#3 House','Lithium, 165 Ah',B3);
   s+=W('M206 892H230',B3,'cchg','cchg')+W('M374 892H342',B3,'cchg','cchg')+W('M728 892H543',B3,'plug','cchg')+stub(`M458 917V925H${rx}`,'ret')+fuse('sf',892,'chg','Charger',B3)+box('main',892,'chg','Charger','Lithium only',B3)+(WD.sw=186,sw('sw',892,'plug','House outlet',B3));WD.sw=162;
   /* two feeds run to the helm: battery 2 to NAV/Safety, the lithium to HOUSE. A short jumper at the helm gives NAV/Safety its #3 choice. */
-  if(ALL)s+=bigFeeds(dy);else{
+  if(ALL&&wide)s+=bigFeeds();else{
   s+=W('M206 680H230',B2,'b2','n2')+W('M206 950H230',B3,'bm','feed3')+fuse('sf',680,'fn','NAV',B2)+fuse('sf',950,'fh','House',B3)
    +W(wide?'M342 680H1120':`M342 680H576V${dy+66}H440V${dy+100}`,B2,'nin','n2')+W(wide?'M1120 680V226H1524':`M440 ${dy+100}V${dy+142}`,B2,'nin','e2')
    +W(wide?'M342 950H1132':`M342 950H562V${dy+52}H350V${dy+280}`,B3,'hin','feed3')+(wide?W('M1132 950H1512V820H1524',B3,'hin','h3')+W('M1132 950V270H1630V241',B3,'hin','e3'):W(`M350 ${dy+280}V${dy+634}H374`,B3,'hin','h3')+W(`M350 ${dy+280}H480V${dy+241}`,B3,'hin','e3'));
@@ -450,49 +450,47 @@ function draw(){RT=[];mode=layout();wide=mode==='wide'||mode==='mapwide';documen
  const left=s+stubs(1090,rx)+bars;s=bars='';
  /* everything at the helm: beside the batteries on a wide screen, below them on a narrow one */
  for(const [k,n] of wide?[['main','Helm switch'],['sw','Switch'],['ld','What it runs']]:[])s+=T(X[k],30,n,Z3,MUT);
- s+=T(X.wf,54,'NAV/Safety',Z2,MUT)+T(X.wf,ALL?357:354,'House',ALL?15:Z2,MUT);
+ s+=T(X.wf,54,'NAV/Safety',Z2,MUT)+T(X.wf,ALL&&wide?357:354,'House',ALL&&wide?15:Z2,MUT);
  s+=W('M543 215H556V98H566',ESS,'ess','essany');
  if(TWO)s+=W('M520 241V330',ESS,'ess','houseany')+W('M542 351H556V398',HC,'house','houseany')+W('M556 398H566',HC,'house','blkany')+W('M556 398V896H566',HC,'house','upany')+W('M556 896V944H596',HC,'house','ham')+helmFuse(430,351,'fh','House',ESS)+seg3(196,'ess','Helm power','Helm',[['MAIN',2,6,50,16],['OFF',0,58,38,15],['BACKUP',3,98,66,14.5]],ESS);
  else{const hy=!wide?614:ALL?654:800;s+=W(`M543 ${hy+20}H556V398H566`,HC,'house','blkany')+W(`M556 ${hy+20}V896H566`,HC,'house','upany')+W('M556 896V944H596',HC,'house','ham')
   +seg3(196,'ess','NAV/Safety','Helm',[['#2',2,6,48,20],['OFF',0,58,52,18],['#3',3,114,48,20]],ESS)+seg3(hy,'house','HOUSE','Helm',[['#2',2,6,48,20],['OFF',0,58,52,18],['#3',3,114,48,20]],HC)}
  s+=bus(X.blk,84,308,ESS,'ess')+bus(X.blk,384,832,HC,'house')+bus(X.blk,888,888,HC,'house');
  s+=W('M566 84H596',ESS,'ess','white')+W('M704 84H728',ESS,'w_nav','white')+W('M890 84H912',ESS,'navrg','navrg')+W('M890 84H902V140H912',ESS,'white','white')+fuse('wf',84,'nav','Fuse 1',ESS)+sw('sw',84,'nav','Helm',ESS)+load(84,'navrg','Red + green','Underway',ESS)+load(140,'white','White light','Both settings',ESS);
- s+=way(196,'horn','Fuse 2','Helm','Horn','Hold to sound',ESS,'ess')+way(252,'vhf','Fuse 3','Own button','VHF radio','T-top box',ESS,'ess')+way(308,'gps','Fuse 4','Helm','Garmin','Chart and sonar',ESS,'ess')+(ALL?'':T(X.sw,354,'4 more slots open',Z2-2,MUT));
+ s+=way(196,'horn','Fuse 2','Helm','Horn','Hold to sound',ESS,'ess')+way(252,'vhf','Fuse 3','Own button','VHF radio','T-top box',ESS,'ess')+way(308,'gps','Fuse 4','Helm','Garmin','Chart and sonar',ESS,'ess')+(ALL&&wide?'':T(X.sw,354,'4 more slots open',Z2-2,MUT));
  /* grouped: electronics, lights, pumps */
  [[384,'star','Fuse 1','Helm','Starlink Mini','T-top rails'],[440,'usb','Fuse 2','Helm','USB and 12 V','Phones, laptop'],[608,'deck','Fuse 4','Helm','Deck lights','Cockpit'],[664,'ttop','Fuse 5','Helm','T-top light','Work light'],[720,'bow','Fuse 6','Helm','Bow light bar','Under the lip'],[776,'live','Fuse 7','Helm','Livewell','Pump'],[832,'wash','Fuse 8','Helm','Washdown','Pump'],[888,'stereo','2 fuses','Own button','Fusion radio','Your speakers']].forEach(q=>s+=way(...q,HC,'house'));
- s+=W('M566 496H596',HC,'house','screen')+W('M704 496H912',HC,'screen','screen')+fuse('wf',496,'screen','Fuse 3',HC)+(ALL?load(496,'lights','Switch lights','On fuse 3 too',HC):W('M800 496V552H912',HC,'screen','net')+load(496,'screen','Dash screen','And switch lights',HC)+load(552,'net','NMEA','Network power',HC));
+ s+=W('M566 496H596',HC,'house','screen')+W('M704 496H912',HC,'screen','screen')+fuse('wf',496,'screen','Fuse 3',HC)+(ALL&&wide?load(496,'lights','Switch lights','On fuse 3 too',HC):W('M800 496V552H912',HC,'screen','net')+load(496,'screen','Dash screen','And switch lights',HC)+load(552,'net','NMEA','Network power',HC));
  s+=W('M704 944H728',HC,'w_ham','ham')+W('M890 944H912',HC,'ham','ham')+fuse('wf',944,'ham','Own',HC)+sw('sw',944,'ham','Own button',HC)+load(944,'ham','Ham radio','Later',HC)+stubs(1090,1104);
  const m=TWO?'M-14 659H6':'M-14 476H6M-14 687H6',c={x:1158,w:312,k:.97},sy2=TWO?392:286;
- if(ALL)return void($('#v').innerHTML=left+dataPart(tx,dy)+`<g transform="translate(${wide?tx:0} ${dy})">${s+bars}</g>`+(wide?loop(`M${tx+1104} 308V-4H1106V56`,6)+loop(`M1106 56V1076M${tx+1104} 384V1076H-14V156H6${m}`,8,'M1106 670V690M1106 940V960')+wireChip(1400,-4,'gN')+wireChip(1330,1076,'gH')
-  :loop(`M1104 ${dy+308}V1006H980V962`,6)+loop(`M1104 80V962H606V1037H-14V156H6${m}M1104 ${dy+384}V${bot}H-14V1037`,8,'M566 1037H586M552 1037H572')+wireChip(930,1006,'gN')+wireChip(700,bot,'gH'))+T(wide?1460:20,wide?1062:bot-14,'Black wires: every load back to the batteries',19,RET));
+ if(ALL&&wide)return void($('#v').innerHTML=left+dataPart(tx)+`<g transform="translate(${tx} 0)">${s+bars}</g>`+loop(`M${tx+1104} 308V-4H1106V56`,6)+loop(`M1106 56V1076M${tx+1104} 384V1076H-14V156H6${m}`,8,'M1106 670V690M1106 940V960')+wireChip(1400,-4,'gN')+wireChip(1330,1076,'gH')+T(1460,1062,'Black wires: every load back to the batteries',19,RET));
  $('#v').innerHTML=left+`<g transform="translate(${wide?1150:0} ${dy})">${s+bars}</g>`+(wide?sunBox(c.x,TWO?802:40,c.w,108,20)+scr(1154,sy2,1.64,.95)+T(1677,sy2+372,'Dash screen',Z3,'#fff','end')+`<g transform="translate(${c.x-1376} ${TWO?-762:-101})">${KEY}</g>`
    /* three black runs: the stern bar, house along the bottom, NAV/Safety on its own along the top */
    +loop('M2254 308V-4H1106V56',6)+loop(`M1106 56V1076M2254 384V1076H-14V156H6${m}`,8,TWO?'M1106 380V400M1106 956V976M1106 1012V1032':'M1106 670V690M1106 940V960')+wireChip(1400,-4,'gN')+wireChip(1580,1076,'gH')+T(1720,1056,'Black wires: every load back to the batteries',19,RET)
   :sunBox(30,dy+72,300,108,19)+T(30,dy+226,'Dash screen',Z3,'#fff')+scr(30,dy+238,.93)
    +(TWO?loop(`M1104 ${dy+308}V${dy+26}H980V1040`,6)+loop(`M1104 80V1040H-14V156H6${m}M1104 ${dy+384}V${bot}H-14V1040`,8,'M710 1040H744M566 1040H586')+wireChip(930,dy+26,'gN')
-    :loop(`M1104 ${dy+308}V1006H980V962`,6)+loop(`M1104 80V962H606V1037H-14V156H6${m}M1104 ${dy+384}V${bot}H-14V1037`,8,'M566 1037H586M552 1037H572')+wireChip(930,1006,'gN'))+wireChip(700,bot,'gH')+T(20,bot-14,'Black wires: every load back to the batteries',19,RET))}
-/* ---------- the everything page: the data gear sits between the stern and the helm ---------- */
+    :loop(`M1104 ${dy+308}V1006H980V962`,6)+loop(`M1104 80V962H606V1037H-14V156H6${m}M1104 ${dy+384}V${bot}H-14V1037`,8,'M566 1037H586M552 1037H572')+wireChip(930,1006,'gN'))+wireChip(700,bot,'gH')+(ALL?dataTall(dy,bot):'')+T(ALL?50:20,bot-14,'Black wires: every load back to the batteries',19,RET))}
+/* ---------- the everything page: the data gear sits right of the helm on a wide screen, and under it on a phone ---------- */
 const NET='#ff86dc',USB='#ffe08a',SIG='#cdf073',BLU='#86a8ff';
-function bigFeeds(dy){return W('M206 680H230',B2,'b2','n2')+W('M206 950H230',B3,'bm','feed3')+fuse('sf',680,'fn','NAV',B2)+fuse('sf',950,'fh','House',B3)
- +(wide?W('M342 950H1194V674',B3,'hin','feed3')+W('M342 680H1182V572',B2,'nin','n2')+W('M1182 572V226H1214',B2,'nin','e2')+W('M1182 572H1240V600',B2,'nin','h2')+W('M1194 674H1214',B3,'hin','h3')+W('M1194 674V280H1320V241',B3,'hin','e3')
- :W(`M342 680H576V1066H394V${dy+66}H440V${dy+100}`,B2,'nin','n2')+W(`M440 ${dy+100}V${dy+142}`,B2,'nin','e2')+W(`M342 950H562V1052H380V${dy+52}H350V${dy+280}`,B3,'hin','feed3')+W(`M350 ${dy+280}V${dy+634}H374`,B3,'hin','h3')+W(`M350 ${dy+280}H480V${dy+241}`,B3,'hin','e3')+W(`M440 ${dy+100}H362V${dy+530}H400V${dy+560}`,B2,'nin','h2'))}
-function dataPart(tx,dy){/* wide: right of all the gear, fed from the left. tall: between stern and helm, mirrored, fed from the right. */
- const mir=!wide,ox=wide?2040:456,oy=wide?45:1090,u=1.5,mx=(x,w=0)=>mir?406-x-w:x,px=(x,w)=>+(ox+mx(x,w)*u).toFixed(1),py=y=>+(oy+y*u).toFixed(1);
+function bigFeeds(){return W('M206 680H230',B2,'b2','n2')+W('M206 950H230',B3,'bm','feed3')+fuse('sf',680,'fn','NAV',B2)+fuse('sf',950,'fh','House',B3)
+ +W('M342 950H1194V674',B3,'hin','feed3')+W('M342 680H1182V572',B2,'nin','n2')+W('M1182 572V226H1214',B2,'nin','e2')+W('M1182 572H1240V600',B2,'nin','h2')+W('M1194 674H1214',B3,'hin','h3')+W('M1194 674V280H1320V241',B3,'hin','e3')}
+const cutBox=(k,body,n)=>G(`data-cut="${k}"`,n||PARTS[k][0],body);
+function dataPart(tx){/* right of all the gear, fed from the left */
+ const ox=2040,oy=45,u=1.5,px=x=>+(ox+x*u).toFixed(1),py=y=>+(oy+y*u).toFixed(1);
  const P=d=>d.replace(/([MHV])([-\d.]+)(?: ([-\d.]+))?/g,(q,c,a,b)=>c==='M'?`M${px(+a)} ${py(+b)}`:c==='H'?`H${px(+a)}`:`V${py(+a)}`);
- const L=(d,c,on,cl='')=>W(P(d),c,on,on,cl),dw=(d,c,on)=>thin(d,c,on),cut=(k,body,n)=>G(`data-cut="${k}"`,n||PARTS[k][0],body);
+ const L=(d,c,on,cl='')=>W(P(d),c,on,on,cl),dw=(d,c,on)=>thin(d,c,on),cut=cutBox;
  const bb=(x,y,w,h,a,q,c)=>bx(px(x,w),py(y),w*u,h*u,c)+T(px(x,w)+11,py(y)+h*u/2-3,a,21)+T(px(x,w)+11,py(y)+h*u/2+18,q,17.5,MUT);
  const b=(k,x,y,w,a,q,c,h=38)=>cut(k,bb(x,y,w,h,a,q,c),a);
  const tag=(k,x,y,w,a,c)=>cut(k,`<rect class="bx" x="${px(x,w)}" y="${py(y)}" width="${w*u}" height="36" rx="18" fill="#14262f" style="stroke:${c}" stroke-width="2"/>`+T(px(x+w/2),py(y)+24.5,a,18.5,INK,'middle'));
  const tee=x=>`<rect class="bus" x="${px(x)-9}" y="${py(292)-9}" width="18" height="18" rx="4" style="--c:${NET}" data-on="nbus"/>`,edge=px(6);
  let g='';
  /* from the stern: motor data */
- g+=W(wide?`M1094 176H1160V1102H1974V${py(87)}H${edge}`:`M1094 176H1172V${py(87)}H${edge}`,NET,'hubw','hubw');
+ g+=W(`M1094 176H1160V1102H1974V${py(87)}H${edge}`,NET,'hubw','hubw');
  /* battery 1's volts, by one thin fused wire to the shunt */
  g+=dw('M185 178H192V533H2V673H8',B1,'volt');
  /* from the helm: Garmin's network cable, Fuse 3's power, and the black wire back */
- const hx=wide?tx:0,hy=wide?0:dy,ch=wide?1960:1186;
- g+=W(`M${hx+1094} ${hy+294}H${ch}V${py(262)}H${px(30)}V${py(285)}`,NET,'gard','gard')+W(`M${hx+800} ${hy+496}V${hy+552}H${wide?edge:1200+`V${py(338)}H`+edge}`,HC,'screen','net')
-  +`<path class="w rt" d="${wide?`M${edge} ${py(338)+17}H${tx+1104}`:`M${edge} ${py(338)+17}H1116V${dy+392}H1104`}" style="--c:${RET}" data-on="net"/>`;
+ g+=W(`M${tx+1094} 294H1960V${py(262)}H${px(30)}V${py(285)}`,NET,'gard','gard')+W(`M${tx+800} 496V552H${edge}`,HC,'screen','net')
+  +`<path class="w rt" d="M${edge} ${py(338)+17}H${tx+1104}" style="--c:${RET}" data-on="net"/>`;
  /* the network */
  g+=`<path d="${P('M4 292H232')}" stroke="${NET}" class="w" style="--c:${NET};stroke-width:9" data-on="nbus"/>`+L('M100 106V128',NET,'gwy')+L('M100 166V285',NET,'gwy')+L('M130 299V374',NET,'brd')+L('M180 285V240',NET,'nc')+L('M74 319V299',HC,'net')
  /* power inside the dash: one feed, three branches */
@@ -510,9 +508,31 @@ function dataPart(tx,dy){/* wide: right of all the gear, fed from the left. tall
  +b('board',6,374,394,'Sensor board','In a dry box',SIG,46)
  +b('fuel',6,440,192,'Fuel tank','Its sender',SIG)+b('air',208,440,192,'Outside','Air temperature',SIG)
  /* these talk by radio: both solar controllers, the shunt, and battery 3 itself */
- +[[534,340],[534,846],[176,702],[170,569]].map(([x,y])=>blue(x,y)).join('')+blue(px(160,146)+209,py(198)+8);
- const kx=wide?2400:20,ky=wide?830:1300;
- return g+(wide?sunBox(2049,812,320,116,20.5):sunBox(20,1130,340,118,21))+[[NET,'NMEA network',0],[USB,'HDMI and USB cables',0],[SIG,'Thin sensor wires',0],[BLU,'Bluetooth, no wire',1],[HC,'Colored: 12 V power',0],[RET,'Gray: black (negative)',0]].map(([c,t,k],i)=>(k?blue(kx+18,ky+i*29-7):`<path d="M${kx} ${ky+i*29-6}h38" style="stroke:${c}" stroke-width="5"/>`)+T(kx+50,ky+i*29,t,18.5,MUT)).join('')+T(kx,ky+6*29,'Tap a data part to unplug it.',18.5,INK)}
+ +RADIO()+blue(px(160,146)+209,py(198)+8);
+ return g+sunBox(2049,812,320,116,20.5)+legend(2400,830)+T(2400,1004,'Tap a data part to unplug it.',18.5,INK)}
+const RADIO=()=>[[534,340],[534,846],[176,702],[170,569]].map(([x,y])=>blue(x,y)).join('');
+const legend=(kx,ky,per=6)=>[[NET,'NMEA network',0],[USB,'HDMI and USB cables',0],[SIG,'Thin sensor wires',0],[BLU,'Bluetooth, no wire',1],[HC,'Colored: 12 V power',0],[RET,'Gray: black (negative)',0]].map(([c,t,k],i)=>{const x=kx+Math.floor(i/per)*262,y=ky+i%per*29;return(k?blue(x+18,y-7):`<path d="M${x} ${y-6}h38" style="stroke:${c}" stroke-width="5"/>`)+T(x+50,y,t,18.5,MUT)}).join('');
+/* the phone version: everything in its usual place, then one more band under the helm. Its wires run down the two edges. */
+function dataTall(dy,bot){const o=bot+74,cy=o+38,by=o+156,ry=o+264,ly=o+349;
+ const bb=(k,x,y,w,a,q,c)=>cutBox(k,bx(x,y-27,w,54,c)+T(x+11,y-3,a,21)+T(x+11,y+18,q,17.5,MUT),a);
+ const tag=(k,x,y,w,a,c)=>cutBox(k,`<rect class="bx" x="${x}" y="${y-18}" width="${w}" height="36" rx="18" fill="#14262f" style="stroke:${c}" stroke-width="2"/>`+T(x+w/2,y+6.5,a,18.5,INK,'middle'));
+ const tee=x=>`<rect class="bus" x="${x-9}" y="${by-9}" width="18" height="18" rx="4" style="--c:${NET}" data-on="nbus"/>`,L=(d,c,on,cl)=>W(d,c,on,on,cl);
+ return `<path d="M-6 ${bot}H34" stroke="#0a1c25" stroke-width="18"/>`
+ /* down the right edge: Fuse 3's power, the Garmin's cable, the motor's data. The lowest one out is the first one in, so they never cross. */
+ +L(`M1094 ${dy+552}H1122V${o+16}H1096`,HC,'net')+L(`M1094 ${dy+308}H1137V${o+206}H1096`,NET,'gard')+L(`M1094 176H1152V${ry}H1096`,NET,'hubw')
+ /* down the left edge: the screen's two cables and the PAGE button */
+ +L(`M30 ${dy+290}H0V${cy-18}H140`,USB,'hdmi')+L(`M30 ${dy+330}H12V${cy+25}H140`,USB,'touch')+thin(`M30 ${dy+453}H24V${ry}H140`,SIG,'s_page')
+ /* power and its black wire, then the network */
+ +L(`M900 ${o+16}H352`,HC,'net')+stub(`M940 ${o-10}V${bot}`,'net')
+ +`<path d="M230 ${by}H1010" stroke="${NET}" class="w" style="--c:${NET};stroke-width:9" data-on="nbus"/>`+L(`M250 ${o+82}V${by-9}`,NET,'nc')+L(`M960 ${o+44}V${by-9}`,HC,'net')+L(`M990 ${o+188}V${by+9}`,NET,'gard')+L(`M790 ${ry-27}V${by+9}`,NET,'gwy')+L(`M900 ${ry}H880`,NET,'gwy')+L(`M420 ${by+9}V${ry-27}`,NET,'brd')
+ +thin(`M236 ${ry+27}V${ly-27}M464 ${ry+27}V${ly-27}`,SIG,'brd')+thin(`M352 ${cy+30}H392`,BLU,'bt','ctl')+thin('M185 178H192V533H2V673H8',B1,'volt')
+ +[250,420,790,960,990].map(tee).join('')+tag('cap',160,by,72,'End',NET)+tag('cap',1008,by,72,'End',NET)+T(540,by-20,'NMEA 2000 network',20,NET)
+ +tag('hdmi',34,cy-18,84,'HDMI',USB)+tag('touch',34,cy+25,84,'Touch',USB)
+ +cutBox('comp',bx(140,o-6,212,88,INK)+T(151,o+34,'Dash computer',21)+T(151,o+56,'Under the dash',17.5,MUT))+tag('bt',392,cy+30,122,'Bluetooth',BLU)
+ +G('data-info="net"','Fuse 3 power',bx(900,o-10,196,54,HC)+T(911,o+14,'From Fuse 3',21)+T(911,o+35,'12 V, splits',17.5,MUT))
+ +tag('garcab',930,o+206,166,'Garmin cable',NET)+bb('hub',900,ry+0,196,'Yamaha hub','Motor data',NET)+bb('gw',690,ry,190,'Gateway','Translates it',NET)
+ +bb('board',140,ry,440,'Sensor board','In a dry box',SIG)+bb('fuel',140,ly,210,'Fuel tank','Its sender',SIG)+bb('air',370,ly,210,'Outside','Air temperature',SIG)
+ +RADIO()+blue(340,o-2)+legend(620,o+338,3)+T(620,o+338+87,'Tap a data part to unplug it.',18.5,INK)}
 /* a small Bluetooth badge */
 const blue=(x,y)=>`<g data-blue transform="translate(${x} ${y})" pointer-events="none"><circle r="12" fill="#17306e" stroke="${BLU}" stroke-width="2"/><path d="M-4 -4L4 4L0 8V-8L4 -4L-4 4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></g>`;
 /* ---------- electrical logic ---------- */
@@ -743,28 +763,33 @@ const pick=e=>{const g=e.target.closest?.('.hit');if(!/^map/.test(mode)||e.clien
 function tap(e){if(e.type==='click'&&moved){moved=false;return}const g=pick(e);if(e.target.closest?.('#tip button')||!g&&!e.target.closest?.('#tip'))return void($('#tip').hidden=true);if(!g)return;last=g;const d=g.dataset;$('#toast').hidden=true;
  if(d.info)return info(d.info,g);$('#tip').hidden=true;if(d.cut){const k=d.cut,[a,w,c]=PARTS[k];F[k]=!F[k];paint();return toast(F[k]?`${a}: unplugged. ${c}`:`${a}: plugged in. ${w}`)}if(d.fuse){const f=d.fuse,z={s2:'15 to 20 A, near battery '+(TWO?1:2)+'.',s3:'35 to 40 A, near the lithium.'}[f];const was=F[f];F[f]=!was;paint();guide();trip();if(was&&F[f])return;return toast(`${F[f]?'Fuse pulled.':'Fuse back in.'} ${z?'Size: '+z:'Sizes for this version are not done yet.'}`)};if(d.set){const [k,v]=d.set.split(':');return set(k,+v)}if(d.act)act(d.act)}
 let grp=0;
-function pills(){$('#sc').innerHTML=(grp?'<button class="grp back" data-grp="0">‹ Normal use</button>':'')+SC.map((s,i)=>(s[4]?1:0)===grp?`<button data-sc="${i}">${s[0]}</button>`:'').join('')+(grp?'':'<button class="grp" data-grp="1">What can go wrong ›</button>'+(TWO?'':ALL?'<a class="lnk" href="../">Batteries only ›</a><a class="lnk" href="../data/">Screen only ›</a>':'<a class="lnk" href="all/">Everything ›</a>'));document.documentElement.classList.toggle('fail',!!grp)}
+function pills(){$('#sc').innerHTML=(grp?'<button class="grp back" data-grp="0">‹ Normal use</button>':'')+SC.map((s,i)=>(s[4]?1:0)===grp?`<button data-sc="${i}">${s[0]}</button>`:'').join('')+(grp?'':'<button class="grp" data-grp="1">What can go wrong ›</button>'+(TWO?'':ALL?'<a class="lnk" href="batteries/">Batteries only ›</a><a class="lnk" href="data/">Screen only ›</a>':'<a class="lnk" href="../">Everything ›</a>'));document.documentElement.classList.toggle('fail',!!grp)}
 $('#sc').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.grp){grp=+b.dataset.grp;pills();$('#sc').scrollLeft=0;return scenario(SC.findIndex(s=>(s[4]?1:0)===grp),true)}scenario(+b.dataset.sc,true);const c=$('#sc');c.scrollLeft=b.offsetLeft-c.offsetLeft-c.clientWidth/2+b.offsetWidth/2};
 $('#vd').onclick=e=>{if(!e.target.closest('button'))return;base.rated=S.rated=!S.rated;if(S.eng&&(derive(),!D.start))S.eng=false;paint();guide()};
 document.addEventListener('click',tap);document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('g.hit')){e.preventDefault();tap(e)}if(e.key==='Escape')$('#tip').hidden=true});
 /* whole-boat view: pinch or use the buttons to zoom, drag to move. The window onto the drawing changes, so text stays sharp. */
 let VB=null,vz=1,vx=0,vy=0,moved=false;const fingers=new Map();
-function view(){if(!/^map/.test(mode))return;const e=$('#v'),cw=e.clientWidth,ch=e.clientHeight;if(!VB||!cw||!ch)return;const k=Math.min(cw/VB[2],ch/VB[3])*vz,w=cw/k,h=ch/k,fit=(v,a,len,win)=>len<=win?a+(len-win)/2:Math.max(a,Math.min(a+len-win,v));
- vx=fit(vx,VB[0],VB[2],w);vy=fit(vy,VB[1],VB[3],h);e.setAttribute('viewBox',[vx,vy,w,h].map(n=>n.toFixed(2)).join(' '));dock();$('#bar [data-mz="1"]').disabled=vz>=6;$('#bar [data-mz="-1"]').disabled=vz<=1}
+const long=()=>ALL&&mode==='map',base1=(W,H)=>long()?W/VB[2]:Math.min(W/VB[2],H/VB[3]),least=(W,H)=>Math.min(1,H/VB[3]/base1(W,H));
+function view(){if(!/^map/.test(mode))return;const e=$('#v'),cw=e.clientWidth,ch=e.clientHeight;if(!VB||!cw||!ch)return;const k=base1(cw,ch)*vz,w=cw/k,h=ch/k,fit=(v,a,len,win)=>len<=win?a+(len-win)/2:Math.max(a,Math.min(a+len-win,v));
+ vx=fit(vx,VB[0],VB[2],w);vy=fit(vy,VB[1],VB[3],h);e.setAttribute('viewBox',[vx,vy,w,h].map(n=>n.toFixed(2)).join(' '));dock();$('#bar [data-mz="1"]').disabled=vz>=6;$('#bar [data-mz="-1"]').disabled=vz<=least(cw,ch)+.001}
 addEventListener('pointerdown',e=>{if(e.isPrimary)moved=false},true);
 /* the buttons sit in the empty corner of the drawing upright, and beside it sideways */
-function dock(){const b=$('#bar');b.classList.toggle('zoomed',vz>1);const r=$('#v').getBoundingClientRect(),k=Math.min(r.width/VB[2],r.height/VB[3]),x=r.left+(r.width-VB[2]*k)/2,y=r.top+(r.height-VB[3]*k)/2;
+function dock(){const b=$('#bar');b.classList.toggle('zoomed',vz>1);b.style.visibility='';const r=$('#v').getBoundingClientRect(),k=base1(r.width,r.height)*Math.min(vz,1),x=long()?r.left-(vx-VB[0])*k:r.left+(r.width-VB[2]*k)/2,y=long()?r.top-(vy-VB[1])*k:r.top+(r.height-VB[3]*k)/2;
  if(mode==='mapwide'){b.style.cssText='left:max(8px,calc(env(safe-area-inset-left) - 34px));width:86px;top:'+(r.bottom-b.offsetHeight-6)+'px';return}
  if(vz>1){b.style.cssText=`left:${r.right-104}px;width:94px;top:${r.bottom-b.offsetHeight-10}px`;return}
- const w=Math.min(116,318*k);b.style.cssText=`left:${x+(180-VB[0])*k-w/2}px;width:${w}px;top:${y+(VB[3]-252)*k-b.offsetHeight/2}px`}
+ const w=Math.min(116,(long()?290:318)*k);b.style.cssText=`left:${x+((long()?190:180)-VB[0])*k-w/2}px;width:${w}px;top:${y+((long()?1988:VB[3])-252)*k-b.offsetHeight/2}px`;if(long()&&(b.getBoundingClientRect().top<r.top||vz<1))b.style.visibility='hidden'}
 const redraw=()=>{draw();VB=$('#v').getAttribute('viewBox').split(' ').map(Number);vz=1;vx=VB[0];vy=VB[1];$('#bar').style.cssText='';$('#bar [data-big]').textContent=bigV?'Whole boat':'Big view';view()};
-const zoomAt=(f,x,y)=>{const r=$('#v').getBoundingClientRect(),k=()=>Math.min(r.width/VB[2],r.height/VB[3])*vz,a=k(),px=vx+(x-r.left)/a,py=vy+(y-r.top)/a;vz=Math.min(6,Math.max(1,vz*f));const b=k();vx=px-(x-r.left)/b;vy=py-(y-r.top)/b;view()};
+const zoomAt=(f,x,y)=>{const r=$('#v').getBoundingClientRect(),k=()=>base1(r.width,r.height)*vz,a=k(),px=vx+(x-r.left)/a,py=vy+(y-r.top)/a;vz=Math.min(6,Math.max(least(r.width,r.height),vz*f));const b=k();vx=px-(x-r.left)/b;vy=py-(y-r.top)/b;view()};
 const mid2=()=>{const p=[...fingers.values()];return p.length<2?[...p[0],0]:[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2,Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])]};
 $('#v').addEventListener('pointerdown',e=>{if(!/^map/.test(mode))return;if(e.isPrimary)fingers.clear();fingers.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);if(fingers.size>1){moved=true;letGo()}});
-addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;if(!moved&&Math.hypot(e.clientX-f[2],e.clientY-f[3])<9)return;if(!moved){moved=true;letGo()}const a=mid2();f[0]=e.clientX;f[1]=e.clientY;const b=mid2(),r=$('#v').getBoundingClientRect(),k=Math.min(r.width/VB[2],r.height/VB[3])*vz;$('#tip').hidden=$('#toast').hidden=true;vx-=(b[0]-a[0])/k;vy-=(b[1]-a[1])/k;view();if(a[2]&&b[2])zoomAt(b[2]/a[2],b[0],b[1])});
-for(const t of ['pointerup','pointercancel'])addEventListener(t,e=>fingers.delete(e.pointerId));
+addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;if(!moved&&Math.hypot(e.clientX-f[2],e.clientY-f[3])<9)return;if(!moved){moved=true;letGo()}const a=mid2();f[0]=e.clientX;f[1]=e.clientY;const b=mid2(),r=$('#v').getBoundingClientRect(),k=base1(r.width,r.height)*vz;$('#tip').hidden=$('#toast').hidden=true;vx-=(b[0]-a[0])/k;vy-=(b[1]-a[1])/k;flick.push([e.timeStamp,b[0],b[1]]);view();if(a[2]&&b[2])zoomAt(b[2]/a[2],b[0],b[1])});
+/* let go while moving and it glides to a stop, like any other page */
+let flick=[],glide=0;addEventListener('pointerdown',()=>{cancelAnimationFrame(glide);flick=[]},true);
+function coast(now){const z=flick[flick.length-1],p=z&&now-z[0]<90?flick.filter(q=>z[0]-q[0]<110):[];flick=[];if(p.length<2)return;const a=p[0],b=p[p.length-1],dt=b[0]-a[0];if(dt<8)return;let sx=(b[1]-a[1])/dt,sy=(b[2]-a[2])/dt,last=0;if(Math.hypot(sx,sy)<.15||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const step=t=>{const d=Math.min(40,last?t-last:16);last=t;const r=$('#v').getBoundingClientRect(),k=base1(r.width,r.height)*vz;vx-=sx*d/k;vy-=sy*d/k;view();const f=Math.exp(-d/325);sx*=f;sy*=f;if(Math.hypot(sx,sy)>.02&&/^map/.test(mode))glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)}
+for(const t of ['pointerup','pointercancel'])addEventListener(t,e=>{const one=fingers.size===1;if(fingers.delete(e.pointerId)&&one&&moved&&t==='pointerup')coast(e.timeStamp)});
 document.addEventListener('gesturestart',e=>/^map/.test(mode)&&e.preventDefault());
-$('#v').addEventListener('wheel',e=>{if(/^map/.test(mode)){e.preventDefault();zoomAt(Math.exp(-e.deltaY/400),e.clientX,e.clientY)}},{passive:false});
+$('#v').addEventListener('wheel',e=>{if(/^map/.test(mode)){e.preventDefault();if(long()&&!e.ctrlKey){const r=$('#v').getBoundingClientRect(),k=base1(r.width,r.height)*vz;vx+=e.deltaX/k;vy+=e.deltaY/k;return view()}zoomAt(Math.exp(-e.deltaY/400),e.clientX,e.clientY)}},{passive:false});
 $('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#tip').hidden=$('#toast').hidden=true;if(b.dataset.mz){const r=$('#v').getBoundingClientRect();return zoomAt(b.dataset.mz>0?1.6:1/1.6,r.left+r.width/2,r.top+r.height/2)}
  bigV=!bigV;try{localStorage.boatView=bigV?'big':'whole'}catch{}redraw();paint();fitTop();scrollTo(0,0)};
 if(ALL)$('#bar [data-big]').hidden=true;
